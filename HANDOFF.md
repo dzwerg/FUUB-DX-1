@@ -1,13 +1,7 @@
 # FUUB DX-1 | Resume here
 
-**Current step:** WP01, baseline tests. No implementation agent is running as part of this checkpoint.
+**WP01 in progress · work/wp01** from main 52adac0. The clone and GitHub branch search showed only main. No PRs existed. Read issue #1 and the four project documents. No implementation changes yet.
 
-**Where to resume:** main at project setup. The first implementation branch is work/wp01. Check whether it already exists on origin and read its latest HANDOFF.md before creating anything. While work is in progress the active branch may be ahead of main.
+**Next change** — Serve first-sound.html on loopback and exercise its existing event handlers and audio graph in desktop Chrome with a Node test runner and OfflineAudioContext. Check release first, then layers, stealing, focus and Panic. Record failures before touching DSP.
 
-**Done:** Public concept, first-sound.html prototype, browser milestone #1, research notes, ordered queue and single-agent instructions. The prototype uses eight playable notes, two three-pair FM layers and a fixed routing. No full DX7 compatibility or plugin builds yet.
-
-**Test evidence:** Initial JavaScript syntax and mocked voice allocation checked. Real audio output, browser listening, touch and device tests are pending. No shared test runner yet.
-
-**First action:** Read AGENTS.md, PLAN.md and BX1.md. Inspect first-sound.html. Capture a reproducible baseline by adding a test harness and documenting its command. Start with a failing note-release test if the baseline reveals a bug. Push the first checkpoint before expanding scope.
-
-**Open decisions:** DSP dependencies and license, hosting destination, real iPad verification. The original IGNITE email is deferred. No mail or hardware access needed for WP01.
+**Evidence** — Inspected the original two three-pair layers, eight-note allocator and 120 ms oscillator stop. Node v24.20.0 and Chrome 159.0.8154.113 available on Windows. No repeatable audio tests run yet. Listening, tablet, hosting, DSP licensing and later packages remain open. No blocker for WP01.
