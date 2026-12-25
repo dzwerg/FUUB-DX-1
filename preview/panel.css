@@ -1,0 +1,90 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; --ice: #8af6de; --warm: #ff9a61; --ink: #17191c }
+body {
+  margin: 0; min-height: 100vh; min-height: 100svh; padding: 4vh 3vw;
+  display: grid; place-items: center; color: #f3efe6;
+  background: radial-gradient(ellipse at 50% 30%, #35383c, #131516 75%);
+  font: 16px system-ui, sans-serif;
+}
+main { width: min(94vw, 980px) }
+header, footer, .transport, .strip {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+header, footer { padding: 0 1%; margin: 20px 0 }
+h1 { margin: 0; font: 900 clamp(28px,5vw,52px)/1 Arial,sans-serif; letter-spacing: -.065em }
+h1 b { color: var(--warm); font-weight: 400 }
+h1::before {
+  content: ""; display: inline-block; width: .68em; height: .7em; transform: skew(-18deg);
+  margin: 0 .28em 0 .1em; background: repeating-linear-gradient(90deg, var(--warm) 0 24%, transparent 24% 38%);
+}
+header span, footer span, .strip {
+  text-transform: uppercase; text-align: right; letter-spacing: .13em; font: 600 12px/1.6 monospace;
+}
+.panel {
+  background: linear-gradient(#484b50, #25272a 65%); padding: clamp(14px, 3.2vw, 36px);
+  border-inline: clamp(6px, 1.6vw, 16px) solid #875035;
+  box-shadow: inset 0 2px #ffffff42, 0 7px #141517, 0 22px 40px #0007;
+  border-radius: 10px;
+}
+button {
+  background: #303338; color: inherit; border: 1px solid #131516; border-radius: 5px;
+  min-height: 46px; padding: 8px 18px; font: 650 15px system-ui,sans-serif;
+  box-shadow: inset 0 1px #ffffff50, 0 3px #161719; cursor: pointer;
+}
+button:active { transform: translateY(2px) }
+:focus-visible { outline: 3px solid #ffe488; outline-offset: 3px }
+#start { background: var(--warm); color: var(--ink) }
+#start:disabled { background: var(--ice); cursor: default }
+#status { flex: 1; font: 14px monospace; color: #e8edf0 }
+#panic { color: #ffc09b }
+.controls {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  margin: clamp(16px, 3vw, 30px) 0 16px; background: #10191c;
+  box-shadow: inset 0 3px 8px #000, 0 1px #ffffff35; border-radius: 7px;
+}
+label { padding: clamp(12px, 2.4vw, 26px); font: bold 16px monospace; color: var(--ice); min-width: 0 }
+label:nth-child(2) { color: #ebe8de; border-inline: 1px solid #ffffff20 }
+label:last-child { color: var(--warm) }
+output { float: right; font-weight: normal }
+input {
+  display: block; width: 100%; height: 44px; margin: 12px 0 0; cursor: ew-resize;
+  color: inherit; accent-color: currentColor;
+  background: repeating-linear-gradient(90deg,#ffffff52 0 1px, transparent 1px 10%) bottom / 99% 5px no-repeat;
+}
+.strip { color: #c1c7ce; margin-bottom: 8px }
+#keys { display: flex; gap: 3px; padding: 5px; background: #111; border-radius: 6px }
+#keys button {
+  flex: 1; min-width: 0; border: none; padding: clamp(62px, 15vh, 154px) 0 18px;
+  background: linear-gradient(#bcbab5, #fffdf6 14%, #eae8df); color: #43464a;
+  box-shadow: inset 0 -7px #a5a39d; cursor: pointer; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+#keys button::before { content: attr(data-note); display: block; font: 12px/2 monospace }
+#keys .down { background: var(--ice); transform: translateY(3px); box-shadow: inset 0 -4px #51bba3 }
+footer { align-items: start; color: #c3c6cb; margin-top: 28px }
+p { max-width: 70ch; font-size: 15px; line-height: 1.6; margin: 0 }
+strong { color: #fff }
+footer span { flex-shrink: 0; color: #b7babf }
+@media (max-width: 660px) {
+  body { padding-block: 0 }
+  .controls { grid-template-columns: 1fr }
+  label { display: grid; grid-template-columns: 1fr 4ch; font-size: 14px; padding: 10px 14px 4px }
+  label:nth-child(2) { border: none; border-block: 1px solid #ffffff20 }
+  input { grid-column: span 2; margin: 0; background: none }
+  output { text-align: right }
+  .transport { flex-wrap: wrap }
+  #status { order: 3; min-width: 100% }
+  button { padding-inline: 10px; font-size: 14px }
+  footer { display: grid }
+  footer span { text-align: left }
+  footer br { display: none }
+  footer span::first-line { letter-spacing: .08em }
+  header span { max-width: 14ch; font-size: 10px }
+}
+@media (max-height: 500px) and (min-width: 661px) {
+  body { padding-block: 0 }
+  .panel, label { padding: 10px 14px }
+  header, .controls { margin: 10px 0 }
+  input { margin-top: 0 }
+  #keys button { padding-top: 20px }
+}

@@ -20,6 +20,9 @@ const pages = new Map([
   ['/suite.js', await readFile(new URL('suite.js', import.meta.url))],
   ['/first-sound.html', await readFile(new URL('../first-sound.html', import.meta.url))]
 ])
+for (const name of ['index.html', 'panel.css', 'instrument.js']) {
+  pages.set('/preview/' + name, await readFile(new URL('../preview/' + name, import.meta.url)))
+}
 const { promise, resolve, reject } = Promise.withResolvers()
 const server = createServer(async (req, res) => {
   if (req.method === 'POST' && req.url === token) {
@@ -28,7 +31,7 @@ const server = createServer(async (req, res) => {
     res.end()
     resolve(report)
   } else if (pages.has(req.url)) {
-    res.setHeader('Content-Type', req.url.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8')
+    res.setHeader('Content-Type', req.url.endsWith('.js') ? 'text/javascript' : req.url.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8')
     res.end(pages.get(req.url))
   } else res.writeHead(404).end()
 })

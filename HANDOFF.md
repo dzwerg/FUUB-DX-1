@@ -1,11 +1,11 @@
 # FUUB DX-1 | Resume here
 
-**WP01 complete · work/wp01** based on main 52adac0. Keep dependent work on this branch while the PR is open. No merge authorization. Issue #1 remains open.
+**WP02 WIP · work/wp01 · PR #2**. WP01 complete. Continue on this branch. No merge authorization. The owner approved GitHub Pages for the tested preview only.
 
-**Done** — Added loopback server and eight headless Chrome tests with real Web Audio offline rendering. Documented the unchanged baseline, gaps and listening checklist in TESTING.md. first-sound.html is untouched.
+**Done** — Standalone preview/index.html, panel.css and instrument.js. Explicit start, retry, interruption handling, keyboard and pointer release, shared notes, eight-note limit and conservative gain. Original first-sound.html unchanged.
 
-**Evidence** — node tests/run.mjs passed 8/8 on Windows, Node 24.20.0 and Chrome 159.0.8154.113. RMS A/B/blend 0.04074/0.03989/0.02942. No stuck samples. Chrome exited early inside the restricted sandbox, passed with normal process permissions.
+**Evidence** — node tests/run.mjs passed 24/24 in Windows headless Chrome 159.0.8154.113 with Node 24.20.0. Original readings unchanged. Preview Glass/Brass/50% RMS 0.02942/0.02881/0.02125. Eight notes at maximum depths and midpoint peaked at 0.24368. Synthetic pointers, retry, interruption, release and widths 320–1440 passed.
 
-**Next change** — Open or update the PR, then WP02 on this branch. Start a responsive index.html from the baseline with an explicit audio start/retry state and test rejected starts. Cover visibility, interruption, pointer capture/cancel, multi-touch and key release.
+**Next change** — Serve preview/ and play it in desktop Chrome. Check actual output and live control changes, update TESTING.md, PLAN.md and PR #2. WP03 publish only tested static assets to GitHub Pages and verify the link and fresh visit. Pages previously returned 404 and no deployments existed.
 
-**Pending** — Physical listening, iPad and authorized HTTPS destination. DSP licensing is deferred to WP04.
+**Pending** — Listening, physical iPad Chrome and HTTPS checks. Keep #1 open. No blocker for desktop tests.
