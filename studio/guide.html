@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FUUB DX-1 · Player guide</title>
+<link rel="stylesheet" href="panel.css">
+<main><article>
+<a href="./">← Open Studio</a>
+<h1>FUUB <b>DX-1</b></h1>
+<p>Studio 003 · Browser release candidate</p>
+<h2>Play your first chord</h2>
+<p>Start at low volume. Tap Start audio and hold A, D and G together.
+On a touch screen use the white keys. W, E, T, Y and U play the black keys.
+When editing a number, leave the input before playing computer keys.
+Escape or Panic clears all voices and effects. After a call or tab change,
+tap Resume audio. If the worklet fails, reload or try the
+<a href="../">classic preview</a> with live FM depth.</p>
+<h2>Shape a sound</h2>
+<p>Single plays A. Dual layers A and B. Hold a note and move Blend to
+hear each part. Split sends notes below Split MIDI to A and the rest to B.
+The screen keyboard spans MIDI 60 through 72. Choose Part A or Part B
+to edit the next note. Copy replaces the other part. Undo restores the
+previous part edit, including a copy. Performance settings are separate.</p>
+<p>Select algorithm 5 and OP 2. Its arrow points to OP 1. Change OP 2
+level from zero to 0.3 and play again to hear added harmonics. An operator
+marked OUTPUT contributes directly to the mix. Ratio tracks the key,
+fixed uses Hz. Feedback returns the source signal one sample later.
+Attack, decay and release use seconds. Sustain is a level.</p>
+<p>Zero bypasses either cutoff. Pick 12 or 24 dB/oct for the low-pass.
+Envelope and LFO depths move its cutoff in octaves. The VCA shapes the
+whole voice. Its release cannot outlast all six operators. Vintage rounds
+samples to reduced resolution. Chorus thickens the sound and Reverb adds
+a room tail. Bypass clears both delay buffers.</p>
+<h2>Keep and exchange patches</h2>
+<p>Save replaces the chosen browser slot with both parts, mode, split,
+blend, effects and learned controls. Clearing site data removes these slots.
+Enable MIDI after starting audio. Select a Learn target, tap Learn CC and
+move a controller. CC64 sustains. Pitch bend spans two semitones each way.
+All input channels share the pedal and bend.</p>
+<p>Open a DX7 single or 32-voice bank file, pick a voice and choose Use in
+active part. Export bank replaces the selected slot in a loaded bank.
+Without a bank it repeats the current voice. Keep original files. Tuning,
+levels and envelopes are approximations. Legacy files cannot retain the
+second part, hybrid path, effects or mappings. Keyboard scaling, detune,
+pitch envelope, DX LFO and original names are lost on edited export.</p>
+<h2>Release notes and measured limits</h2>
+<p>003 adds an original six-operator engine, 32 routes, two editable parts,
+hybrid processing, effects, local memory and MIDI. The allocator permits
+32 Single or Split notes or 16 Dual notes. The oldest note yields first.
+In ten-second Linux headless Chrome 159 trials the first observed audio
+underruns occurred at four Dual notes at 44.1 kHz. At 48 kHz none were
+reported through 16 Dual notes. Virtual output latency was about 35 ms.
+Reduce held notes if sound breaks up. Device results vary.</p>
+<p>Physical iPad Chrome, MIDI devices and native plug-ins remain unverified.
+This independent model makes no claim of hardware equivalence.</p>
+</article></main></html>

@@ -11,7 +11,7 @@ const status=text=>$('status').textContent=text
 function sync(){
   syncFX()
   for(const key of ['A','B']) send('part',key,model.parts[key])
-  if($('split').checkValidity()) send('mode',$('mode').value,+$('split').value)
+  if($('split').value && $('split').checkValidity()) send('mode',$('mode').value,+$('split').value)
   send('blend',$('mix').value/100)
 }
 function update(change){
@@ -33,11 +33,16 @@ function field(group,name,path,options){
   el.value=parent(model.parts[part])[key]
   el.onchange=()=>{
     if(!select && (el.value==='' || el.validity.rangeUnderflow || el.validity.rangeOverflow)) return draw()
-    update(p=>{
+    model.edit(part,p=>{
       const obj=parent(p)
       obj[key]=select && key!=='slope'?el.value:+el.value
       if(key==='mode') obj.frequency=obj.mode==='fixed'?440:1
     })
+    if(key==="mode") draw()
+    else {
+      $("undo").disabled=false
+      send("part",part,model.parts[part])
+    }
   }
   label.append(el)
   $(group).append(label)
