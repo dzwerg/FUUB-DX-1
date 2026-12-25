@@ -11,5 +11,8 @@ for dir in studio engine; do
     cp "$path" "$target/$path"
   done
 done
-git -C "$target" add studio engine
+for file in index.html instrument.js panel.css; do
+  cp "preview/$file" "$target/$file"
+done
+git -C "$target" add studio engine index.html instrument.js panel.css
 git -C "$target" diff --cached --stat

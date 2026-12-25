@@ -88,3 +88,4 @@ footer span { flex-shrink: 0; color: #b7babf }
   input { margin-top: 0 }
   #keys button { padding-top: 20px }
 }
+header a { color: var(--ice); text-underline-offset: .3em }

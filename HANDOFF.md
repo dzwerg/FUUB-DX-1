@@ -40,3 +40,6 @@
 
 **Native follow-up · work/wp01** — Pages 68e6681 passed curl/cmp and live Chrome. Native allocation, hostcheck, mobilecheck, standalone null device and three-rate parity passed. VST3 validator 47/47, MPC rebuild 0 warnings/errors and host sim 19/19. See native/README.md. 16-note Dual stress underruns remain at both rates.
 **Next** — Attempt Windows cross-compilation and check artifacts. No Windows host here. Continue independent work on native editing and browser reliability. Apple builds and physical devices pending. No merge.
+
+**Browser entry checkpoint · work/wp01** — Classic preview gains a direct Studio link. CHROME wrapper sh scripts/check.sh passed 41 checks including 30 browser cases. Publication script stages both tested surfaces. Windows cross-build in progress, no host results yet.
+**Next** — Verify root-to-Studio navigation after publication and inspect Windows x64 cross-build logs and VST3 exports. Keep physical checks pending.
