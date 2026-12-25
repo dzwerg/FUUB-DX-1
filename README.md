@@ -1,2 +1,41 @@
-# FUUB-DX-1
-Back from the Future. Building a dual-engine, six-operator FM synthesizer in public. A datenZWERG project.
+# FUUB DX-1
+## Back from the Future
+
+*An independent synthesizer project by datenZWERG.*
+
+We nearly wrote “We got tired of waiting, so we built it.” Then we came back from the future. **We still have to build it.**
+
+The idea came from seeing the Behringer BX1 prototype and thinking about the Yamaha DX1. What if we could put two six-operator FM engines under our fingers, see both signal paths, and play them together on the instruments we already own?
+
+We want to build it in public, starting with the smallest experiment you can actually play.
+
+## First sound · 001
+
+[Download the project ZIP](https://github.com/dzwerg/FUUB-DX-1/archive/refs/heads/main.zip), extract it and open [first-sound.html](first-sound.html) in a modern browser. Start at low volume. No installation or server required.
+
+1. Hold **A** on your computer keyboard or press a key on screen.
+2. Move **Blend** all the way left. Turn **Glass** down to zero, then slowly raise it. Listen for the bell-like overtones.
+3. Move **Blend** right. Adjust **Brass** and compare the two timbres. Try a chord with **A D G**.
+4. Press **Esc** to silence all notes.
+
+The prototype uses eight playable notes and two layers. Each layer has three parallel modulator/carrier pairs. It uses native Web Audio oscillators with one fixed routing. DX7 patch compatibility and plugin builds are future work.
+
+## Where we want to take it
+
+| Milestone | Target |
+| --- | --- |
+| FM core | Two independent six-operator engines, 32 algorithms per engine and a 32-voice budget. Document polyphony in layer and split modes. |
+| Sound exchange | Import and export DX7 SysEx. Test round trips with original patches. |
+| Performance | Polyphonic aftertouch, per-voice CS-80-inspired filters, chorus, delay and reverb. |
+| Panel | A dark display strip inspired by the BX1 show panel, editable operator diagrams and visible envelopes for both engines. |
+| Desktop | VST3, macOS Audio Unit and standalone builds. |
+| Hardware and mobile | MPC Standalone and i-DX1 for iPad and iPhone with AUv3. |
+| Teaching | A browser-based FM course inspired by [analogBEAST Lessons](https://analogbeast-web.pages.dev/?learn=1). |
+
+The first engineering decision is whether to adapt an existing FM core or write our own. We will check licensing and measure CPU use on target hardware before picking one.
+
+## A question for Uli
+
+> When are you going to ship my IGNITE? Or do I have to build and sell that one myself, too?
+
+Independent project. No affiliation with or endorsement by Behringer, Yamaha or Akai.
