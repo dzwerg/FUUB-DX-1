@@ -27,3 +27,8 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [ ] WP14 · ARM32 and ARM64 built, package and host simulation passed, Live II measurements pending. MPC Standalone. Inspect the current SDK and licenses. Build for supported targets and measure polyphony on Live II before advertising it.
 - [ ] WP15 · UIKit and AUv3 sources drafted, pending Apple toolchain. i-DX1 for iPad and iPhone. Validate standalone and AUv3, touch, interruptions and host recall on each target.
 - [x] WP16 · Browser FM lessons. Start with a single carrier and add one audible change per step. Preserve free-play edits across mode changes. Follow the analogBEAST teaching approach.
+
+## Release follow-up
+
+- [x] Recheck public metadata retention and retry, preserve samples and repeat the 16-note Dual stress test on Windows at both rates. See [measurements](TESTING.md).
+- [ ] Verify updated Pages assets, native controls, desktop packages, MPC staging and platform-specific validation before declaring release readiness.

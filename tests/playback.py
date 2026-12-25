@@ -14,14 +14,16 @@ with sync_playwright() as pw:
           el.value=50
           el.dispatchEvent(new Event('input'))
         }}""")
-        for count in [1,4,8,16]:
+        for count in map(int, os.getenv('NOTES','1,4,8,16').split(',')):
+            assert 1 <= count <= 16
             p.click('#panic')
             p.evaluate("""n=>{for(let i=0;i<n;i++)document.body.dispatchEvent(
               new KeyboardEvent('keydown',{bubbles:true,key:'awsedftgyhujk'[i%13],code:'Test'+i}))}""",count)
+            p.wait_for_function("n=>document.querySelectorAll('#keys .down').length===Math.min(n,13)", arg=count)
             p.wait_for_timeout(600)
             p.evaluate('ac.playbackStats.resetLatency()')
             start=p.evaluate('ac.playbackStats.toJSON()')
-            p.wait_for_timeout(10000)
+            p.wait_for_timeout(int(os.getenv('DURATION_MS','10000')))
             end=p.evaluate('ac.playbackStats.toJSON()')
             print(rate,count,end['underrunEvents']-start['underrunEvents'],end['averageLatency'],end['totalDuration']-start['totalDuration'],flush=True)
         p.close()

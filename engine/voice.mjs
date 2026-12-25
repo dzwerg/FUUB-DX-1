@@ -3,6 +3,49 @@ import { route } from './routes.mjs'
 
 const graphs = Array.from({length:32}, (_,i)=>route(i+1))
 const tau = 2 * Math.PI
+// A worklet renders voices synchronously. Reuse one block per operator,
+// keeping modulation in double precision until the carrier sum is stored.
+const quantum = 128
+const blocks = Array.from({length:7}, () => new Float64Array(quantum))
+
+function steady(ops, graph, feedback, values, out) {
+  const {inputs, carriers, from} = graph
+  for (let base = 0; base < out.length; base += quantum) {
+    const n = Math.min(quantum, out.length - base)
+    for (let i = 6; i > 0; --i) {
+      const op = ops[i], buffer = blocks[i], sources = inputs[i]
+      const gain = op.level * op.sustain, step = op.step
+      let phase = op.phase, last = values[i]
+      const source = blocks[sources[0] ?? 0]
+      // Self-feedback needs the preceding sample. Feed-forward inputs
+      // already have the complete block from the higher operators.
+      if (i !== from && sources.length <= 1) {
+        for (let j = 0; j < n; ++j) {
+          buffer[j] = gain * Math.sin(phase + tau * source[j])
+          phase += step
+          if (phase >= tau) phase = phase < 2*tau ? phase-tau : phase%tau
+        }
+      } else {
+        for (let j = 0; j < n; ++j) {
+          let modulation = i === from ? last * feedback : 0
+          for (let k = 0; k < sources.length; ++k) modulation += blocks[sources[k]][j]
+          buffer[j] = last = gain * Math.sin(phase + tau * modulation)
+          phase += step
+          if (phase >= tau) phase = phase < 2*tau ? phase-tau : phase%tau
+        }
+      }
+      op.phase = phase
+      values[i] = buffer[n-1]
+    }
+    for (let j = 0; j < n; ++j) {
+      let sum = 0
+      for (let k = 0; k < carriers.length; ++k) sum += blocks[carriers[k]][j]
+      out[base+j] = sum / carriers.length
+    }
+  }
+  return out.length
+}
+
 export function createVoice(input, noteHz, sampleRate) {
   if (!Number.isFinite(noteHz) || noteHz <= 0 || noteHz > 20000 ||
       !Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000)
@@ -39,6 +82,11 @@ export function createVoice(input, noteHz, sampleRate) {
       released = 0
     },
     render(out) {
+      // Multi-operator feedback and moving envelopes retain sample ordering.
+      if (from === to && released < 0 && age >= sustainAt) {
+        age += out.length
+        return steady(ops, graphs[patch.algorithm-1], patch.feedback, values, out)
+      }
       for (let frame = 0; frame < out.length; frame++) {
         if (released >= tail) {
           out.fill(0, frame)

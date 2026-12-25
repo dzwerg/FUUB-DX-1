@@ -33,10 +33,20 @@ export function hybrid(config,sr) {
   const amp = config.amp && curve(config.amp,sr)
   const contour = curve(config.contour,sr)
   const speed = 2*Math.PI*config.rate/sr
+  // A static modern filter with unity VCA needs neither per-sample
+  // modulation nor envelope evaluation before key-up.
+  const steady = !config.amount && !config.depth && config.converter === 'Modern' &&
+    (!amp || (!config.amp.attack && config.amp.sustain === 1))
   let age=0, off=-1
   return {
     release() { if (off<0) off=age },
     apply(out,length=out.length) {
+      if (steady && off < 0) {
+        age += length
+        if (config.highPass || config.lowPass)
+          for (let i=0; i<length; ++i) out[i] = process(out[i])
+        return
+      }
       for (let i=0;i<length;i++,age++) {
         const lfo = config.amount ? config.amount*Math.sin(speed*age) : 0
         const octaves = config.depth ? config.depth*contour(age,off)+lfo : lfo

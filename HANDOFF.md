@@ -39,7 +39,12 @@ round trips. Local tests/run.mjs 30/30, retry.py and touch.py passed.
 Node 24.20.0 tests/load.mjs at 16 Dual measured 0/3446 over budget at
 44100 and 4/3750 at 48000. Not a physical output measurement.
 
-Next change: reduce audio-thread work for sustained FM and static filters.
-Compare samples against c9eedba at both rates, rerun playback.py, publish
-only validated changes. Then extend native parity and build packages.
-MSVC Build Tools and Ubuntu WSL available. Physical tests remain pending.
+Sustained FM block rendering and the static hybrid shortcut passed all
+Node and browser checks, including exact sample comparisons to c9eedba.
+At 16 Dual the Chrome playback counter showed 0/0 over 20 s per rate vs
+0/68 at baseline over 10 s. See TESTING.md for caveats and timings.
+
+Next change: publish these tested engine files to gh-pages, verify Studio
+over HTTPS. Then build and test native parity with MSVC and WSL. Pinned
+VST3 SDK and hash-checked miniaudio are staged outside Git in ../vst and
+../ma. No Apple, iPad, DAW or MPC hardware verification yet.

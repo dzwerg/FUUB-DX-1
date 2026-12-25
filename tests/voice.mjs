@@ -44,3 +44,16 @@ for (let algorithm=1; algorithm<=32; algorithm++) {
   }
 }
 console.log('PASS tuning, ADSR, 32 routes, feedback and block continuity')
+
+// A single call starts in attack and stays on the sample renderer. Splitting
+// the same time span after decay exercises the sustained block renderer.
+for (let algorithm=1; algorithm<=32; ++algorithm) {
+  const options = {algorithm, feedback:.93, operators:patch.operators.map((o,i)=>({
+    ...o, frequency:i+1, attack:.001, decay:.002, sustain:.5+i*.08
+  }))}
+  const v=voice(options)
+  const expected=block(voice(options),1024)
+  const actual=[...block(v,152), ...block(v,1), ...block(v,128), ...block(v,743)]
+  assert.deepEqual(actual,[...expected], 'sustained algorithm '+algorithm)
+}
+console.log('PASS attack-to-sustain block equivalence on all routes')

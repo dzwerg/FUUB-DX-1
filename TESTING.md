@@ -218,3 +218,29 @@ accelerates the eight-second watchdog, stalls one resume and verifies that
 a fresh user gesture starts audio. Chrome passed this and tests/touch.py.
 WebKit needed locally supplied Debian runtime libraries. Cross-browser
 checks used virtual outputs, not acoustic listening tests.
+
+## Windows playback follow-up · 25 December 2026
+
+Windows Chrome 159.0.8154.113 passed tests/studio.py on public 4a983fe
+with normal HTTPS trust and the updated local build. Local emulated touch
+and stalled-start retry passed. Node 24.20.0 passed all scripts in
+scripts/check.sh (PowerShell equivalent, normalized route line endings).
+tests/equivalence.mjs with a c9eedba archive passed all 64 algorithm/rate
+pairs and both 32-path factory mixes, including steal, bend and release.
+The new voice test compares split renders against one continuous attack
+through sustain. No change in precision, operator count, effects or budget.
+
+| Sample rate | c9eedba Chrome events in 10 s at 1/4/8/16 Dual | Updated Chrome events in 20 s at 16 Dual | Updated average latency |
+|---|---|---|---|
+| 44100 | 0/0/0/0 | 0 | 46.5 ms |
+| 48000 | 0/0/0/68 | 0 | 46.2 ms |
+
+Set NOTES=16 and DURATION_MS=20000 for the repeat with tests/playback.py.
+Both runs use the same local server and Playwright Chrome with chorus
+and room enabled. The faster path groups sustained operators with
+self-feedback into 128-frame blocks. Multi-operator feedback and moving
+envelopes retain sample ordering. The static unity VCA path skips redundant
+envelope calculations. Node tests/load.mjs at 16 Dual changed p99 from
+1.407 to 1.055 ms at 44100 and 1.754 to 1.555 ms at 48000. Over-budget
+blocks changed from 0 to 0 and 4 to 1 respectively. Scheduling varies.
+Short, headless runs cannot establish physical dropout-free polyphony.
