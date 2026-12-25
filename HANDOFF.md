@@ -17,4 +17,6 @@
 **WP07 complete · work/wp01** — ENGINE.md documents hybrid API, slope and converter results, and release cap. Node tests filter, hybrid, instrument, patch and voice all passed. Preview 002 is unchanged and does not expose this reference engine. Hardware and real-time load tests pending.
 
 **WP08 complete locally · work/wp01** — Studio 003 uses AudioWorklet, per-part editing and live blend. node tests/editor.mjs, node tests/instrument.mjs and Chrome tests/studio.py passed (TESTING.md). Physical touch and performance pending.
-**Next** — Publish studio/ and engine/ beside existing Pages preview, smoke-test HTTPS, link README, then WP09 chorus and reverb with tail tests. No merge.
+
+**WP09 complete · work/wp01** — Studio 003 published f69e2cf, verified Chrome and curl. Effects, bypass, tail clearing, load probes added. Node suites and 30 Chrome tests plus tests/studio.py passed. See TESTING.md for underruns at 44.1 kHz, repeat before WP11. Physical output still unverified.
+**Next WP10** — Stage effects via sh scripts/publish.sh in gh-pages worktree. Add versioned local state, MIDI Learn and single/bank SysEx fixtures. Keep PR #2 and issue #1 open.

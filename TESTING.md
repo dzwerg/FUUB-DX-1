@@ -101,3 +101,37 @@ different operator and changing tuning takes two control interactions,
 copy and undo take one each. Preview 002 exposed none of these three
 editing actions. The graph stays visible while selecting an operator.
 Part edits apply at note-on. Single uses A. The 32 paths are a logical cap.
+
+Studio 003 at gh-pages f69e2cf passed tests/studio.py using STUDIO=https://dzwerg.github.io/FUUB-DX-1/studio/
+and IGNORE_TLS=1 for the cloud Chrome issuer issue. Normal curl HTTPS
+validation returned index.html with the same Git blob as work commit 937f105.
+
+## WP09 · Effects and load
+
+node tests/effects.mjs checks full-scale tones, dry bypass, modulation,
+room decay and clearing tails at both sample rates. node tests/load.mjs
+measures ten seconds of offline Dual synthesis and effects per case
+after warmup. CPU is process time divided by rendered duration. Overruns
+are 128-frame blocks exceeding their time budget, not audible dropout counts.
+
+| Hz | Dual notes | CPU % | p99 ms | Overruns |
+|---|---|---|---|---|
+|44100|1|2.4|0.267|0/3446|
+|44100|4|8.2|0.722|6/3446|
+|44100|8|14.4|0.854|3/3446|
+|44100|16|30.7|2.075|15/3446|
+|48000|1|2.5|0.249|0/3750|
+|48000|4|9.1|0.508|3/3750|
+|48000|8|18.1|1.302|8/3750|
+|48000|16|32.0|2.492|36/3750|
+
+python tests/playback.py uses the same server as WP08 and Chrome
+playbackStats. Run with CHROME_BIN pointing to Chrome for Testing.
+The headless output device is virtual. Its latency excludes the physical
+speaker path. Cloud contention can affect both measurements.
+
+Chrome 159.0.8154.112 reported 34.9 ms average latency at 44.1 kHz
+and 35.0 ms at 48 kHz. Over ten seconds per load (1, 4, 8, 16 Dual
+notes) underrun counts were 0/2/10/27 at 44.1 and 0/0/0/0 at 48.
+First observed underruns at four Dual notes in the former run.
+Repeat before release. No guaranteed device polyphony.
