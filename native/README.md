@@ -1,8 +1,8 @@
 # Native development build
 
-The initial VST3 plays Studio's two factory parts in Dual mode, 16 notes,
+The VST3 plays Studio’s two factory parts in Single, Dual or Split mode,
 stereo dual mono, 32-bit samples. Note offsets and Blend automation use
-sample offsets. State version 1 stores Blend. No custom editor, patch
+sample offsets. State version 2 stores Blend, mode and split and loads version 1 Blend. No custom editor, patch
 loading, effects, full controller support or complete Studio parity yet.
 
 Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
@@ -69,7 +69,7 @@ in its own environment. Local host simulation passed 19 tests with zero
 warnings. Hardware requires MPC OS 3.10.1+ and External Plugin Support
 according to the pinned SDK. Live II uses ARM32. No device performance
 or installation verified. Start with one note and measure dropouts before
-increasing polyphony. This version exposes factory Dual, Blend and Volume.
+increasing polyphony. The MPC panel exposes Blend, Volume, Mode and Split.
 
 Zig 0.17.1 built ARM EABI5 32-bit and AArch64 64-bit libraries. The SDK
 package validator reported zero errors and zero warnings. The build tool
@@ -109,3 +109,14 @@ the owner's signing team and identifiers for devices. Verify the embedded
 extension in a host, stereo rendering at different rates, key cancellation,
 interruption recovery, state recall and simultaneous input on both device
 families. The Objective-C++ integration is uncompiled and provisional.
+
+## Native allocation follow-up
+
+The allocation target tests the 32-path budget, oldest-note replacement,
+pedal, split boundary and release. Dual takes two paths per note. The VST3
+exposes Mode and Split automation with note-on snapshots and poly pressure.
+The standalone accepts m0, m1 and m2 for Single, Dual and Split, s66 for
+the split key and p1/p0 for pedal. MPC handles pedal, bend and pressure.
+SDK 1.2 revalidated both ARM builds and the simulator again passed 19/19.
+The mobile MIDI adapter also accepts these controller messages. Mobile
+mode selection still defaults to Dual. Hardware validation remains open.

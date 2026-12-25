@@ -37,4 +37,6 @@
 **WP15 source checkpoint · work/wp01** — mobilecheck C++ and python native/ios/check_project.py passed for mobile render and metadata. No Apple compile, signing or device tests. native/README.md documents XcodeGen validation. WP12–15 remain open. No merge.
 
 **Browser follow-up · work/wp01** — 64 rate/algorithm comparisons identical, CPU and Chrome results in TESTING.md. Underruns remain at 16 Dual notes in both rates on repeat. No guaranteed hardware throughput.
-**Next** — Publish tested render changes and revised limits. Extend native Single, Dual and Split allocation and controller handling, then rerun native validation and ARM builds.
+
+**Native follow-up · work/wp01** — Pages 68e6681 passed curl/cmp and live Chrome. Native allocation, hostcheck, mobilecheck, standalone null device and three-rate parity passed. VST3 validator 47/47, MPC rebuild 0 warnings/errors and host sim 19/19. See native/README.md. 16-note Dual stress underruns remain at both rates.
+**Next** — Attempt Windows cross-compilation and check artifacts. No Windows host here. Continue independent work on native editing and browser reliability. Apple builds and physical devices pending. No merge.

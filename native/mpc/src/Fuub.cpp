@@ -17,11 +17,15 @@ public:
     Fuub():Plugin(infoForHost()){
         addParam(mpc::floatParam("mix","Blend",0,100,50,"%",0));
         addParam(mpc::floatParam("gain","Volume",0,100,80,"%",0));
+        addParam(mpc::choiceParam("mode","Mode",{"Single","Dual","Split"},1));
+        addParam(mpc::intParam("split","Split",0,127,66));
     }
     void prepare(double sr,int) override { engine.prepare(sr); }
     void reset() override { engine.panic(); }
     void process(mpc::ProcessContext& ctx) override {
         engine.blend=get(0)*.01;
+        engine.mode=static_cast<fuub::Mode>(getInt(2));
+        engine.split=getInt(3);
         float gain=get(1)*.01f;
         int next=0;
         for(int i=0;i<ctx.numFrames;++i){
@@ -30,6 +34,9 @@ public:
                 int id=128*event.channel()+event.note();
                 if(event.isNoteOn()) engine.on(id,event.note(),event.velocity()/127.);
                 if(event.isNoteOff()) engine.off(id);
+                if(event.isPitchBend()) engine.bend(event.pitchBend()/4096.);
+                if(event.status()==0xa0) engine.pressure(id,event.data[2]/127.);
+                if(event.isController()&&event.controller()==64) engine.sustain(event.controllerValue()>=64);
                 if(event.isAllNotesOff()) engine.panic();
             }
             float sample=engine.tick()*gain;

@@ -31,6 +31,9 @@ struct Player {
                 case '+': synth.on(c.key,c.key,1); break;
                 case '-': synth.off(c.key); break;
                 case 'b': synth.blend=c.key/100.; break;
+                case 'm': if(c.key<=2) synth.mode=static_cast<fuub::Mode>(c.key); break;
+                case 's': synth.split=c.key; break;
+                case 'p': synth.sustain(c.key!=0); break;
                 case '!': synth.panic(); break;
             }
         }
@@ -78,7 +81,7 @@ int main(int argc,char** argv){
         if(before!=player.audible||frames==player.frames) status=5;
         std::cout<<"null output frames "<<player.frames<<" status "<<status<<'\n';
     }else{
-        std::cout<<"FUUB DX-1 | +60 play, -60 release, b50 blend, ! panic, q quit\n";
+        std::cout<<"FUUB DX-1 | +60 play, -60 release, b50 blend, m0 Single m1 Dual m2 Split, s66 split key, p1 pedal p0 lift, ! panic, q quit\n";
         std::string line;
         while(std::getline(std::cin,line)){
             std::istringstream input(line);
@@ -88,7 +91,7 @@ int main(int argc,char** argv){
                 if(action=='q') goto done;
                 if(action=='!'){player.push({'!',0});continue;}
                 if(!(input>>key)||key<0||key>127) break;
-                if(action=='+'||action=='-'||(action=='b'&&key<=100)) player.push({action,key});
+                if(action=='+'||action=='-'||action=='s'||action=='m'||action=='p'||(action=='b'&&key<=100)) player.push({action,key});
             }
         }
     }

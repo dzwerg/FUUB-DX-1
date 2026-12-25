@@ -39,47 +39,85 @@ struct Layer {
 };
 struct Note {
     uint64_t serial{};
-    int id{};
-    double velocity{},step{},off{-1};
+    int id{}, mask{};
+    bool held{};
+    double velocity{},step{},off{-1},pressure{};
     uint64_t samples{};
     Layer layer[2]{};
+    int paths() const { return mask==3?2:1; }
 };
+enum class Mode { Single, Dual, Split };
 class Synth {
-    std::array<Note,16> notes{};
+    std::array<Note,32> notes{};
     uint64_t serial{};
-    double sr=48000,g=std::tan(tau*.5*9000/48000);
+    int used{};
+    bool pedal{};
+    double bendRatio=1, sr=48000,g=std::tan(tau*.5*9000/48000);
+    void remove(Note& n){
+        used-=n.paths();
+        n.serial=0;
+    }
 public:
     double blend=.5;
-    void panic(){notes={};}
+    Mode mode=Mode::Dual;
+    int split=66;
+    int paths() const { return used; }
+    void panic(){
+        notes={};
+        used=0;
+        pedal=false;
+        bendRatio=1;
+    }
     void prepare(double rate){
         panic();
         sr=rate;
         g=std::tan(tau*.5*std::min(.45,9000/sr));
     }
     void on(int id,int pitch,double velocity){
-        auto it=std::min_element(notes.begin(),notes.end(),[](auto& a,auto& b){
-            return a.serial<b.serial;
-        });
+        const int mask=mode==Mode::Dual?3:mode==Mode::Split&&pitch>=split?2:1;
+        const int needed=mask==3?2:1;
+        while(used+needed>32){
+            Note* oldest=nullptr;
+            for(auto& n:notes) if(n.serial&&(!oldest||n.serial<oldest->serial)) oldest=&n;
+            remove(*oldest);
+        }
+        auto it=std::find_if(notes.begin(),notes.end(),[](auto& n){return !n.serial;});
         *it=Note{};
         it->serial=++serial;
+        it->mask=mask;
+        it->held=true;
         it->id=id;
         it->velocity=std::clamp(velocity,0.,1.);
         it->step=tau*440*std::exp2((pitch-69)/12.)/sr;
+        used+=needed;
     }
     void off(int id){
         Note* first=nullptr;
         for(auto& n:notes)
-            if(n.serial&&n.id==id&&n.off<0&&(!first||n.serial<first->serial)) first=&n;
-        if(first) first->off=first->samples/sr;
+            if(n.serial&&n.id==id&&n.held&&(!first||n.serial<first->serial)) first=&n;
+        if(!first) return;
+        first->held=false;
+        if(!pedal) first->off=first->samples/sr;
     }
+    void pressure(int id,double value){
+        for(auto& n:notes) if(n.serial&&n.id==id) n.pressure=std::clamp(value,0.,1.);
+    }
+    void sustain(bool down){
+        pedal=down;
+        if(!down) for(auto& n:notes)
+            if(n.serial&&!n.held&&n.off<0) n.off=n.samples/sr;
+    }
+    void bend(double semitones){bendRatio=std::exp2(std::clamp(semitones,-24.,24.)/12);}
     float tick(){
         double sum=0;
         for(auto& n:notes) if(n.serial){
             double t=n.samples++/sr;
-            if(n.off>=0&&t-n.off>=.42){n.serial=0;continue;}
-            for(int i=0;i<2;++i)
-                sum+=n.layer[i].render(defaults[i],n.step,t,n.off,g,sr)*
-                    (i?blend:1-blend)*2*n.velocity*.75/32;
+            if(n.off>=0&&t-n.off>=.42){remove(n);continue;}
+            for(int i=0;i<2;++i) if(n.mask&(1<<i)){
+                const double weight=n.mask==3?2*(i?blend:1-blend):1;
+                sum+=n.layer[i].render(defaults[i],n.step*bendRatio,t,n.off,g,sr)*
+                    weight*n.velocity*(.75+.25*n.pressure)/32;
+            }
         }
         return float(.45*std::tanh(3*sum));
     }

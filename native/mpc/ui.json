@@ -1,3 +1,4 @@
 {"kit":"mpc-red","pages":[{"name":"MAIN","controls":[
-  {"param":"Blend","widget":"knob"},{"param":"Volume","widget":"fader"}
+  {"param":"Blend","widget":"knob"},{"param":"Volume","widget":"fader"},
+  {"param":"Mode","widget":"switch"},{"param":"Split","widget":"knob"}
 ]}]}

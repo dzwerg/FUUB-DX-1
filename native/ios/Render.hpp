@@ -10,6 +10,9 @@ struct Render {
         if(status==144&&bytes[2]) synth.on(id,key,bytes[2]/127.);
         if(status==128||(status==144&&!bytes[2])) synth.off(id);
         if(status==176&&(key==120||key==123)) synth.panic();
+        if(status==160) synth.pressure(id,bytes[2]/127.);
+        if(status==224) synth.bend((bytes[2]*128+bytes[1]-8192)/4096.);
+        if(status==176&&key==64) synth.sustain(bytes[2]>=64);
         if(status==176&&key==1) synth.blend=bytes[2]/127.;
     }
     void write(float* left,float* right,unsigned begin,unsigned end){
