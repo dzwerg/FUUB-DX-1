@@ -41,3 +41,5 @@ Studio and Teacher now include routed operator graphs, draggable dials and inter
 WP15 now has a shared UIKit instrument view for standalone editing and AUv3. Presets and numeric controls remain accessible separately. Simulator rebuild and host UI validation pending.
 
 WP14 skin now distinguishes A and B on MPC with mint and orange rails and keeps all 139 control assignments. Live II testing pending. WP13 auval passed on the pre-GUI registration fix, GUI rebuild under investigation.
+
+WP12/15 Apple GUI link fixes submitted after run 51867302048. CI now retains offscreen UIKit panel captures when simulator probes succeed.

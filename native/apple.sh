@@ -112,6 +112,7 @@ print(next(d["udid"] for runtime in sorted(available,reverse=True) if ".iOS-" in
     for attempt in {1..60}; do [[ -s "$probe" ]] && break; sleep 1; done
     cat "$probe"
     grep -qx PASS "$probe"
+    cp "$(dirname "$probe")/panel.png" "$root/$kind-panel.png"
     echo " PASS $kind Simulator AU state, events and audio at 44100/48000"
     xcrun simctl shutdown "$device"
   done

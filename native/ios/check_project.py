@@ -10,6 +10,8 @@ app = targets['FuubMobile']
 unit = targets['FuubInstrument']
 for target in [app,unit]:
     assert target['platform']=='iOS'
+    for sdk in ['CoreGraphics','CoreAudioKit','UIKit']:
+        assert {'sdk':sdk+'.framework'} in target['dependencies']
     assert '../ui/panel.cpp' in target['sources']
     for source in target['sources']:
         assert (root/source).is_file()

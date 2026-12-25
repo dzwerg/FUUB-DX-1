@@ -9,6 +9,18 @@ static NSString *checkUnit(double rate) {
     FuubUnit *unit = [[FuubUnit alloc] initWithComponentDescription:desc options:0 error:&error];
     if (!unit) return error.localizedDescription ?: @"create";
     if (unit.parameterTree.allParameters.count != 138) return @"tree";
+    if (rate==44100) {
+        CGRect bounds=UIScreen.mainScreen.bounds;
+        DXViewport *panel=[[DXViewport alloc] initWithUnit:unit];
+        panel.frame=bounds;
+        [panel layoutIfNeeded];
+        UIGraphicsImageRenderer *renderer=[[UIGraphicsImageRenderer alloc] initWithBounds:bounds];
+        NSData *png=[renderer PNGDataWithActions:^(UIGraphicsImageRendererContext *ctx) {
+            [panel.layer renderInContext:ctx.CGContext];
+        }];
+        NSString *file=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/panel.png"];
+        if (![png writeToFile:file atomically:YES]) return @"panel capture";
+    }
     PatchEditor *editor = [[PatchEditor alloc] initWithStyle:UITableViewStyleInsetGrouped];
     editor.unit = unit;
     [editor loadViewIfNeeded];
