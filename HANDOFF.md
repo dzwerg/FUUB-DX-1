@@ -31,4 +31,6 @@
 **Next WP14** — inMusic SDK 1.2 MIT at /tmp/mpcsdk, revision 0e1866d2bb7d7527b4a1bde532aa754516bd0544. Implement an adapter and cross-build ARM32/64, no Live II performance claims. Continue independent WP16 lessons after platform checks.
 
 **WP14 WIP and WP16 local · work/wp01** — SDK 1.2 MPC adapter passed 19 host-sim checks, cross-build in /tmp/mpclog (Zig 0.17.1). Live II unavailable. Six interactive lesson steps passed tests/lessons.mjs and Chrome tests/studio.py including restoration and undo.
-**Next** — Confirm both ARM targets and package validation. Publish lessons via scripts/publish.sh then verify the live Chrome flow. Apple builds require Xcode, WP12 native coverage still partial.
+
+**Platform checkpoint · work/wp01** — Linux build still configures with opt-in AUv2 metadata. No Apple validation. MPC ARM32/64 built using Zig 0.17.1 and SDK package validation returned 0 errors and 0 warnings. Live II testing pending. Lessons published at gh-pages 251ec14, curl/cmp and live Chrome tests/studio.py passed with cloud TLS exception.
+**Next WP15** — Prepare shared AUv3 render path for iPhone/iPad and standalone host. Linux can test DSP and metadata only. Continue native coverage and real-time reliability work independently. Keep #1 and PR #2 open.

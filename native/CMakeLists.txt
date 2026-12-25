@@ -31,3 +31,13 @@ if(VST3_SDK)
     "${public_sdk_SOURCE_DIR}/source/vst/vstsinglecomponenteffect.cpp")
   target_link_libraries(hostcheck PRIVATE sdk sdk_hosting)
 endif()
+option(FUUB_INSTALL_AU "Build and install FuubDX1.component with the SDK wrapper" OFF)
+if(APPLE AND XCODE AND VST3_SDK AND SMTG_ENABLE_AUV2_BUILDS AND FUUB_INSTALL_AU)
+  list(APPEND CMAKE_MODULE_PATH "${VST3_SDK}/cmake/modules")
+  include(SMTG_AddVST3AuV2)
+  smtg_target_add_auv2(FuubAU
+    BUNDLE_NAME FuubDX1
+    BUNDLE_IDENTIFIER io.github.dzwerg.fuubdx1.au
+    INFO_PLIST_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/AudioUnit.plist"
+    VST3_PLUGIN_TARGET Fuub)
+endif()

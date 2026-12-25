@@ -70,3 +70,24 @@ warnings. Hardware requires MPC OS 3.10.1+ and External Plugin Support
 according to the pinned SDK. Live II uses ARM32. No device performance
 or installation verified. Start with one note and measure dropouts before
 increasing polyphony. This version exposes factory Dual, Blend and Volume.
+
+Zig 0.17.1 built ARM EABI5 32-bit and AArch64 64-bit libraries. The SDK
+package validator reported zero errors and zero warnings. The build tool
+prints a conflicting model label for ARM64. Follow docs/supported-devices.md
+and docs/plugin-folder-format.md from the same revision and keep both files
+together. Hardware support and sustained note limits are untested.
+
+## Apple Audio Unit · WP13 in progress
+
+AudioUnit.plist declares aumu/Fdx1/Fuub. The experimental Xcode target
+FuubAU uses the pinned Steinberg AUv2 wrapper and requires Apple's
+AudioUnitSDK. No Apple build or signing was performed on Linux.
+
+The wrapper post-build **replaces FuubDX1.component in the current user's
+Audio Plug-Ins/Components folder** and links to the build-tree VST3.
+For this reason FUUB_INSTALL_AU defaults off. On a disposable Apple Silicon
+test account with Xcode and configured signing, use the Xcode generator,
+VST3_SDK, SMTG_AUDIOUNIT_SDK_PATH, SMTG_ENABLE_AUV2_BUILDS=ON and
+FUUB_INSTALL_AU=ON, then build FuubAU. Check the installed bundle and
+run `auval -v aumu Fdx1 Fuub`. A redistributable bundle still needs
+an embedded plugin, signing, notarization and testing on a clean machine.
