@@ -8,6 +8,7 @@ struct Routing { int input[6], carriers, count, from, to; };
 struct Operator {
     double frequency,level,attack,decay,sustain,release;
     bool fixed=false;
+    double hz=440;
 };
 struct Envelope { double attack=0,decay=0,sustain=1,release=0; };
 struct Patch {
@@ -61,7 +62,7 @@ struct Layer {
         sr=rate;
         for(int i=0;i<6;++i){
             const auto& op=p.op[i];
-            step[i]=tau*op.frequency*(op.fixed?1:hz)/sr;
+            step[i]=tau*(op.fixed?op.hz:op.frequency*hz)/sr;
             ops[i].prepare(op,sr);
             tail=std::max(tail,ops[i].r);
         }

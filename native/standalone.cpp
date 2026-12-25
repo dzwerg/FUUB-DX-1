@@ -1,4 +1,4 @@
-#include "core.hpp"
+#include "controls.hpp"
 #define MA_NO_DECODING
 #define MA_NO_ENCODING
 #define MA_NO_ENGINE
@@ -9,12 +9,15 @@
 #include <atomic>
 #include <iostream>
 #include <sstream>
+#include <fstream>
+#include <iomanip>
 #include <thread>
 #include <chrono>
 
-struct Command { char action; int key; };
+struct Command { char action; int key; double value=0; };
 struct Player {
-    fuub::Synth synth;
+    fuub::Controls controls;
+    fuub::Synth& synth=controls.synth;
     std::array<Command,128> queue{};
     std::atomic<unsigned> head{},tail{},audible{},frames{};
     void push(Command c){
@@ -28,11 +31,12 @@ struct Player {
             auto c=queue[tail];
             tail=(tail+1)%queue.size();
             switch(c.action){
+                case '=': controls.apply(c.key,c.value); break;
+                case 'w': synth.bend(c.value); break;
+                case 'a': synth.pressure(c.key,c.value); break;
+                case 'v': synth.on(c.key,c.key,c.value); break;
                 case '+': synth.on(c.key,c.key,1); break;
                 case '-': synth.off(c.key); break;
-                case 'b': synth.blend=c.key/100.; break;
-                case 'm': if(c.key<=2) synth.mode=static_cast<fuub::Mode>(c.key); break;
-                case 's': synth.split=c.key; break;
                 case 'p': synth.sustain(c.key!=0); break;
                 case '!': synth.panic(); break;
             }
@@ -50,9 +54,102 @@ struct Player {
 static void callback(ma_device* device,void* out,const void*,ma_uint32 n){
     static_cast<Player*>(device->pUserData)->render(static_cast<float*>(out),n);
 }
+// Keep file I/O, history and parsing on the command thread.
+class Console {
+    Player& player;
+    using Values=std::array<double,fuub::Controls::count>;
+    Values values{},undo{};
+    bool available=false;
+    void commit(const Values& next){
+        undo=values;
+        available=true;
+        for(int i=0;i<fuub::Controls::count;++i) if(values[i]!=next[i]){
+            const auto& p=player.controls.params[i];
+            player.push({'=',i,p.normalized(next[i])});
+        }
+        values=next;
+    }
+    bool valid(int i,double value) const {
+        if(i<0||i>=fuub::Controls::count||!std::isfinite(value)) return false;
+        const auto& p=player.controls.params[i];
+        return value>=p.min && value<=p.max && (!p.steps || value==std::round(value));
+    }
+public:
+    explicit Console(Player& p):player(p){
+        for(int i=0;i<fuub::Controls::count;++i) values[i]=p.controls.params[i].initial;
+    }
+    void list() const {
+        for(int i=0;i<fuub::Controls::count;++i){
+            const auto& p=player.controls.params[i];
+            std::cout<<i+1<<" "<<p.name<<" = "<<values[i]<<" ["<<p.min<<", "<<p.max<<"]\n";
+        }
+    }
+    bool edit(const std::string& line){
+        std::istringstream input(line);
+        std::string cmd;
+        input>>cmd;
+        if(cmd=="list"){list();return true;}
+        if(cmd=="undo"){
+            if(!available) return false;
+            const auto previous=undo;
+            commit(previous);
+            return true;
+        }
+        Values next=values;
+        if(cmd=="set"){
+            int id;
+            double v;
+            if(!(input>>id>>v)||id<1||!valid(id-1,v)) return false;
+            next[id-1]=v;
+        }else if(cmd=="copy"){
+            std::string from;
+            if(!(input>>from)||(from!="A"&&from!="B")) return false;
+            constexpr int width=(fuub::Controls::count-6)/2;
+            for(int j=6;j<6+width;++j)
+                next[from=="A"?j+width:j]=values[from=="A"?j:j+width];
+        }else if(cmd=="save"||cmd=="load"){
+            std::string path;
+            if(!(input>>std::quoted(path))) return false;
+            if(cmd=="save"){
+                std::ofstream file(path);
+                file<<"FUUB1\n"<<std::setprecision(17);
+                for(double x:values) file<<x<<'\n';
+                return bool(file.flush());
+            }
+            std::ifstream file(path);
+            std::string tag;
+            if(!(file>>tag)||tag!="FUUB1") return false;
+            for(int i=0;i<fuub::Controls::count;++i)
+                if(!(file>>next[i])||!valid(i,next[i])) return false;
+            if(file>>tag) return false;
+        }else return false;
+        commit(next);
+        return true;
+    }
+    bool shortControl(char action,int key){
+        const int id=action=='b'?1:action=='m'?2:3;
+        const double value=id==1?key/100.:double(key);
+        if(!valid(id-1,value)) return false;
+        auto next=values;
+        next[id-1]=value;
+        commit(next);
+        return true;
+    }
+};
+
 int main(int argc,char** argv){
     bool test=argc==2&&std::string(argv[1])=="--self-test";
     Player player;
+    Console panel(player);
+    if(argc==2&&std::string(argv[1])=="--list"){panel.list();return 0;}
+    if(test){
+        if(!panel.edit("set 7 32")||!panel.edit("copy A")||!panel.edit("undo")||
+           panel.edit("set 7 33")||panel.edit("set 0 1")) return 6;
+        float frame[2]{};
+        player.render(frame,1);
+        if(player.synth.parts[0].algorithm!=31||player.synth.parts[1].algorithm!=21) return 7;
+        panel.edit("set 7 5");
+    }
     ma_device_config cfg=ma_device_config_init(ma_device_type_playback);
     cfg.playback.format=ma_format_f32;
     cfg.playback.channels=2;
@@ -82,16 +179,31 @@ int main(int argc,char** argv){
         std::cout<<"null output frames "<<player.frames<<" status "<<status<<'\n';
     }else{
         std::cout<<"FUUB DX-1 | +60 play, -60 release, b50 blend, m0 Single m1 Dual m2 Split, s66 split key, p1 pedal p0 lift, ! panic, q quit\n";
+        std::cout<<"list | set ID VALUE | copy A/B | undo | save/load PATH | v NOTE VELOCITY | a NOTE PRESSURE | w SEMITONES\n";
         std::string line;
         while(std::getline(std::cin,line)){
             std::istringstream input(line);
+            if(line.size()>1&&line[1]>='a'&&line[1]<='z'){
+                if(!panel.edit(line)) std::cerr<<"Invalid command, parameter or file\n";
+                continue;
+            }
             char action;
             int key;
             while(input>>action){
                 if(action=='q') goto done;
                 if(action=='!'){player.push({'!',0});continue;}
+                if(action=='w'){
+                    double bend;
+                    if(input>>bend && std::isfinite(bend) && std::abs(bend)<=24) player.push({'w',0,bend});
+                    continue;
+                }
                 if(!(input>>key)||key<0||key>127) break;
-                if(action=='+'||action=='-'||action=='s'||action=='m'||action=='p'||(action=='b'&&key<=100)) player.push({action,key});
+                if(action=='b'||action=='s'||action=='m') panel.shortControl(action,key);
+                else if(action=='v'||action=='a'){
+                    int v;
+                    if(!(input>>v)||v<0||v>127) break;
+                    player.push({action=='v'&&!v?'-':action,key,v/127.});
+                }else if(action=='+'||action=='-'||action=='p') player.push({action,key});
             }
         }
     }

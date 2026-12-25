@@ -18,7 +18,7 @@ int main(int argc,char**){
             p=fuub::defaults[0];
             p.algorithm=algo;
             p.op[2].fixed=true;
-            p.op[2].frequency=330;
+            p.op[2].hz=330;
             p.op[0].attack=p.op[0].decay=p.op[0].release=0;
             p.highPass=130;
             p.lowPass=1900;

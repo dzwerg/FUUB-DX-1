@@ -4,22 +4,18 @@
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "base/source/fstreamer.h"
-#include "core.hpp"
+#include "controls.hpp"
+#include "pluginterfaces/base/ustring.h"
 #include <atomic>
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
 class Plugin final : public SingleComponentEffect {
-    fuub::Synth synth;
-    static constexpr int count=3;
-    std::atomic<double> saved[count]{{.5},{.5},{66./127}};
-    void apply(int index,double value){
-        switch(index){
-            case 0: synth.blend=value; break;
-            case 1: synth.mode=static_cast<fuub::Mode>(std::lround(2*value)); break;
-            case 2: synth.split=int(std::lround(127*value)); break;
-        }
-    }
+    fuub::Controls controls;
+    fuub::Synth& synth=controls.synth;
+    static constexpr int count=fuub::Controls::count;
+    std::atomic<double> saved[count]{};
+    std::atomic<bool> restore{false};
     struct Automation {
         IParamValueQueue* queue=nullptr;
         int32 point=0,offset=0;
@@ -30,6 +26,12 @@ class Plugin final : public SingleComponentEffect {
         }
     };
 public:
+    Plugin(){
+        for(int i=0;i<count;++i){
+            const auto& p=controls.params[i];
+            saved[i].store(p.normalized(p.initial));
+        }
+    }
     static FUnknown* make(void*) { return static_cast<IComponent*>(new Plugin); }
     tresult PLUGIN_API initialize(FUnknown* host) override {
         auto result=SingleComponentEffect::initialize(host);
@@ -43,6 +45,13 @@ public:
         modes->getInfo().defaultNormalizedValue=.5;
         parameters.addParameter(modes);
         parameters.addParameter(new RangeParameter(STR16("Split"),3,STR16("MIDI"),0,127,66,127));
+        for(int i=3;i<count;++i){
+            const auto& p=controls.params[i];
+            UString128 name(p.name.c_str());
+            auto parameter=new RangeParameter(name,i+1,nullptr,p.min,p.max,p.initial,p.steps);
+            parameter->setPrecision(p.steps?0:4);
+            parameters.addParameter(parameter);
+        }
         return kResultOk;
     }
     tresult PLUGIN_API setActive(TBool active) override {
@@ -57,7 +66,7 @@ public:
     tresult PLUGIN_API getState(IBStream* stream) override {
         if(!stream) return kInvalidArgument;
         IBStreamer s(stream,kLittleEndian);
-        if(!s.writeInt32(2)) return kResultFalse;
+        if(!s.writeInt32(3)) return kResultFalse;
         for(auto& parameter:saved) if(!s.writeDouble(parameter.load())) return kResultFalse;
         return kResultOk;
     }
@@ -65,9 +74,14 @@ public:
         if(!stream) return kInvalidArgument;
         IBStreamer s(stream,kLittleEndian);
         int32 version;
-        if(!s.readInt32(version)||(version!=1&&version!=2)) return kResultFalse;
-        double values[count]={.5,.5,66./127};
-        for(int i=0;i<(version==1?1:count);++i){
+        if(!s.readInt32(version)||(version<1||version>3)) return kResultFalse;
+        double values[count];
+        for(int i=0;i<count;++i){
+            const auto& p=controls.params[i];
+            values[i]=p.normalized(p.initial);
+        }
+        const int length=version==1?1:version==2?3:count;
+        for(int i=0;i<length;++i){
             if(!s.readDouble(values[i])||!std::isfinite(values[i])||
                values[i]<0||values[i]>1) return kResultFalse;
         }
@@ -75,27 +89,35 @@ public:
             saved[i].store(values[i]);
             setParamNormalized(i+1,values[i]);
         }
+        restore.store(true);
         return kResultOk;
     }
     tresult PLUGIN_API process(ProcessData& d) override {
         Automation lanes[count];
-        for(int i=0;i<count;++i) apply(i,saved[i].load());
+        int active[count],numActive=0;
+        if(restore.exchange(false))
+            for(int i=0;i<count;++i) controls.apply(i,saved[i].load());
         if(auto changes=d.inputParameterChanges)
             for(int i=0;i<changes->getParameterCount();++i){
                 auto item=changes->getParameterData(i);
                 if(!item||item->getParameterId()<1||item->getParameterId()>count) continue;
-                auto& lane=lanes[item->getParameterId()-1];
+                const int index=int(item->getParameterId())-1;
+                auto& lane=lanes[index];
+                if(lane.queue || item->getPointCount()<=0) continue;
+
                 lane.queue=item;
                 lane.advance();
+                if(lane.queue) active[numActive++]=index;
             }
         int event=0;
         for(int frame=0;frame<std::max(1,d.numSamples);++frame){
-            for(int i=0;i<count;++i){
+            for(int k=0;k<numActive;++k){
+                const int i=active[k];
                 auto& lane=lanes[i];
                 while(lane.queue&&lane.offset<=frame){
                     if(std::isfinite(lane.value)){
                         const double value=std::clamp(lane.value,0.,1.);
-                        apply(i,value);
+                        controls.apply(i,value);
                         saved[i].store(value);
                     }
                     lane.advance();

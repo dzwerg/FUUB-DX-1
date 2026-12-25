@@ -1,9 +1,15 @@
 # Native development build
 
-The VST3 plays Studio’s two factory parts in Single, Dual or Split mode,
-stereo dual mono, 32-bit samples. Note offsets and Blend automation use
-sample offsets. State version 2 stores Blend, mode and split and loads version 1 Blend. No custom editor, patch
-loading, complete effects controls, full controller support or complete Studio parity yet.
+The console and VST3 expose both Studio synthesis parts, 138 shared controls,
+Single, Dual and Split, a 32-path budget and mono synthesis on both output
+channels. VST3 uses the generic host editor and 32-bit samples. Parameter
+queues and notes use sample offsets. State version 3 loads versions 1 and 2
+and rejects truncated input before applying changes. Host tests exercise
+all three versions. Standalone uses a separate FUUB1 text preset.
+
+See [installation and controls](INSTALL.md). Browser DX7 files, lessons,
+MIDI Learn, a custom visual editor and full controller mappings are still
+missing in these desktop builds. No DAW or physical listening claim.
 
 Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any
@@ -158,3 +164,8 @@ The edited-patch comparison covers all routes at 44.1/48 kHz, controller
 changes, zero-length stages, independent edits, effects and Panic.
 Peak absolute error below 1e-9 in these 64 cases and below 2e-9 for
 factory Dual at 44.1/48/96 kHz. Physical DAW and output tests remain open.
+
+Ubuntu WSL x86_64, GCC 13.3 and CMake 3.28.3 also passed the 47 validator
+cases, allocation, mobilecheck, hostcheck, null playback and the same
+factory and edited comparisons. This run used the installed Linux Node
+18.19.1 for compare.mjs only. Use Node 22+ for the browser test runner.

@@ -51,7 +51,11 @@ hybrid processing and FX implemented. MSVC Release with Ninja Multi-Config
 passed validator 47/47, allocation, mobilecheck, hostcheck, null output
 and native/compare.mjs (64 edited renders below 1e-9 error). See native/README.md.
 
-Next change: rerun the updated Linux build, expose the patch parameters
-and effects in VST3 and standalone, and test state migration. Pinned SDK
-and miniaudio are in ../vst and ../ma. Packages, DAW, Apple, MPC hardware
-and real iPad checks pending. Keep PR #2 open without merging.
+WP12 WIP: shared 138 controls exposed via generic VST3 editor and console.
+V3 host state reads v1/v2. Tested truncated state rejection, sample offsets,
+copy and undo. MSVC x64 and Ubuntu WSL GCC 13.3 passed 47/47 validators,
+host, allocation, mobile, null devices and 64 edited render comparisons.
+
+Next change: package and verify extracted desktop previews with notices.
+Stage the MPC adapter in a disposable project and validate both ARM files
+with pinned SDK 1.2. Apple SDK, physical iPad, MPC and DAW pending. No merge.

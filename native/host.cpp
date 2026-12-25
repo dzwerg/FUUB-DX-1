@@ -7,6 +7,7 @@
 int main(){
     Plugin plugin;
     if(plugin.initialize(nullptr)!=kResultOk) return 1;
+    if(plugin.getParameterCount()!=138) return 9;
     for(double rate:{44100.,48000.,96000.}){
         ProcessSetup setup{kOffline,kSample32,512,rate};
         if(plugin.setupProcessing(setup)!=kResultOk||plugin.setActive(true)!=kResultOk) return 2;
@@ -18,7 +19,7 @@ int main(){
         on.noteOn.noteId=42;
         on.sampleOffset=37;
         events.addEvent(on);
-        ParameterChanges automation(3);
+        ParameterChanges automation(8);
         int32 index=0;
         auto q=automation.addParameterData(1,index);
         q->addPoint(0,.5,index);
@@ -27,6 +28,10 @@ int main(){
         automation.addParameterData(3,index)->addPoint(0,66./127,index);
         automation.addParameterData(2,index)->addPoint(300,1.,index);
         automation.addParameterData(3,index)->addPoint(300,60./127,index);
+        automation.addParameterData(7,index)->addPoint(0,4./31,index);
+        automation.addParameterData(7,index)->addPoint(45,1.,index);
+        automation.addParameterData(4,index)->addPoint(0,0.,index);
+        automation.addParameterData(4,index)->addPoint(400,.7,index);
         float left[512]{},right[512]{};
         float* channels[]={left,right};
         AudioBusBuffers bus{};
@@ -45,6 +50,7 @@ int main(){
         for(int i=0;i<512;i++){
             if(i==37) ref.on(42,60,1);
             if(i==211) ref.blend=.85;
+            if(i==400) ref.fx.set(.7,0);
             if(left[i]!=ref.tick()||left[i]!=right[i]) return 4;
         }
         MemoryStream state;
@@ -54,6 +60,20 @@ int main(){
         restored.initialize(nullptr);
         if(restored.setState(&state)!=kResultOk||restored.getParamNormalized(1)!=.85) return 6;
         if(restored.getParamNormalized(2)!=1||restored.getParamNormalized(3)!=60./127) return 7;
+        if(restored.getParamNormalized(7)!=1||restored.getParamNormalized(4)!=.7) return 10;
+        MemoryStream versionTwo;
+        IBStreamer v2(&versionTwo,kLittleEndian);
+        v2.writeInt32(2);
+        for(double value:{.15,1.,72./127}) v2.writeDouble(value);
+        versionTwo.seek(0,IBStream::kIBSeekSet,nullptr);
+        if(restored.setState(&versionTwo)!=kResultOk||restored.getParamNormalized(3)!=72./127||
+           restored.getParamNormalized(4)!=0||restored.getParamNormalized(7)!=4./31) return 11;
+        MemoryStream truncated;
+        IBStreamer shortWriter(&truncated,kLittleEndian);
+        shortWriter.writeInt32(3);
+        shortWriter.writeDouble(.9);
+        truncated.seek(0,IBStream::kIBSeekSet,nullptr);
+        if(restored.setState(&truncated)==kResultOk||restored.getParamNormalized(1)!=.15) return 12;
         MemoryStream legacy;
         IBStreamer writer(&legacy,kLittleEndian);
         writer.writeInt32(1);
