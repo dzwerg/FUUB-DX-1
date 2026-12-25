@@ -6,4 +6,4 @@
 
 **Evidence** — node tests/run.mjs passed 30/30 on Windows Chrome 159.0.8154.113 and Node 24.20.0. Live Chrome at 48 kHz on build 796028d measured 0.03140/0.02289/0.03036 RMS for A/midpoint/B. Captured master samples sounded different and release reached silence. Windows loopback was inconclusive. No iPad test.
 
-**Next change** — WP03 deploy the tested preview/ subtree to a publication-only gh-pages ref. Configure Pages, verify HTTPS content and a fresh desktop visit, link README and update #1 and PR #2. Keep #1 open. No existing Pages configuration or deployment was found.
+**WP03 WIP** — git fetch and git rev-parse confirm gh-pages already equals 3a7be3a:preview. Pages API reports built, HTTPS returns 200. Next compare all live files, smoke-test a fresh Chrome session and link README. Update #1 and PR #2. Real iPad pending.
