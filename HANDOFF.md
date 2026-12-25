@@ -11,4 +11,6 @@
 **WP04 complete · work/wp01** — ENGINE.md compares licensing and defines original JS API. node tests/patch.mjs passed. Preview unchanged. No performance measurements or native port yet.
 
 **WP05 complete · work/wp01** — Original reference voice and ROUTES.md. ENGINE.md commands passed for patch, voice, all 32 external graph comparisons and diagram regeneration. Chrome wrapper as in TESTING.md passed 30/30. No hardware equivalence or integration claim.
-**Next WP06** — Add independent part snapshots and a 32-path allocator with event IDs. Test 33rd Single and 17th Dual, stale releases, repeated pitches and Split boundary before adding expression and sustain. No merge.
+
+**WP06 complete · work/wp01** — ENGINE.md includes part and controller API. node tests/patch.mjs, node tests/voice.mjs and node tests/instrument.mjs pass. No device performance claim or preview wiring. PR #2 stays open.
+**Next WP07** — Add per-path high-pass and switchable 12/24 dB low-pass stages. Measure slopes with synthetic tones at 44.1/48 kHz, then envelope independence, LFO and converter tests per BX1.md.

@@ -47,3 +47,20 @@ The renderer sums modulator outputs in cycles, uses one previous sample
 for feedback and averages carriers. Frequencies above Nyquist alias.
 This checks topology only. The linear envelope and modulation scales
 are FUUB choices. The public preview still uses its original signal path.
+
+## WP06 · Instrument API
+
+Run `node tests/instrument.mjs`. Construct `instrument(a,b,sampleRate)`.
+Read or replace a snapshot with `part('A', patch)` or `part('B', patch)`.
+Use `configure(mode, splitKey)` for future notes. Single uses A, Dual
+adds A and B, Split uses B at and above the boundary (default MIDI 60).
+The oldest whole note including its release tails is evicted first.
+The 32-path cap is a logical allocation limit, not measured throughput.
+
+Retain the unique handle from `on(key, velocity)` for `off(handle)`
+and `pressure(handle, value)`. Map MIDI zero velocity to off upstream.
+Velocity scales linearly, pressure raises gain from 75% to 100%.
+`bend(semitones)` affects active and future ratio operators within ±24.
+`sustain(boolean)` defers releases. `panic()` clears voices and controllers.
+`render(out)` replaces the mono buffer with the sum divided by 32.
+This reference mixer needs profiling before real-time deployment.

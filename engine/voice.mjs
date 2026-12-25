@@ -23,6 +23,13 @@ export function createVoice(input, noteHz, sampleRate) {
     return op.sustain
   }
   return {
+    bend(semitones) {
+      if (!Number.isFinite(semitones) || Math.abs(semitones) > 24) throw new RangeError("bend")
+      for (let i = 1; i <= 6; i++) {
+        const op = ops[i]
+        if (op.mode === "ratio") op.step = tau * op.frequency * noteHz * 2 ** (semitones / 12) / sampleRate
+      }
+    },
     get done() { return released >= tail },
     release() {
       if (released >= 0) return
