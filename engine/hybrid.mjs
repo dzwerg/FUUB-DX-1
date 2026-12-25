@@ -39,7 +39,7 @@ export function hybrid(config,sr) {
     apply(out,length=out.length) {
       for (let i=0;i<length;i++,age++) {
         const lfo = config.amount ? config.amount*Math.sin(speed*age) : 0
-        const octaves = config.depth*contour(age,off)+lfo
+        const octaves = config.depth ? config.depth*contour(age,off)+lfo : lfo
         const x = config.converter==='Vintage' ? Math.round(out[i]*2047)/2047 : out[i]
         out[i] = process(x,octaves)*(amp ? amp(age,off) : 1)
       }
