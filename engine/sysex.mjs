@@ -59,7 +59,13 @@ export function encode(voices,channel=0){
 }
 
 // Approximate normalized synthesis controls. Preserve original bytes separately.
-export function toPart(v){
+export function legacyData({voice,channel=0}){
+  requireValid(Array.isArray(voice)&&voice.length===155)
+  requireValid(Number.isInteger(channel)&&channel>=0&&channel<16)
+  convert(voice,false)
+  return Object.freeze({voice:Object.freeze([...voice]),channel})
+}
+export function toPart(v,channel=0){
   convert(v,false)
   const time=rate=>.004*2**((99-rate)/10)
   const operators=Array.from({length:6},(_,i)=>{
@@ -70,7 +76,7 @@ export function toPart(v){
       decay:time(x[1]),sustain:x[6]/99,release:time(x[3])}
   })
   return {version:1,algorithm:v[134]+1,feedback:v[135]/7,operators,
-    hybrid:{amp:{release:4}}}
+    hybrid:{amp:{release:4}},legacy:legacyData({voice:[...v],channel})}
 }
 export function fromPart(p){
   const v=new Uint8Array(155)
@@ -86,5 +92,23 @@ export function fromPart(p){
   })
   v.set([99,99,99,99,50,50,50,50,p.algorithm-1,Math.round(7*p.feedback),1,
     35,0,0,0,0,0,3,24,...new TextEncoder().encode('FUUB DX-1 ')],126)
-  return v
+  if(!p.legacy) return v
+  // Keep the original bytes for every field the player did not edit.
+  const source=Uint8Array.from(p.legacy.voice)
+  const before=toPart(source)
+  if(before.algorithm!==p.algorithm) source[134]=v[134]
+  if(before.feedback!==p.feedback) source[135]=v[135]
+  p.operators.forEach((op,i)=>{
+    const prior=before.operators[i], offset=(5-i)*21
+    function copy(...indices){
+      for(const field of indices) source[offset+field]=v[offset+field]
+    }
+    if(op.attack!==prior.attack) copy(0)
+    if(op.decay!==prior.decay) copy(1)
+    if(op.release!==prior.release) copy(3)
+    if(op.sustain!==prior.sustain) copy(5,6)
+    if(op.level!==prior.level) copy(16)
+    if(op.mode!==prior.mode||op.frequency!==prior.frequency) copy(17,18,19)
+  })
+  return source
 }
