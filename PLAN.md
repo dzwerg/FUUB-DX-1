@@ -1,0 +1,29 @@
+# Build queue
+
+The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg/FUUB-DX-1/issues/1) defines the first playable preview. The later instrument can evolve independently of that date. Each checkbox needs test evidence. Follow AGENTS.md.
+
+## Playable browser preview
+
+- [x] WP00 · Record the public [BX1 evidence and uncertainties](BX1.md). Preserve the initial eight-note browser experiment.
+- [ ] WP01 · Establish a repeatable baseline. Serve first-sound.html locally. Add dependency-light tests for both layers, nonzero output, note release, voice stealing, lost focus and Panic. Document one test command and a browser listening checklist. Record current failures before changing DSP.
+- [ ] WP02 · Make the preview usable on desktop and tablet. Add a visible audio start and retry path, pointer cancellation, multi-touch and reliable key release. Verify A, B and blend audibly differ. Keep master output conservative. Add a responsive entry page and a short first-play guide.
+- [ ] WP03 · Publish the tested preview over HTTPS using an authorized project destination. Link it from the README. Check a fresh visit, desktop Chrome and Chrome on an actual iPad, including audio after backgrounding. Record evidence or mark missing hardware checks pending. Update issue #1.
+
+## Instrument development
+
+- [ ] WP04 · Define the shared DSP and patch interfaces. Compare an original implementation with licensed FM cores including Dexed. Document redistribution, resource use and platform trade-offs. Keep a working browser build.
+- [ ] WP05 · Implement one six-operator voice with independent frequency ratios, fixed frequency, levels, feedback and envelopes. Add verified routing diagrams for 32 algorithms. Test carriers, modulators, feedback stability and envelope timing.
+- [ ] WP06 · Add two separately editable parts, Single, Dual and Split. Start with a shared 32-path budget and 16 layered notes. Test repeated notes, split boundaries, sustain, stealing, pitch bend, velocity, poly pressure and Panic.
+- [ ] WP07 · Add independent high-pass and 12/24 dB low-pass filters per voice, resonance, VCA, filter and amplitude envelopes, LFO and Modern/Vintage paths. Follow the audio checks in BX1.md.
+- [ ] WP08 · Simplify editing. Always show the two part selectors, blend, active algorithm and six selectable operators. Show detail for the selected operator only. Add copy A/B, undo, filter controls and keyboard toggle. Test that changing A leaves B untouched and compare the number of actions for common edits.
+- [ ] WP09 · Add chorus and reverb with bypass, tail handling and level checks. Delay is an optional FUUB extension. Measure latency, CPU and dropout thresholds at 44.1 and 48 kHz under sustained load.
+- [ ] WP10 · Add versioned local patches, MIDI Learn and DX7 SysEx import/export. Test single and bank fixtures, invalid checksums, bounds and round trips. Clearly identify settings the legacy format cannot store.
+- [ ] WP11 · Browser release candidate. Run the evidence matrix, publish measured limitations, user guide and release notes. Keep the 31 December preview distinct from the full instrument.
+
+## Platform ports
+
+- [ ] WP12 · VST3 and desktop standalone. Build and validate on Windows, macOS and Linux. Verify host state recall, automation, offline render and sample-rate changes.
+- [ ] WP13 · macOS Audio Unit. Run validation and host tests on Apple Silicon.
+- [ ] WP14 · MPC Standalone. Inspect the current SDK and licenses. Build for supported targets and measure polyphony on Live II before advertising it.
+- [ ] WP15 · i-DX1 for iPad and iPhone. Validate standalone and AUv3, touch, interruptions and host recall on each target.
+- [ ] WP16 · Browser FM lessons. Start with a single carrier and add one audible change per step. Preserve free-play edits across mode changes. Follow the analogBEAST teaching approach.
