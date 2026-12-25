@@ -28,3 +28,4 @@ summary{padding-top:14px}
 #keys .black{position:absolute;background:#111720;color:white;width:8%;height:76px;z-index:1}
 @media(max-width:760px){.rack{display:block}header small{display:none}section{padding:10px}.bar{gap:6px}#graph button{padding:4px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .bar label{min-width:0;max-width:100%}.bar input{max-width:100%}details[open] summary{margin-bottom:14px}
+a{color:#77efd3}article{max-width:760px;margin:auto;line-height:1.55}article h2{color:#77efd3;margin-top:24px}

@@ -21,4 +21,6 @@
 **WP09 complete · work/wp01** — Studio 003 published f69e2cf, verified Chrome and curl. Effects, bypass, tail clearing, load probes added. Node suites and 30 Chrome tests plus tests/studio.py passed. See TESTING.md for underruns at 44.1 kHz, repeat before WP11. Physical output still unverified.
 
 **WP10 complete locally · work/wp01** — 16 versioned slots, MIDI note and CC Learn support, single/bank file conversion. CHROME wrapper sh scripts/check.sh returned 40 PASS lines and Chrome tests/studio.py passed with mock MIDI and both file sizes. See TESTING.md for lossy mapping. Physical MIDI and iPad pending.
-**Next WP11** — Publish tested studio/ and engine/ beside classic. Verify fresh live tests, publish release guide, limitations and evidence matrix. Audit mobile interaction, performance and release paths. No merge.
+
+**WP11 browser RC · work/wp01** — Studio 8c7f508 passed live tests/studio.py. Guide, focus fix and touch tests added. See TESTING.md matrix. Physical iPad, hardware MIDI and 44.1 kHz underruns remain open.
+**Next WP12** — Publish guide and verify live. Start Linux native core, VST3 SDK license/build and host tests. No Windows, macOS or Apple SDK here. Track platform blockers separately and continue independent work. PR #2 stays open.

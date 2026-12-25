@@ -60,7 +60,7 @@ The prototype uses eight playable notes and two layers. Each layer has three par
 | Hardware and mobile | MPC Standalone and i-DX1 for iPad and iPhone with AUv3. |
 | Teaching | A browser-based FM course inspired by [analogBEAST Lessons](https://analogbeast-web.pages.dev/?learn=1). |
 
-The first engineering decision is whether to adapt an existing FM core or write our own. We will check licensing and measure CPU use on target hardware before picking one.
+The browser uses an [original FM core](ENGINE.md). See the [player guide and measured limitations](https://dzwerg.github.io/FUUB-DX-1/studio/guide.html).
 
 ## A question for Uli
 
@@ -70,4 +70,4 @@ Independent project. No affiliation with or endorsement by Behringer, Yamaha or 
 
 ## Development checks
 
-Run `node tests/run.mjs` with Node 22+ and Chrome. See [browser tests and listening checklist](TESTING.md).
+Run `sh scripts/check.sh` with Node 22+ and Chrome. See [browser tests and listening checklist](TESTING.md).

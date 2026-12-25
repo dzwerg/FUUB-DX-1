@@ -153,3 +153,18 @@ pitch envelope, transpose, original names and DX LFO settings are not
 recreated by the editor. Export writes defaults for unsupported fields.
 A DX7 voice cannot store the second part, split, effects, filter/VCA,
 converter, MIDI links or blend. Use local slots for the full performance.
+
+## WP11 · Browser release candidate evidence matrix
+
+| Check | Result | Scope |
+|---|---|---|
+| Classic preview and prototype | 30 passed | Chrome 159, tests/run.mjs |
+| Engine, FX, editor, storage, files, MIDI | Passed | sh scripts/check.sh including route regeneration |
+| HTTPS Studio | Passed | gh-pages 8c7f508, tests/studio.py with cloud TLS exception above |
+| Touch chord, cancellation, suspend and resume | Passed | python tests/touch.py, emulated Chrome 768×1024 |
+| Audio output | Nonzero analyser, silent after release and Panic | virtual device, no physical Studio listening claim |
+| Real-time playback | Underruns at 44.1 kHz | See WP09, no universal polyphony guarantee |
+| Physical iPad Chrome and MIDI | Pending | Test background return and real controllers before device claims |
+
+Studio release notes and guide live in studio/guide.html. Issue #1 remains
+open pending physical listening evidence. No native build is part of this RC.
