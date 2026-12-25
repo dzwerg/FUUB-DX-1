@@ -50,6 +50,15 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_function('peak()===0')
     page.mouse.up()
+    page.select_option("#algo","12")
+    page.click("#lesson")
+    assert page.input_value("#algo")=="5"
+    page.click("#next")
+    assert page.input_value("#mode")=="Single"
+    page.click("#lesson")
+    assert page.input_value("#algo")=="12"
+    page.click("#undo")
+    assert page.input_value("#algo")=="32"
     page.locator('summary').last.click()
     page.evaluate("""()=>{
       window.port={id:'mock'}

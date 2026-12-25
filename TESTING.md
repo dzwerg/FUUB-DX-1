@@ -168,3 +168,11 @@ converter, MIDI links or blend. Use local slots for the full performance.
 
 Studio release notes and guide live in studio/guide.html. Issue #1 remains
 open pending physical listening evidence. No native build is part of this RC.
+
+## WP16 · Learn FM
+
+node tests/lessons.mjs checks one audible carrier and five transitions.
+Each changes one operator property and produces a different render.
+tests/studio.py checks returning to the prior algorithm and undo history.
+Lesson mode uses its own editor, Single A and effects bypass. It ignores
+learned CC changes and disables memory writes while experimenting.

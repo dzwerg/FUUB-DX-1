@@ -46,3 +46,27 @@ null-device callback test verified nonzero output, continuing frames and
 silence after Panic. hostcheck compared event offset 37 and Blend offset
 211 with the reference and loaded the resulting state in a new component
 at all three rates. Windows, macOS, physical playback and DAW tests pending.
+
+## MPC instrument · WP14
+
+Use the [inMusic MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk/tree/0e1866d2bb7d7527b4a1bde532aa754516bd0544)
+1.2. Its MIT terms require the copyright and permission notice in
+distributions. Review generated asset notices before release. This
+adapter uses only the inMusic framework and FUUB core. Keep the separate
+Steinberg SDK out of this build. No vendor affiliation.
+
+```sh
+git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk.git /tmp/mpcsdk
+git -C /tmp/mpcsdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+sh native/build-mpc.sh /tmp/mpcsdk
+g++ -std=c++17 -O2 -shared -fPIC -I/tmp/mpcsdk/framework -Inative native/mpc/src/Fuub.cpp -o /tmp/fuub.so
+g++ -std=c++17 -O2 /tmp/mpcsdk/tools/host-sim/host_sim.cpp -o /tmp/mpchost
+/tmp/mpchost /tmp/fuub.so test --notes 60,64,67
+```
+
+The build script stages a temporary project and the SDK can install Zig
+in its own environment. Local host simulation passed 19 tests with zero
+warnings. Hardware requires MPC OS 3.10.1+ and External Plugin Support
+according to the pinned SDK. Live II uses ARM32. No device performance
+or installation verified. Start with one note and measure dropouts before
+increasing polyphony. This version exposes factory Dual, Blend and Volume.

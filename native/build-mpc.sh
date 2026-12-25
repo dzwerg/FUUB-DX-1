@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+sdk=${1:?pass path to inMusic SDK 1.2}
+shift
+test "$(git -C "$sdk" rev-parse HEAD)" = 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+work=$(mktemp -d)
+echo "Build directory $work"
+cp -R native/mpc "$work/Fuub"
+cp native/core.hpp native/generated.inc "$work/Fuub/src/"
+python "$sdk/tools/build.py" "$work/Fuub" "$@"
