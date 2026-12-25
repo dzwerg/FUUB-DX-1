@@ -143,14 +143,14 @@ sh scripts/check.sh includes Node storage, MIDI and SysEx tests. Chrome
 and MIDI notes through the worklet, single and bank downloads and reimport.
 No physical MIDI hardware or commercial banks used. Raw valid VCED and
 VMEM test fixtures round-trip byte for byte through decode/encode.
-Loading into the synthesis model and exporting is a lossy conversion.
+Imported fields now survive unedited Studio re-export. Synthesis remains approximate.
 
 The file reader accepts Yamaha 0x43 single format 0 (155 data bytes)
 and bank format 9 (4096 packed bytes), channels 0–15. It checks framing,
 bounds, unused bits and the seven-bit checksum. Rates map to exponential
 time approximations. Four-stage envelopes, scaling, detune, sensitivity,
 pitch envelope, transpose, original names and DX LFO settings are not
-recreated by the editor. Export writes defaults for unsupported fields.
+recreated by the editor. Imported bytes are preserved. Fresh parts use defaults for unsupported fields.
 A DX7 voice cannot store the second part, split, effects, filter/VCA,
 converter, MIDI links or blend. Use local slots for the full performance.
 
@@ -196,3 +196,25 @@ at 44.1 kHz and 29.9% to 28.4% at 48 kHz. p99 changed from 1.559 to
 underruns at 1/4/8/16 were 0/0/0/10 and 0/0/0/13 with about 35 ms
 average latency. The virtual device results vary. Treat maximum-load
 reliability as open at both rates.
+
+## DX7 editor round-trip follow-up
+
+Chrome tests/studio.py changes fixture device channel and name, recalculates
+the checksum, imports, saves locally, loads and re-exports. Both 163 and
+4104 bytes matched exactly with the source bank open. tests/sysex.mjs
+also checks that editing OP6 level changes just the corresponding VCED
+byte while the source part survives copy and undo. Retention does not
+imply sound equivalence. Loading audio is gated until scripts are ready.
+
+Set BROWSER=webkit for the same local tests/studio.py flow with a Playwright
+WebKit installation and system libraries. Linux WebKit 26.5 passed including
+audio, memory, MIDI simulation and SysEx downloads. This is separate from
+the pending iPad test. Chrome also followed the public root link to Studio
+and reached Ready after navigation. Wait for navigation before interacting.
+
+Firefox 153.0 also passed with BROWSER=firefox and a PulseAudio null sink.
+Without a working audio endpoint resume could stay pending. tests/retry.py
+accelerates the eight-second watchdog, stalls one resume and verifies that
+a fresh user gesture starts audio. Chrome passed this and tests/touch.py.
+WebKit needed locally supplied Debian runtime libraries. Cross-browser
+checks used virtual outputs, not acoustic listening tests.

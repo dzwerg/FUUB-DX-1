@@ -1,3 +1,4 @@
+import {legacyData} from './sysex.mjs'
 import {settings} from './hybrid.mjs'
 // Canonical, immutable note-on snapshot. No coercion of imported values.
 function bounded(value, max, label, min = 0) {
@@ -28,6 +29,7 @@ export function snapshot(patch) {
     throw new RangeError('six operators required')
   const frozen = Object.freeze({
     version: 1,
+    ...(patch.legacy === undefined ? {} : {legacy:legacyData(patch.legacy)}),
     ...(patch.hybrid === undefined ? {} : {hybrid:settings(patch.hybrid)}),
     algorithm: bounded(patch.algorithm, 32, 'algorithm', 1),
     feedback: bounded(patch.feedback, 1, 'feedback'),

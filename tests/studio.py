@@ -3,9 +3,11 @@ import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN','/usr/bin/chromium'))
+    family = os.getenv('BROWSER','chromium')
+    options = dict(executable_path=os.getenv('CHROME_BIN','/usr/bin/chromium')) if family=='chromium' else {}
+    browser = getattr(pw,family).launch(**options)
     page = browser.new_page(ignore_https_errors=os.getenv('IGNORE_TLS')=='1')
-    page.set_default_timeout(4000)
+    page.set_default_timeout(12000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script("""const connect=AudioWorkletNode.prototype.connect
@@ -77,10 +79,21 @@ with sync_playwright() as pw:
             page.click('#'+button)
         payload=download.value.path().read_bytes()
         assert len(payload)==size
+        # Preserve a non-default name, device channel and unused DX7 controls.
+        data=bytearray(payload)
+        data[2]=9
+        data[6+(145 if size==163 else 118)]=90
+        data[-2]=(-sum(data[6:-2]))&127
+        payload=bytes(data)
         page.set_input_files('#file',dict(name='test.syx',mimeType='application/octet-stream',buffer=payload))
         page.wait_for_function("document.querySelector('#message').textContent.startsWith('Validated')")
         page.click('#import')
         assert page.input_value('#algo')=='32'
+        page.click('#save')
+        page.click('#load')
+        with page.expect_download() as exported:
+            page.click('#'+button)
+        assert exported.value.path().read_bytes()==payload
     page.evaluate('port.onmidimessage({data:[144,60,90]})')
     page.wait_for_function('peak()>.001')
     page.evaluate('port.onmidimessage({data:[128,60,0]})')

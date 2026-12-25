@@ -112,27 +112,53 @@ $('panic').onclick=panic
 window.addEventListener('blur',panic)
 document.onvisibilitychange=()=>{if(document.hidden) panic()}
 window.onpagehide=panic
+function resetAudio(){
+  panic()
+  if(node){
+    node.onprocessorerror=null
+    node.disconnect()
+    node.port.close()
+    node=null
+  }
+  if(ctx){
+    ctx.onstatechange=null
+    ctx.close().catch(()=>{})
+    ctx=null
+  }
+  status('Audio unavailable · Retry')
+  $('start').textContent='Retry audio'
+}
+async function withTimeout(promise){
+  let timer
+  try{
+    await Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error('Audio startup timed out')),8000)
+    })])
+  }finally{clearTimeout(timer)}
+}
 $('start').onclick=async()=>{
   $('start').disabled=true
+  status('Starting audio…')
   try {
-    if(!ctx || ctx.state==='closed') ctx=new AudioContext()
-    await ctx.resume()
+    if(ctx?.state==='closed') resetAudio()
+    if(!ctx) ctx=new AudioContext()
+    await withTimeout(ctx.resume())
     if(!node){
-      await ctx.audioWorklet.addModule('./audio.mjs')
+      await withTimeout(ctx.audioWorklet.addModule('./audio.mjs'))
       node=new AudioWorkletNode(ctx,'fuub',{processorOptions:model.parts,outputChannelCount:[1]})
-      node.onprocessorerror=()=>{panic();node=null;ctx.close();status('Retry audio')}
+      node.onprocessorerror=resetAudio
       node.connect(ctx.destination)
       sync()
     }
     ctx.onstatechange=()=>{
       if(ctx.state!=='running'){panic();status('Resume audio')}
+      else status('Ready')
     }
     status(ctx.state==='running'?'Ready':'Retry audio')
     $('start').textContent='Resume audio'
-  }catch{
-    node=null
-    await ctx?.close().catch(()=>{})
-    status('Retry audio over HTTPS')
+  }catch(error){
+    console.error(error)
+    resetAudio()
   }finally{$('start').disabled=false}
 }
 $('toggle').onclick=()=>{
@@ -253,7 +279,7 @@ $('file').onchange=async()=>{
 }
 $('import').onclick=()=>{
   if(!imported) return message('Choose a valid DX7 file')
-  model.replace(part,toPart(imported.voices[+$('voice').value]))
+  model.replace(part,toPart(imported.voices[+$('voice').value],imported.channel))
   draw()
   message('Approximate DX7 voice loaded into '+part)
 }
@@ -263,7 +289,7 @@ function download(bank){
   if(bank) voices[+$('voice').value]=active
   const link=document.createElement('a')
   link.download='FUUB-'+(bank?'bank':part)+'.syx'
-  link.href=URL.createObjectURL(new Blob([encode(voices,imported?.channel)]))
+  link.href=URL.createObjectURL(new Blob([encode(voices,bank && imported?.voices.length===32 ? imported.channel : model.parts[part].legacy?.channel)]))
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
@@ -307,3 +333,6 @@ $('lesson').onclick=()=>{
   $('steps').hidden=!free
   for(const id of controls) $(id).disabled=!!free
 }
+
+$('start').disabled=false
+status('Audio off')

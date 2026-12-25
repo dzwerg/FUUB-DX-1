@@ -34,3 +34,24 @@ for(const count of [1,32]){
   assert.throws(()=>decode(bad))
 }
 console.log('PASS DX7 single and bank packing, bounds, framing and checksums')
+
+const imported=v.slice()
+imported[11]=3
+imported[20]=12
+imported[140]=88
+imported[145]=88
+const e=editor()
+e.replace('B',toPart(imported,12))
+const reloaded=snapshot(JSON.parse(JSON.stringify(e.parts.B)))
+assert.equal(reloaded.legacy.channel,12)
+assert.deepEqual(fromPart(reloaded),imported)
+assert.throws(()=>{reloaded.legacy.voice[1]=0})
+e.copy('B')
+e.edit('A',p=>p.operators[5].level=.5)
+const edited=fromPart(e.parts.A)
+assert.deepEqual(edited,imported.map((v,i)=>i===16?50:v))
+assert.deepEqual(fromPart(e.parts.B),imported)
+e.undo()
+assert.deepEqual(fromPart(e.parts.A),imported)
+assert.throws(()=>snapshot({...reloaded,legacy:{voice:[1]}}))
+console.log('PASS imported metadata, isolated edits, local persistence and undo')
