@@ -51,7 +51,7 @@ With a real audio output start FuubStandalone without options. Type
 null-device callback test verified nonzero output, continuing frames and
 silence after Panic. hostcheck compared event offset 37 and Blend offset
 211 with the reference and loaded the resulting state in a new component
-at all three rates. Windows, macOS, physical playback and DAW tests pending.
+at all three rates. Physical playback and DAW tests pending.
 
 ## MPC instrument · WP14
 
@@ -85,36 +85,43 @@ together. Hardware support and sustained note limits are untested.
 
 ## Apple Audio Unit · WP13 in progress
 
-AudioUnit.plist declares aumu/Fdx1/Fuub. The experimental Xcode target
-FuubAU uses the pinned Steinberg AUv2 wrapper and requires Apple's
-AudioUnitSDK. No Apple build or signing was performed on Linux.
+AudioUnit.plist declares aumu/Fdx1/Fuub. The preferred target is
+native/apple.cmake with FUUB_AUDIOUNIT_SDK and FUUB_AUDIOUNIT_LIB.
+It embeds the built VST3 and writes only to the build tree. Leave the
+legacy SDK installation option FUUB_INSTALL_AU off. It would replace
+a user component with one linking to the build tree.
 
-The wrapper post-build **replaces FuubDX1.component in the current user's
-Audio Plug-Ins/Components folder** and links to the build-tree VST3.
-For this reason FUUB_INSTALL_AU defaults off. On a disposable Apple Silicon
-test account with Xcode and configured signing, use the Xcode generator,
-VST3_SDK, SMTG_AUDIOUNIT_SDK_PATH, SMTG_ENABLE_AUV2_BUILDS=ON and
-FUUB_INSTALL_AU=ON, then build FuubAU. Check the installed bundle and
-run `auval -v aumu Fdx1 Fuub`. A redistributable bundle still needs
-an embedded plugin, signing, notarization and testing on a clean machine.
+See native/apple.sh for pinned revisions and Xcode commands. Run the
+workflow on a disposable GitHub-hosted Mac. It checks the extracted
+desktop archive separately, then signs the AU locally, installs the
+extracted component into the empty runner account and runs
+`auval -v aumu Fdx1 Fuub`. Distribution signing, notarization and
+a clean DAW session are still required for release.
 
-## i-DX1 · WP15 source prototype
+Xcode 16.4 on Apple Silicon passed the desktop tests in run 51847478394,
+including 47/47 VST3 checks, standalone preset and DX7 exchange, host
+simulation, null playback and 64 edited DSP comparisons. Test coverage
+applies to the runner architecture only.
 
-native/ios/project.yml describes a UIKit iPhone/iPad app and a separate
-headless AUv3 music device. Both use Unit.mm and Render.hpp. In the app,
-tap Start audio, hold keys, adjust blend or tap Panic. The extension takes
-MIDI notes, CC1 blend and CC120/123 panic. Only the two factory layers
-are available. No complete editor or AUv3 state restoration yet.
+## i-DX1 · WP15
 
-On Linux run `python native/ios/check_project.py` with PyYAML and build
-the CMake mobilecheck target. These check the metadata and the portable
-C++ render path only. No Apple SDK was present. To validate on macOS, copy
-native/ to a scratch directory, run XcodeGen in ios/, then build the
-generated FuubMobile project for an iOS simulator in Xcode. Configure
-the owner's signing team and identifiers for devices. Verify the embedded
-extension in a host, stereo rendering at different rates, key cancellation,
-interruption recovery, state recall and simultaneous input on both device
-families. The Objective-C++ integration is uncompiled and provisional.
+native/ios/project.yml describes a UIKit iPhone/iPad app and an embedded
+headless AUv3 music device. Both use Unit.mm and Render.hpp, a 138-control
+AUParameterTree and versioned fullState. Tap Start audio, hold keys,
+adjust blend or tap Panic. Edit sound opens Main, A and B pages.
+Main includes mode, split, effects and a single local preset slot.
+Each part includes all six operators and copy to the other part.
+Undo swaps the last change while the editor is open. The extension
+receives MIDI notes, pedal, pressure, pitch bend, CC1 and CC120/123.
+
+Run `python native/ios/check_project.py` with PyYAML and build mobilecheck
+for metadata and portable C++ checks. Copy native/ to a scratch directory,
+run XcodeGen in ios/ and build FuubMobile for Simulator. The app and
+embedded extension built with Xcode 16.4 in run 51846315033 before the
+editor. The new Simulator probe launches with --probe and tests the
+in-process unit, editor mapping, recall and rendering. Configure signing
+and bundle IDs for physical devices. Verify an external AUv3 host, real
+touches, backgrounding and interruption recovery on both device families.
 
 ## Native allocation follow-up
 
@@ -186,7 +193,7 @@ contains the complete plug-in payload, standalone, installation guide,
 parameter list, file hashes and upstream licenses. The packager extracts
 into a new temporary directory, verifies hashes and runs the extracted
 standalone null-device test and the Steinberg validator before copying the
-archive to its destination. Both passed on builds from b61aa81. Keep these
+archive to its destination. Both passed again with the DX7 console in 6d05d49. Keep these
 unsigned preview archives outside Git. No release has been tagged.
 
 ## MPC install preview

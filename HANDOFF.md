@@ -29,13 +29,18 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
   iOS-only option and linker problems. Fixes and the 138-parameter AUv3
   tree are in 83e33bc. Run 51846315033 passed Apple Silicon desktop
   and iOS Simulator builds. AUv2 hit C++17 errors with the Apple SDK.
-  WIP here sets the Objective-C++ standard and splits artifact validation.
+  Run 51847478394 passed the extracted macOS desktop package, 47/47,
+  DX7, .fuub, simulated host and null audio. AUv2 compiled with C++23
+  but CMake generated incorrect bundle paths. Fixed in this WIP.
+- Rebuilt Windows and WSL archives with 6d05d49. Both passed post-extract
+  integrity, virtual output and validator 47/47. PR #2 description updated.
+- Added iOS standalone editor with pages for all 138 parameters and a
+  Simulator launch probe on iPhone and iPad. Metadata check passed.
 
 ## Next change
 
-Check the latest Apple CI on work/wp01. Verify extracted Mac binaries and
-auval. Add Simulator startup, controls and parameter recall checks. Rerun
-native/package.py on Windows and WSL. Dependencies are outside Git in
-../vst, ../ma, ../mpcsdk. Never tag or publish unvalidated binaries.
-Desktop MIDI Learn, custom editor, DAW, iPad and physical MPC tests remain
-open. Keep issue #1 open for physical output evidence.
+Inspect latest Apple CI on work/wp01. Verify extracted AUv2, auval and
+Simulator launch, editor, state, sample offsets and audio. Then desktop
+MIDI Learn and regression. Dependencies outside Git in ../vst, ../ma,
+../mpcsdk. Never tag or publish unvalidated binaries. Desktop custom editor,
+DAW, physical iPad and MPC tests remain open. Keep issue #1 open.

@@ -1,5 +1,9 @@
 #import <UIKit/UIKit.h>
 #import "Unit.h"
+#import "Editor.h"
+#if TARGET_OS_SIMULATOR
+#import "Simulator.h"
+#endif
 
 @interface Keyboard : UIViewController
 @end
@@ -9,6 +13,8 @@
     AVAudioUnit *_unit;
     UILabel *_status;
     UIButton *_start;
+    UIButton *_edit;
+    UISlider *_mix;
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -29,12 +35,19 @@
     _start = [UIButton buttonWithType:UIButtonTypeSystem];
     [_start setTitle:@"Start audio" forState:UIControlStateNormal];
     [_start addTarget:self action:@selector(start) forControlEvents:UIControlEventTouchUpInside];
-    [stack addArrangedSubview:_start];
-    UISlider *mix = [UISlider new];
-    mix.value = .5;
-    mix.accessibilityLabel = @"Part blend";
-    [mix addTarget:self action:@selector(blend:) forControlEvents:UIControlEventValueChanged];
-    [stack addArrangedSubview:mix];
+    _edit = [UIButton buttonWithType:UIButtonTypeSystem];
+    [_edit setTitle:@"Edit sound" forState:UIControlStateNormal];
+    _edit.enabled = NO;
+    [_edit addTarget:self action:@selector(openEditor) forControlEvents:UIControlEventTouchUpInside];
+    UIStackView *actions = [[UIStackView alloc] initWithArrangedSubviews:@[_start,_edit]];
+    actions.distribution = UIStackViewDistributionFillEqually;
+    [stack addArrangedSubview:actions];
+    _mix = [UISlider new];
+    _mix.value = .5;
+    _mix.enabled = NO;
+    _mix.accessibilityLabel = @"Part blend";
+    [_mix addTarget:self action:@selector(blend:) forControlEvents:UIControlEventValueChanged];
+    [stack addArrangedSubview:_mix];
     UIStackView *row = [UIStackView new];
     row.distribution = UIStackViewDistributionFillEqually;
     int pitch[] = {60,62,64,65,67,69,71,72};
@@ -88,6 +101,8 @@
         _status.text = error.localizedDescription;
         return;
     }
+    _edit.enabled = YES;
+    _mix.enabled = YES;
     _status.text = @"i-DX1 · Ready";
     [_start setTitle:@"Resume audio" forState:UIControlStateNormal];
 }
@@ -98,7 +113,21 @@
 }
 - (void)on:(UIButton *)key { [self send:144 key:key.tag value:110]; }
 - (void)off:(UIButton *)key { [self send:128 key:key.tag value:0]; }
-- (void)blend:(UISlider *)slider { [self send:176 key:1 value:slider.value*127]; }
+- (void)blend:(UISlider *)slider {
+    [_unit.AUAudioUnit.parameterTree parameterWithAddress:1].value = slider.value;
+}
+- (void)openEditor {
+    [self panic];
+    PatchEditor *editor = [[PatchEditor alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    editor.unit = _unit.AUAudioUnit;
+    UINavigationController *page = [[UINavigationController alloc] initWithRootViewController:editor];
+    page.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:page animated:YES completion:nil];
+}
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    if (_unit) _mix.value = [_unit.AUAudioUnit.parameterTree parameterWithAddress:1].value;
+}
 - (void)panic { [self send:176 key:123 value:0]; }
 - (void)interrupt:(NSNotification *)event {
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -117,6 +146,9 @@
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     self.window.rootViewController = [Keyboard new];
     [self.window makeKeyAndVisible];
+#if TARGET_OS_SIMULATOR
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--probe"]) probeSimulator();
+#endif
     return YES;
 }
 @end

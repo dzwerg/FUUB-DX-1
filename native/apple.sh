@@ -34,7 +34,8 @@ desktop)
   ditto "$build/VST3/Release/Fuub.vst3" "$out/Fuub.vst3"
   cp "$build/Release/FuubStandalone" "$out/"
   cp "$root/ma/LICENSE" "$out/notices/miniaudio.txt"
-  for dir in . base cmake pluginterfaces public.sdk; do
+  cp "$vst/LICENSE.txt" "$out/notices/vst3sdk.txt"
+  for dir in base cmake pluginterfaces public.sdk; do
     cp "$vst/$dir/LICENSE.txt" "$out/notices/$(basename "$vst/$dir" | tr . _).txt"
   done
   cp native/INSTALL.md "$out/"
@@ -79,6 +80,23 @@ mobile)
   app="$root/ios/Release-iphonesimulator/FuubMobile.app"
   test -x "$app/FuubMobile"
   test -x "$app/PlugIns/FuubInstrument.appex/FuubInstrument"
+  for kind in iPhone iPad; do
+    device=$(xcrun simctl list devices available -j | python3 -c '
+import json,sys
+available=json.load(sys.stdin)["devices"]
+print(next(d["udid"] for runtime in sorted(available,reverse=True) if ".iOS-" in runtime
+           for d in available[runtime] if d["name"].startswith(sys.argv[1])))' "$kind")
+    xcrun simctl bootstatus "$device" -b
+    xcrun simctl install "$device" "$app"
+    bundle=io.github.dzwerg.fuubmobile
+    xcrun simctl launch "$device" "$bundle" --probe
+    probe="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents/probe.txt"
+    for attempt in {1..60}; do [[ -s "$probe" ]] && break; sleep 1; done
+    cat "$probe"
+    grep -qx PASS "$probe"
+    echo " PASS $kind Simulator AU state, events and audio at 44100/48000"
+    xcrun simctl shutdown "$device"
+  done
   ;;
 *) exit 2 ;;
 esac

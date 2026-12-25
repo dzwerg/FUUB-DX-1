@@ -17,7 +17,7 @@ target_include_directories(FuubAU PRIVATE "${FUUB_AUDIOUNIT_SDK}/include")
 target_link_libraries(FuubAU PRIVATE sdk_hosting "${FUUB_AUDIOUNIT_LIB}"
   "-framework AudioUnit" "-framework CoreMIDI" "-framework AudioToolbox"
   "-framework CoreFoundation" "-framework Carbon" "-framework Cocoa" "-framework CoreAudio")
-set_target_properties(FuubAU PROPERTIES BUNDLE TRUE
+set_target_properties(FuubAU PROPERTIES BUNDLE TRUE BUNDLE_EXTENSION "component"
   CXX_STANDARD 23 CXX_STANDARD_REQUIRED YES
   OBJCXX_STANDARD 23 OBJCXX_STANDARD_REQUIRED YES
   XCODE_ATTRIBUTE_CLANG_CXX_LANGUAGE_STANDARD "c++23"
@@ -27,6 +27,6 @@ set_target_properties(FuubAU PROPERTIES BUNDLE TRUE
   XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO")
 add_dependencies(FuubAU Fuub)
 add_custom_command(TARGET FuubAU POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_directory "$<TARGET_BUNDLE_DIR:Fuub>"
-    "$<TARGET_BUNDLE_DIR:FuubAU>/Contents/Resources/plugin.vst3"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/VST3/$<CONFIG>/Fuub.vst3"
+    "${CMAKE_BINARY_DIR}/$<CONFIG>/FuubAU.component/Contents/Resources/plugin.vst3"
   VERBATIM)

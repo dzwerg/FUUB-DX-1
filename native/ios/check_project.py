@@ -12,6 +12,9 @@ for target in [app,unit]:
     assert target['platform']=='iOS'
     for source in target['sources']:
         assert (root/source).is_file()
+for header in ['Editor.h', 'Simulator.h']:
+    assert (root/header).is_file()
+    assert f'#import "{header}"' in (root/'App.mm').read_text(encoding='utf-8')
 assert {'target':'FuubInstrument','embed':True} in app['dependencies']
 assert unit['settings']['PRODUCT_BUNDLE_IDENTIFIER'].startswith(
     app['settings']['PRODUCT_BUNDLE_IDENTIFIER']+'.')
