@@ -1,0 +1,37 @@
+name: Apple instrument checks
+on:
+  push:
+    branches: [work/wp01]
+    paths:
+      - '.github/workflows/apple.yml'
+      - 'native/apple.sh'
+      - 'native/apple.cmake'
+      - 'native/ios/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Native Mac build and host tests
+        id: desktop
+        run: bash native/apple.sh desktop
+      - name: Audio Unit validation
+        if: steps.desktop.outcome == 'success'
+        run: bash native/apple.sh au
+      - name: Build iOS application and embedded extension for Simulator
+        if: always() && !cancelled()
+        run: bash native/apple.sh mobile
+      - name: Retain verified test bundles
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macOS-validation
+          path: ${{ runner.temp }}/fuub-mac-preview.zip
+          retention-days: 7
+          if-no-files-found: error

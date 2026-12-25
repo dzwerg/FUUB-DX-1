@@ -71,3 +71,11 @@ Next change: validate Apple targets using an isolated macOS runner. Keep
 signing and publishing separate. No credentials in source or build output.
 Physical Apple devices, DAW, Live II, native file exchange and MIDI Learn
 remain open. Continue on work/wp01. No merge.
+
+Apple CI WIP: native/apple.sh shell syntax, workflow YAML and iOS metadata
+passed local checks. The push requests a single read-only macOS 15 job
+for the desktop suite, a separate embedded AUv2 wrapper build and an
+unsigned iOS simulator app with its extension. Test bundles only. The
+workflow does not use signing credentials or publish a release.
+Next: inspect the Apple instrument checks run for this commit and fix
+build errors. Do not treat metadata checks as Apple runtime evidence.

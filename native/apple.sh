@@ -1,0 +1,71 @@
+#!/bin/bash
+# CI-only checks on an ephemeral Apple Silicon machine.
+set -euo pipefail
+[[ "${RUNNER_OS:-}" == macOS && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+root=$RUNNER_TEMP
+build=$root/build
+vst=$root/vst
+au=$root/ausdk
+checkout() {
+  git init -q "$2"
+  git -C "$2" fetch -q --depth=1 "https://github.com/$1.git" "$3"
+  git -C "$2" checkout -q --detach FETCH_HEAD
+  test "$(git -C "$2" rev-parse HEAD)" = "$3"
+}
+case "$1" in
+desktop)
+  uname -m
+  xcodebuild -version
+  checkout steinbergmedia/vst3sdk "$vst" 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+  git -C "$vst" submodule update --init --depth=1 base cmake pluginterfaces public.sdk
+  mkdir -p "$root/ma"
+  for f in miniaudio.h LICENSE; do
+    curl -fsSL "https://raw.githubusercontent.com/mackron/miniaudio/0.11.23/$f" -o "$root/ma/$f"
+  done
+  cmake -S native -B "$build" -G Xcode -DVST3_SDK="$vst" -DMINIAUDIO_DIR="$root/ma" \
+    -DSMTG_CREATE_PLUGIN_LINK=OFF -DSMTG_CODE_SIGN_IDENTITY_MAC=- -DCMAKE_OSX_ARCHITECTURES=arm64
+  cmake --build "$build" --config Release --target Fuub compare allocation mobilecheck hostcheck FuubStandalone -- -quiet
+  for test in allocation mobilecheck hostcheck; do "$build/Release/$test"; done
+  "$build/Release/FuubStandalone" --self-test
+  node native/compare.mjs "$build/Release/compare"
+  ;;
+au)
+  checkout apple/AudioUnitSDK "$au" bd98b31feff57a15989fcfab4cd86dc63382b1ac
+  xcodebuild -quiet -project "$au/AudioUnitSDK.xcodeproj" -target AudioUnitSDK \
+    -configuration Release SYMROOT="$root/au-build" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+  cmake -S native -B "$build" -DFUUB_AUDIOUNIT_SDK="$au" \
+    -DFUUB_AUDIOUNIT_LIB="$root/au-build/Release/libAudioUnitSDK.a"
+  cmake --build "$build" --config Release --target FuubAU -- -quiet
+  out="$root/FUUB"
+  mkdir -p "$out/notices" "$HOME/Library/Audio/Plug-Ins/Components"
+  ditto "$build/VST3/Release/Fuub.vst3" "$out/Fuub.vst3"
+  ditto "$build/Release/FuubAU.component" "$out/FuubAU.component"
+  cp "$build/Release/FuubStandalone" "$out/"
+  cp "$au/LICENSE.txt" "$out/notices/Apple.txt"
+  cp "$root/ma/LICENSE" "$out/notices/miniaudio.txt"
+  for dir in . base cmake pluginterfaces public.sdk; do
+    cp "$vst/$dir/LICENSE.txt" "$out/notices/$(basename "$vst/$dir" | tr . _).txt"
+  done
+  cp native/INSTALL.md "$out/"
+  "$out/FuubStandalone" --list > "$out/PARAMETERS.txt"
+  codesign --force --sign - "$out/FuubAU.component"
+  codesign --verify --deep --strict "$out/FuubAU.component"
+  target="$HOME/Library/Audio/Plug-Ins/Components/FuubAU.component"
+  test ! -e "$target"
+  ditto "$out/FuubAU.component" "$target"
+  auval -v aumu Fdx1 Fuub
+  ditto -c -k --keepParent "$out" "$root/fuub-mac-preview.zip"
+  ;;
+mobile)
+  command -v xcodegen || brew install xcodegen
+  cp -R native "$root/mobile"
+  cd "$root/mobile/ios"
+  xcodegen generate
+  xcodebuild -quiet -project FuubMobile.xcodeproj -target FuubMobile -sdk iphonesimulator \
+    -configuration Release ARCHS=arm64 SYMROOT="$root/ios" CODE_SIGNING_ALLOWED=NO build
+  app="$root/ios/Release-iphonesimulator/FuubMobile.app"
+  test -x "$app/FuubMobile"
+  test -x "$app/PlugIns/FuubInstrument.appex/FuubInstrument"
+  ;;
+*) exit 2 ;;
+esac
