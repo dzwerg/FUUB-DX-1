@@ -188,6 +188,29 @@ await test('Phone, tablet and desktop width', t => {
     }
   }
 })
+// Compare the same note with and without a mid-render control move.
+for (const [control, mix, value] of [['mix', 0, 100], ['a', 0, 5], ['b', 100, 5]]) {
+  let reference
+  for (const change of [false, true]) {
+    await test('Held C4 - ' + control + (change ? ' moved' : ' reference'), async t => {
+      t.slider('mix', mix)
+      t.down('a')
+      const at = t.audio.suspend(.2)
+      const rendering = t.render()
+      await at
+      if (change) t.slider(control, value)
+      await t.audio.resume()
+      const samples = await rendering
+      if (!change) {
+        reference = samples
+        return
+      }
+      const diff = samples.map((x, i) => x - reference[i])
+      check(rms(diff.slice(0, 9000)) < .00001, 'Different attack')
+      check(rms(diff.slice(16000)) > .005, 'No change while held')
+    })
+  }
+}
 await fetch(location.hash.slice(1), {
   method: 'POST', body: JSON.stringify({ results, version: navigator.userAgent })
 })

@@ -39,3 +39,32 @@ Log build, OS, browser version, device, route and each result.
   browser, lock and return. Confirm silence, then play again.
 - Repeat on desktop Chrome and physical iPad Chrome over HTTPS when available.
   Record failed starts and retry behaviour. Keep untested combinations pending.
+
+## Preview 002 · WP02
+
+Windows, Node 24.20.0, Chrome 159.0.8154.113. The 30-case run includes the
+eight baseline cases, those same eight on Preview 002, plus preview-only
+checks. Simulated retry and interruption, hidden page, navigation, shared
+notes, two synthetic touch pointers, cancellation and keyboard fallback
+passed. Layout checks covered widths 320, 390, 668, 768, 1024 and 1440.
+Paired renders verified each slider changes a held C4 after 200 ms.
+
+| Offline check | Result |
+| --- | ---: |
+| Glass RMS | 0.02942 |
+| Midpoint RMS | 0.02125 |
+| Brass RMS | 0.02881 |
+| Eight held notes, both depths at six, midpoint peak | 0.24368 |
+
+For a real-time check, serve the repository as above, open
+[the live monitor](http://127.0.0.1:8000/tests/listen.html) in the foreground
+and click Compare once. It taps the master connection with an AnalyserNode
+and plays C4 three times. Reload before repeating. The readings depend on
+the sample rate and capture window.
+
+On 796028d, local desktop Chrome reached Audio on. At 48 kHz the monitor
+measured 0.03140, 0.02289 and 0.03036 RMS respectively, then silence after
+each release. Auditioning the three captured master excerpts confirmed
+different timbres. Windows system loopback yielded no usable signal.
+Physical speaker/headphone output, touch hardware and iPad recovery remain
+unverified. The eight-note peak is one test case, not a worst-case bound.

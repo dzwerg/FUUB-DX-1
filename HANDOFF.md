@@ -1,11 +1,9 @@
 # FUUB DX-1 | Resume here
 
-**WP02 WIP · work/wp01 · PR #2**. WP01 complete. Continue on this branch. No merge authorization. The owner approved GitHub Pages for the tested preview only.
+**WP01–02 complete · work/wp01 · PR #2**. Continue on this branch. No merge authorization. Owner approved public GitHub Pages for the tested preview.
 
-**Done** — Standalone preview/index.html, panel.css and instrument.js. Explicit start, retry, interruption handling, keyboard and pointer release, shared notes, eight-note limit and conservative gain. Original first-sound.html unchanged.
+**Done** — Original first-sound.html unchanged. Responsive preview/ with visible start and retry, independent inputs, interruption recovery and conservative gain. README first-play guide. TESTING.md records offline and real-time evidence and remaining limits.
 
-**Evidence** — node tests/run.mjs passed 24/24 in Windows headless Chrome 159.0.8154.113 with Node 24.20.0. Original readings unchanged. Preview Glass/Brass/50% RMS 0.02942/0.02881/0.02125. Eight notes at maximum depths and midpoint peaked at 0.24368. Synthetic pointers, retry, interruption, release and widths 320–1440 passed.
+**Evidence** — node tests/run.mjs passed 30/30 on Windows Chrome 159.0.8154.113 and Node 24.20.0. Live Chrome at 48 kHz on build 796028d measured 0.03140/0.02289/0.03036 RMS for A/midpoint/B. Captured master samples sounded different and release reached silence. Windows loopback was inconclusive. No iPad test.
 
-**Next change** — Serve preview/ and play it in desktop Chrome. Check actual output and live control changes, update TESTING.md, PLAN.md and PR #2. WP03 publish only tested static assets to GitHub Pages and verify the link and fresh visit. Pages previously returned 404 and no deployments existed.
-
-**Pending** — Listening, physical iPad Chrome and HTTPS checks. Keep #1 open. No blocker for desktop tests.
+**Next change** — WP03 deploy the tested preview/ subtree to a publication-only gh-pages ref. Configure Pages, verify HTTPS content and a fresh desktop visit, link README and update #1 and PR #2. Keep #1 open. No existing Pages configuration or deployment was found.

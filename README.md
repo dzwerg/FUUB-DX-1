@@ -25,6 +25,17 @@ By New Year's Eve, we aim to have FUUB DX-1 playable directly from a public link
 
 [Track the browser release and listening tests](https://github.com/dzwerg/FUUB-DX-1/issues/1)
 
+### First play · Preview 002
+
+Open [preview/index.html](preview/index.html) in a local checkout, or run
+`python -m http.server 8000 --bind 127.0.0.1` and visit
+[the local preview](http://127.0.0.1:8000/preview/). Start at low volume.
+
+1. Tap **Start audio**. Use **Retry audio** if the browser pauses sound.
+2. Hold **A D G** or touch several keys. Slide **Blend** from Glass to Brass.
+3. Raise Glass or Brass to change the corresponding FM depth while playing.
+4. Release, press **Esc** or tap **All notes off**. The oldest of eight held notes gives way to the next press.
+
 ## First sound · 001
 
 [Download the project ZIP](https://github.com/dzwerg/FUUB-DX-1/archive/refs/heads/main.zip), extract it and open [first-sound.html](first-sound.html) in a modern browser. Start at low volume. No installation or server required.
