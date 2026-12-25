@@ -3,7 +3,7 @@
 The VST3 plays Studio’s two factory parts in Single, Dual or Split mode,
 stereo dual mono, 32-bit samples. Note offsets and Blend automation use
 sample offsets. State version 2 stores Blend, mode and split and loads version 1 Blend. No custom editor, patch
-loading, effects, full controller support or complete Studio parity yet.
+loading, complete effects controls, full controller support or complete Studio parity yet.
 
 Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any
@@ -132,3 +132,29 @@ confirmed GetPluginFactory, InitDll and ExitDll. The SDK build emitted
 integer conversion and GUID format warnings. Keep this experimental output
 out of releases until tested with the Windows SDK validator, a real host
 and an audio device. The cross-build uses the same MIT SDK revision.
+
+## Windows MSVC and native DSP follow-up
+
+Use an x64 Developer Command Prompt and absolute paths to the pinned
+dependencies above. In this SDK the Windows bundle directory is set for
+each configuration. Single-config Ninja misplaced the DLL outside the bundle.
+
+```bat
+cmake -S native -B ..\win64 -G "Ninja Multi-Config" -DCMAKE_CONFIGURATION_TYPES=Release -DVST3_SDK=C:/build/vst -DMINIAUDIO_DIR=C:/build/ma -DSMTG_CREATE_PLUGIN_LINK=OFF
+cmake --build ..\win64 --config Release --target Fuub compare allocation mobilecheck hostcheck FuubStandalone
+node native/compare.mjs ../win64/Release/compare.exe
+..\win64\Release\allocation.exe
+..\win64\Release\mobilecheck.exe
+..\win64\Release\hostcheck.exe
+..\win64\Release\FuubStandalone.exe --self-test
+```
+
+MSVC 19.51 x64 Release passed Steinberg validator 47/47, simulated host
+at three rates, mobile render, allocation and null-device playback.
+The shared engine snapshots each part at note-on. It implements ratio
+and fixed operators, ADSR, both filter slopes, HP, resonance, VCA,
+contour, LFO, Vintage quantization and shared chorus and reverb.
+The edited-patch comparison covers all routes at 44.1/48 kHz, controller
+changes, zero-length stages, independent edits, effects and Panic.
+Peak absolute error below 1e-9 in these 64 cases and below 2e-9 for
+factory Dual at 44.1/48/96 kHz. Physical DAW and output tests remain open.

@@ -23,7 +23,7 @@ retry watchdog for missing audio output. Windows Chrome live regression passed w
   at both 44.1 and 48 kHz. No hardware throughput guarantee.
 - WP12 partial. Linux VST3 validator 47/47, simulated host, offline parity,
   allocation and standalone null callback pass. Windows x64 cross-built,
-  exports checked, no runtime. Native controls are a subset of Studio.
+  now also MSVC tested below. Native controls are a subset of Studio.
 - WP13 and WP15 partial. AUv2 wrapper metadata, iOS UIKit and AUv3 sources.
   C++ render and project metadata pass. Xcode, Apple Silicon, signing and
   device validation unavailable. See native/README.md before Apple builds.
@@ -44,7 +44,14 @@ Node and browser checks, including exact sample comparisons to c9eedba.
 At 16 Dual the Chrome playback counter showed 0/0 over 20 s per rate vs
 0/68 at baseline over 10 s. See TESTING.md for caveats and timings.
 
-Next change: publish these tested engine files to gh-pages, verify Studio
-over HTTPS. Then build and test native parity with MSVC and WSL. Pinned
-VST3 SDK and hash-checked miniaudio are staged outside Git in ../vst and
-../ma. No Apple, iPad, DAW or MPC hardware verification yet.
+Pages a0ee5dc deployed successfully from 49ec8fb. Verified all three
+updated files by HTTPS blob comparison and ran tests/studio.py live in
+Windows Chrome with normal TLS. WP12 WIP: shared native editable DSP,
+hybrid processing and FX implemented. MSVC Release with Ninja Multi-Config
+passed validator 47/47, allocation, mobilecheck, hostcheck, null output
+and native/compare.mjs (64 edited renders below 1e-9 error). See native/README.md.
+
+Next change: rerun the updated Linux build, expose the patch parameters
+and effects in VST3 and standalone, and test state migration. Pinned SDK
+and miniaudio are in ../vst and ../ma. Packages, DAW, Apple, MPC hardware
+and real iPad checks pending. Keep PR #2 open without merging.
