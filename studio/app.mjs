@@ -6,6 +6,7 @@ let part='A', index=0, ctx, node
 const send=(...args)=>node?.port.postMessage(args)
 const status=text=>$('status').textContent=text
 function sync(){
+  syncFX()
   for(const key of ['A','B']) send('part',key,model.parts[key])
   if($('split').checkValidity()) send('mode',$('mode').value,+$('split').value)
   send('blend',$('mix').value/100)
@@ -156,3 +157,12 @@ window.onkeydown=e=>{
   if(i>=0) on(e.code,i)
 }
 window.onkeyup=e=>off(e.code)
+function syncFX(){
+  const wet=$('bypass').getAttribute('aria-pressed')==='true'?0:.01
+  send('fx',wet*$('chorus').value,wet*$('reverb').value)
+}
+$('chorus').oninput=$('reverb').oninput=syncFX
+$('bypass').onclick=()=>{
+  $('bypass').setAttribute('aria-pressed',$('bypass').getAttribute('aria-pressed')!=='true')
+  syncFX()
+}
