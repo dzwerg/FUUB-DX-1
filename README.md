@@ -55,3 +55,7 @@ The first engineering decision is whether to adapt an existing FM core or write 
 > When are you going to ship my IGNITE? Or do I have to build and sell that one myself, too?
 
 Independent project. No affiliation with or endorsement by Behringer, Yamaha or Akai.
+
+## Development checks
+
+Run `node tests/run.mjs` with Node 22+ and Chrome. See [browser tests and listening checklist](TESTING.md).
