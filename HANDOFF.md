@@ -7,4 +7,6 @@
 **Evidence** — node tests/run.mjs passed 30/30 on Windows Chrome 159.0.8154.113 and Node 24.20.0. Live Chrome at 48 kHz on build 796028d measured 0.03140/0.02289/0.03036 RMS for A/midpoint/B. Captured master samples sounded different and release reached silence. Windows loopback was inconclusive. No iPad test.
 
 **WP03 complete with pending device checks** — See TESTING.md for live URL, curl/cmp, fresh desktop automation and 30/30 tests. Browser trust and iPad listening pending. Keep #1 open.
-**Next WP04** — Compare original FM, Dexed and another licensed core, define executable patch validation and rendering contract outside preview/. Keep PR #2 on work/wp01.
+
+**WP04 complete · work/wp01** — ENGINE.md compares licensing and defines original JS API. node tests/patch.mjs passed. Preview unchanged. No performance measurements or native port yet.
+**Next WP05** — Implement createVoice starting with algorithm 32 (parallel carriers), test A4, fixed frequency, release and block boundaries. Verify remaining routing against a documented reference. Keep PR #2 open.

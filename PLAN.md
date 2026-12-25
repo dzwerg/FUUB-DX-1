@@ -11,7 +11,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 
 ## Instrument development
 
-- [ ] WP04 · Define the shared DSP and patch interfaces. Compare an original implementation with licensed FM cores including Dexed. Document redistribution, resource use and platform trade-offs. Keep a working browser build.
+- [x] WP04 · Define the shared DSP and patch interfaces. Compare an original implementation with licensed FM cores including Dexed. Document redistribution, resource use and platform trade-offs. Keep a working browser build.
 - [ ] WP05 · Implement one six-operator voice with independent frequency ratios, fixed frequency, levels, feedback and envelopes. Add verified routing diagrams for 32 algorithms. Test carriers, modulators, feedback stability and envelope timing.
 - [ ] WP06 · Add two separately editable parts, Single, Dual and Split. Start with a shared 32-path budget and 16 layered notes. Test repeated notes, split boundaries, sustain, stealing, pitch bend, velocity, poly pressure and Panic.
 - [ ] WP07 · Add independent high-pass and 12/24 dB low-pass filters per voice, resonance, VCA, filter and amplitude envelopes, LFO and Modern/Vintage paths. Follow the audio checks in BX1.md.
