@@ -39,3 +39,5 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 Studio and Teacher now include routed operator graphs, draggable dials and interactive envelopes in the desktop instrument palette. Chromium layout checks cover 320–1360 px. Physical tablet testing remains pending.
 
 WP15 now has a shared UIKit instrument view for standalone editing and AUv3. Presets and numeric controls remain accessible separately. Simulator rebuild and host UI validation pending.
+
+WP14 skin now distinguishes A and B on MPC with mint and orange rails and keeps all 139 control assignments. Live II testing pending. WP13 auval passed on the pre-GUI registration fix, GUI rebuild under investigation.

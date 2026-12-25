@@ -1,5 +1,7 @@
 {
-  "kit": "mpc-red",
+  "kit": {
+    "accent": "ff67ebd3"
+  },
   "pages": [
     {
       "name": "MAIN",
@@ -32,7 +34,8 @@
           "param": "FX bypass",
           "widget": "switch"
         }
-      ]
+      ],
+      "background": "DXMain.png"
     },
     {
       "name": "A SOUND",
@@ -77,7 +80,8 @@
           "param": "A LFO oct",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXASOUND.png"
     },
     {
       "name": "A ENV",
@@ -114,7 +118,8 @@
           "param": "A filter release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXAENV.png"
     },
     {
       "name": "A OP1-2",
@@ -183,7 +188,8 @@
           "param": "A OP2 release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXA.png"
     },
     {
       "name": "A OP3-4",
@@ -252,7 +258,8 @@
           "param": "A OP4 release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXA.png"
     },
     {
       "name": "A OP5-6",
@@ -321,7 +328,8 @@
           "param": "A OP6 release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXA.png"
     },
     {
       "name": "B SOUND",
@@ -366,7 +374,8 @@
           "param": "B LFO oct",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXBSOUND.png"
     },
     {
       "name": "B ENV",
@@ -403,7 +412,8 @@
           "param": "B filter release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXBENV.png"
     },
     {
       "name": "B OP1-2",
@@ -472,7 +482,8 @@
           "param": "B OP2 release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXB.png"
     },
     {
       "name": "B OP3-4",
@@ -541,7 +552,8 @@
           "param": "B OP4 release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXB.png"
     },
     {
       "name": "B OP5-6",
@@ -610,7 +622,14 @@
           "param": "B OP6 release s",
           "widget": "knob"
         }
-      ]
+      ],
+      "background": "DXB.png"
     }
-  ]
+  ],
+  "style": {
+    "background": "ff101419",
+    "text": "fff4efe2",
+    "muted": "ffbcc6cb",
+    "accent": "ffff884e"
+  }
 }
