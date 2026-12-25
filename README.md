@@ -9,6 +9,12 @@ The idea came from seeing the Behringer BX1 prototype and thinking about the Yam
 
 We want to build it in public, starting with the smallest experiment you can actually play.
 
+## Browser preview · Target date 31 December 2026
+
+By New Year's Eve, we aim to have FUUB DX-1 playable directly from a public link. Open the page, tap to start audio, play a chord and blend the two FM engines. No download or installation required.
+
+[Track the browser release and listening tests](https://github.com/dzwerg/FUUB-DX-1/issues/1)
+
 ## First sound · 001
 
 [Download the project ZIP](https://github.com/dzwerg/FUUB-DX-1/archive/refs/heads/main.zip), extract it and open [first-sound.html](first-sound.html) in a modern browser. Start at low volume. No installation or server required.
