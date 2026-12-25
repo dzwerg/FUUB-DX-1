@@ -44,3 +44,5 @@ Simulator launch, editor, state, sample offsets and audio. Then desktop
 MIDI Learn and regression. Dependencies outside Git in ../vst, ../ma,
 ../mpcsdk. Never tag or publish unvalidated binaries. Desktop custom editor,
 DAW, physical iPad and MPC tests remain open. Keep issue #1 open.
+
+**GUI resume · work/wp01** — Remote c67df83 supersedes the older partial operator port stashed locally. Latest completed Apple job 160293655214 failed Audio Unit validation. No open run identified. Next add a shared graphical panel bound to the existing 138 controls, starting with desktop and embedded VST3. Preserve versioned state and console exchange. No merge.
