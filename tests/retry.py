@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         AudioContext.prototype.resume=realResume
         return new Promise(()=>{})
       }""")
-    p.goto('http://127.0.0.1:8111/studio/')
+    p.goto(os.getenv('STUDIO','http://127.0.0.1:8111/studio/'))
     p.click('#start')
     p.wait_for_function("document.querySelector('#start').textContent==='Retry audio'")
     p.evaluate('window.setTimeout=realTimeout')

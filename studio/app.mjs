@@ -1,3 +1,4 @@
+import {graph,contour,dial} from './panel.mjs'
 import {importDesktop,exportDesktop} from './desktop.mjs'
 import {lessons} from "./lessons.mjs"
 import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
@@ -7,6 +8,7 @@ import {editor} from './model.mjs'
 import {route} from '../engine/routes.mjs'
 const $=id=>document.getElementById(id)
 let model=editor(), free=null, lesson=0
+let envType='op'
 let part='A', index=0, ctx, node
 const send=(...args)=>node?.port.postMessage(args)
 const status=text=>$('status').textContent=text
@@ -47,6 +49,9 @@ function field(group,name,path,options){
     }
   }
   label.append(el)
+  label.dataset.key=key
+  if(!select&&!['attack','decay','sustain','release'].includes(key))dial(label,el)
+  if(['attack','decay','sustain','release'].includes(key))el.step='any'
   $(group).append(label)
 }
 function draw(){
@@ -57,14 +62,8 @@ function draw(){
   $('undo').disabled=!model.canUndo
   $('algo').value=p.algorithm
   $('feedback').textContent='Feedback · OP'+r.from+' → OP'+r.to
-  for(let i=6;i>=1;i--){
-    const btn=document.createElement('button')
-    const targets=r.inputs.flatMap((list,j)=>list.includes(i)?[j]:[])
-    btn.innerHTML='OP '+i+'<span>→ '+(targets.join(', ')||'OUTPUT')+'</span>'
-    btn.setAttribute('aria-pressed',index===i-1)
-    btn.onclick=()=>{index=i-1;draw()}
-    $('graph').append(btn)
-  }
+  document.documentElement.dataset.part=part
+  graph(r,index,i=>{index=i;envType='op';draw()})
   $('title').textContent='Part '+part+' / Operator '+(index+1)
   const adsr=[['Attack s','attack',[0,60,.01]],['Decay s','decay',[0,60,.01]],['Sustain','sustain',[0,1,.01]],['Release s','release',[0,60,.01]]]
   for(const [name,key,range] of [['Tuning','mode',['ratio','fixed']],
@@ -77,6 +76,18 @@ function draw(){
     field('filter',name,['hybrid',key],range)
   for(const type of ['contour','amp']) for(const [name,key,range] of adsr)
     field('env',(type==='amp'?'VCA ':'LP ')+name,['hybrid',type,key],range)
+  const targets=envType==='op'?[...$('op').querySelectorAll('input')].slice(2,6):
+    [...$('env').querySelectorAll('input')].slice(envType==='amp'?4:0,envType==='amp'?8:4)
+  contour(targets)
+  for(const btn of document.querySelectorAll('[data-env]')){
+    btn.setAttribute('aria-pressed',btn.dataset.env===envType)
+    btn.onclick=()=>{envType=btn.dataset.env;draw()}
+  }
+  for(const label of document.querySelectorAll('#op label,#env label')){
+    if(['attack','decay','sustain','release'].includes(label.dataset.key))
+      label.hidden=!targets.includes(label.querySelector('input'))
+  }
+  $('env').hidden=envType==='op'
   sync()
 }
 for(let i=1;i<=32;i++) $('algo').add(new Option(i,i))
@@ -327,6 +338,7 @@ function showLesson(){
   model.replace('A',step.patch)
   part='A'
   index=step.index
+  envType='op'
   $('mode').value='Single'
   $('bypass').setAttribute('aria-pressed','true')
   $('step').textContent=(lesson+1)+' / '+lessons.length+' · '+step.title
@@ -353,7 +365,7 @@ $('lesson').onclick=()=>{
     free=null
     draw()
   }
-  $('lesson').textContent=free?'Return to free play':'Learn FM'
+  $('lesson').textContent=free?'Return to free play':'Teacher'
   $('steps').hidden=!free
   for(const id of controls) $(id).disabled=!!free
 }

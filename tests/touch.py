@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     p=browser.new_page(viewport={'width':768,'height':1024},has_touch=True,is_mobile=True)
     p.set_default_timeout(4000)
     p.add_init_script('window.AudioContext=class extends AudioContext {constructor(){super();window.ac=this}}')
-    p.goto('http://127.0.0.1:8111/studio/')
+    p.goto(os.getenv('STUDIO','http://127.0.0.1:8111/studio/'))
     p.tap('#start')
     p.wait_for_function("document.querySelector('#status').textContent==='Ready'")
     p.locator('#keys').scroll_into_view_if_needed()

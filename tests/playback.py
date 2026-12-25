@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     for rate in [44100,48000]:
         p=browser.new_page()
         p.add_init_script('window.AudioContext=class extends AudioContext {constructor(){super({sampleRate:'+str(rate)+'});window.ac=this}}')
-        p.goto('http://127.0.0.1:8111/studio/')
+        p.goto(os.getenv('STUDIO','http://127.0.0.1:8111/studio/'))
         p.click('#start')
         p.wait_for_function("document.querySelector('#status').textContent==='Ready'")
         p.evaluate("""()=>{for(const id of ['chorus','reverb']){

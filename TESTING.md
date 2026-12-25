@@ -279,3 +279,5 @@ wrapper need separate Apple CI and visual tests. The first captured
 branding overlapped the product name. Updated positions were recaptured
 and checked in [standalone](docs/screenshots/Standalone.png) and
 [VST3](docs/screenshots/VST3.png). The glyphs use the supplied OFL notice.
+
+Run python tests/panel.py with CHROME_BIN and STUDIO pointing to Chromium and the served studio/ URL. CAPTURE selects the screenshot directory. Reviewed Web, Tablet, Phone and Teacher captures in docs/screenshots alongside Linux Standalone and VST3.

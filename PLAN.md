@@ -35,3 +35,5 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] Package Windows x64 and Linux x86_64 development previews, then verify the extracted binaries and bundled notices. See [desktop instructions](native/INSTALL.md).
 - [x] Verify .fuub preset exchange from Studio to both Windows and Linux standalone and back, including malformed file rejection.
 - [x] Verify public Studio exchange on gh-pages d63fc4c and compare native DX7 single and bank dumps byte-for-byte on Windows and Linux.
+
+Studio and Teacher now include routed operator graphs, draggable dials and interactive envelopes in the desktop instrument palette. Chromium layout checks cover 320–1360 px. Physical tablet testing remains pending.
