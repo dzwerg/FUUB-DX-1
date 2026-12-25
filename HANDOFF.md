@@ -34,3 +34,6 @@
 
 **Platform checkpoint · work/wp01** — Linux build still configures with opt-in AUv2 metadata. No Apple validation. MPC ARM32/64 built using Zig 0.17.1 and SDK package validation returned 0 errors and 0 warnings. Live II testing pending. Lessons published at gh-pages 251ec14, curl/cmp and live Chrome tests/studio.py passed with cloud TLS exception.
 **Next WP15** — Prepare shared AUv3 render path for iPhone/iPad and standalone host. Linux can test DSP and metadata only. Continue native coverage and real-time reliability work independently. Keep #1 and PR #2 open.
+
+**WP15 source checkpoint · work/wp01** — mobilecheck C++ and python native/ios/check_project.py passed for mobile render and metadata. No Apple compile, signing or device tests. native/README.md documents XcodeGen validation. WP12–15 remain open. No merge.
+**Next** — Prioritize browser release reliability. Reproduce sustained-load underruns, test interruption and missed releases, improve note scheduling and real-time cost. Preserve published gh-pages 251ec14 until tested. Continue native coverage and host tests where possible.

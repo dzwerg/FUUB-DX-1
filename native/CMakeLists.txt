@@ -41,3 +41,4 @@ if(APPLE AND XCODE AND VST3_SDK AND SMTG_ENABLE_AUV2_BUILDS AND FUUB_INSTALL_AU)
     INFO_PLIST_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/AudioUnit.plist"
     VST3_PLUGIN_TARGET Fuub)
 endif()
+add_executable(mobilecheck ios/check.cpp)

@@ -91,3 +91,21 @@ VST3_SDK, SMTG_AUDIOUNIT_SDK_PATH, SMTG_ENABLE_AUV2_BUILDS=ON and
 FUUB_INSTALL_AU=ON, then build FuubAU. Check the installed bundle and
 run `auval -v aumu Fdx1 Fuub`. A redistributable bundle still needs
 an embedded plugin, signing, notarization and testing on a clean machine.
+
+## i-DX1 · WP15 source prototype
+
+native/ios/project.yml describes a UIKit iPhone/iPad app and a separate
+headless AUv3 music device. Both use Unit.mm and Render.hpp. In the app,
+tap Start audio, hold keys, adjust blend or tap Panic. The extension takes
+MIDI notes, CC1 blend and CC120/123 panic. Only the two factory layers
+are available. No complete editor or AUv3 state restoration yet.
+
+On Linux run `python native/ios/check_project.py` with PyYAML and build
+the CMake mobilecheck target. These check the metadata and the portable
+C++ render path only. No Apple SDK was present. To validate on macOS, copy
+native/ to a scratch directory, run XcodeGen in ios/, then build the
+generated FuubMobile project for an iOS simulator in Xcode. Configure
+the owner's signing team and identifiers for devices. Verify the embedded
+extension in a host, stereo rendering at different rates, key cancellation,
+interruption recovery, state recall and simultaneous input on both device
+families. The Objective-C++ integration is uncompiled and provisional.
