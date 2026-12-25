@@ -9,6 +9,16 @@ The idea came from seeing the Behringer BX1 prototype and thinking about the Yam
 
 We want to build it in public, starting with the smallest experiment you can actually play.
 
+## Development · one agent at a time
+
+[Work queue](PLAN.md) · [Latest handoff on main](HANDOFF.md) · [Agent instructions](AGENTS.md) · [BX1 research](BX1.md)
+
+### Start or resume
+
+Give each new session the same prompt after the previous session stops.
+
+> Work on dzwerg/FUUB-DX-1 as the only agent. Read AGENTS.md first. Fetch origin and check open PRs and unmerged work/wp* branches for a newer HANDOFF.md than main, including checkpoints pushed before a PR was opened. Resume the latest active checkpoint, verify its tests, then follow PLAN.md in order. Never restart completed work. Push code, tests and HANDOFF.md together after each small step, aiming for at most 10–15 minutes between pushes. Continue autonomously while capacity permits. Do not start another agent.
+
 ## Browser preview · Target date 31 December 2026
 
 By New Year's Eve, we aim to have FUUB DX-1 playable directly from a public link. Open the page, tap to start audio, play a chord and blend the two FM engines. No download or installation required.
