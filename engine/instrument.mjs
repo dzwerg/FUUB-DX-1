@@ -1,3 +1,4 @@
+import {hybrid} from './hybrid.mjs'
 import {snapshot} from './patch.mjs'
 import {createVoice} from './voice.mjs'
 
@@ -18,7 +19,10 @@ export function instrument(a, b, sampleRate) {
     notes.delete(id)
   }
   function release(note) {
-    for (const layer of note.layers) layer.voice.release()
+    for (const layer of note.layers) {
+      layer.voice.release()
+      layer.fx?.release()
+    }
   }
   return {
     get paths() { return paths },
@@ -39,7 +43,8 @@ export function instrument(a, b, sampleRate) {
       const layers = names.map(name => {
         const voice = createVoice(parts[name],440 * 2 ** ((key-69)/12),sampleRate)
         voice.bend(bend)
-        return {name,voice}
+        const config = parts[name].hybrid
+        return {name,voice,fx:config && hybrid(config,sampleRate)}
       })
       while (paths + layers.length > 32) remove(notes.keys().next().value)
       const id = Symbol()
@@ -75,10 +80,11 @@ export function instrument(a, b, sampleRate) {
       out.fill(0)
       for (const [id,note] of notes) {
         const gain = note.velocity / 127 * (.75 + .25 * note.pressure / 127) / 32
-        for (const {voice} of note.layers) {
+        for (const {voice,fx} of note.layers) {
           for (let i=0;i<out.length && !voice.done;i+=128) {
             const block = i+128<=out.length ? scratch : scratch.subarray(0,out.length-i)
-            voice.render(block)
+            const length = voice.render(block)
+            fx?.apply(block,length)
             for (let j=0;j<block.length;j++) out[i+j] += gain * block[j]
           }
         }

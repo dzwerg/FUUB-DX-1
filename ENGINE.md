@@ -64,3 +64,24 @@ Velocity scales linearly, pressure raises gain from 75% to 100%.
 `sustain(boolean)` defers releases. `panic()` clears voices and controllers.
 `render(out)` replaces the mono buffer with the sum divided by 32.
 This reference mixer needs profiling before real-time deployment.
+
+## WP07 · Optional hybrid path
+
+Add a `hybrid` object to either part. Modern passes the voice through.
+Vintage approximates reduced resolution by rounding to steps of 1/2047
+before filtering. This is an original software model. Each path owns a
+state-variable high-pass and low-pass (`highPass`, `lowPass` in Hz,
+zero bypasses, capped at 45% of sample rate). Low-pass `slope` 12 or 24
+selects one or two stages. `resonance` 0–1 affects the first low-pass.
+`contour` and optional VCA `amp` take the operator ADSR fields.
+`depth` scales contour in octaves, `rate` in Hz and `amount` in octaves
+control sinusoidal low-pass modulation. Operator lifetimes cap VCA
+release and filter ringing. For a smooth tail set amp release shorter
+than the longest operator release. No analog or DAC equivalence claim.
+
+Run `node tests/filter.mjs` and `node tests/hybrid.mjs`. With a 500 Hz
+cutoff and zero resonance the 2–4 kHz attenuation increments were
+12.39/24.77 dB at 44.1 kHz and 12.33/24.66 dB at 48 kHz. A full-scale
+440 Hz sine at 48 kHz yielded 0.0001442 RMS level-matched converter
+difference. Silence stayed zero. A second silent note left the first
+note sample-identical during both attack and release.

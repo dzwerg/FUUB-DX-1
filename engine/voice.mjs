@@ -40,7 +40,7 @@ export function createVoice(input, noteHz, sampleRate) {
       for (let frame = 0; frame < out.length; frame++) {
         if (released >= tail) {
           out.fill(0, frame)
-          return
+          return frame
         }
         const feedback = values[from] * patch.feedback
         for (let i = 6; i >= 1; i--) {
@@ -59,6 +59,7 @@ export function createVoice(input, noteHz, sampleRate) {
         age++
         if (released >= 0) released++
       }
+      return out.length
     }
   }
 }

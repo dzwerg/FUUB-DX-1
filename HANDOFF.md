@@ -13,4 +13,6 @@
 **WP05 complete · work/wp01** — Original reference voice and ROUTES.md. ENGINE.md commands passed for patch, voice, all 32 external graph comparisons and diagram regeneration. Chrome wrapper as in TESTING.md passed 30/30. No hardware equivalence or integration claim.
 
 **WP06 complete · work/wp01** — ENGINE.md includes part and controller API. node tests/patch.mjs, node tests/voice.mjs and node tests/instrument.mjs pass. No device performance claim or preview wiring. PR #2 stays open.
-**Next WP07** — Add per-path high-pass and switchable 12/24 dB low-pass stages. Measure slopes with synthetic tones at 44.1/48 kHz, then envelope independence, LFO and converter tests per BX1.md.
+
+**WP07 complete · work/wp01** — ENGINE.md documents hybrid API, slope and converter results, and release cap. Node tests filter, hybrid, instrument, patch and voice all passed. Preview 002 is unchanged and does not expose this reference engine. Hardware and real-time load tests pending.
+**Next WP08** — Add a separate editor entry point with persistent A/B, blend, algorithm graph and six operator selectors. Start with immutable part edits, copy and undo tests. Wire a browser audio adapter and compare edit actions before marking complete. Keep #1 and PR #2 open. No merge.
