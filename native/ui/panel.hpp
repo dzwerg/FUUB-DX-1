@@ -1,0 +1,109 @@
+#pragma once
+#include "canvas.hpp"
+#include "../controls.hpp"
+#include <cstdio>
+namespace fuub::ui {
+struct Bindings {
+    const std::array<Control,Controls::count>& params;
+    std::function<double(int)> read;
+    std::function<void(int,double)> change;
+    std::function<void(int,bool)> gesture;
+    std::function<void(int,bool)> note;
+    std::function<void()> panic;
+};
+struct Panel:Canvas {
+    Bindings io;
+    struct Hit {int x,y,w,h;std::function<void(int,int)> action;};
+    std::vector<Hit> hits;
+    int part=0,op=0,env=0,drag=-1,ox=0,oy=0,key=-1;
+    double initial=0;
+    Color accent=ice;
+    std::array<double,Controls::count> prev{};
+    bool undoable=false;
+    std::function<void(int,int)> move;
+    explicit Panel(Bindings bindings):io(std::move(bindings)){ hits.reserve(92); }
+    int base() const { return 6+66*part; }
+    double get(int i) const {return io.params[i].plain(io.read(i));}
+    static std::string number(double v){
+        char b[32];std::snprintf(b,sizeof b,std::abs(v)>=100?"%.0f":"%.3f",v);
+        std::string s=b;
+        if(s.find('.')!=s.npos){
+            while(s.back()=='0')s.pop_back();
+            if(s.back()=='.')s.pop_back();
+        }
+        return s;
+    }
+    void remember(){
+        for(int i=0;i<Controls::count;i++) prev[i]=io.read(i);
+        undoable=true;
+    }
+    void set(int i,double value){
+        auto& p=io.params[i];
+        double n=std::clamp(p.normalized(value),0.,1.);
+        io.change(i,p.normalized(p.plain(n)));
+    }
+    void step(int i,double value){
+        remember(); io.gesture(i,true);set(i,value);io.gesture(i,false);
+    }
+    void down(int x,int y){
+        up();
+        for(auto it=hits.rbegin();it!=hits.rend();++it)
+            if(x>=it->x&&x<it->x+it->w&&y>=it->y&&y<it->y+it->h){
+                ox=x;oy=y;auto action=it->action;action(x,y);break;
+            }
+    }
+    void up(){
+        if(drag>=0) io.gesture(drag,false);
+        if(key>=0) io.note(key,false);
+        key=drag=-1;move={};
+    }
+    void button(int x,int y,int w,int h,std::string label,Color on,std::function<void()> fn){
+        box(x,y,w,h,black);
+        gradient(x+2,y+2,w-4,h-5,on?on:0x444c54,on?mix(on,black,.13):0x272d33);
+        box(x+2,y+2,w-4,1,on?paper:0x606a74);
+        text(x+w/2,y+(h-10)/2,label,10,on?dark:paper,true);
+        hits.push_back({x,y,w,h,[fn](int,int){fn();}});
+    }
+    void begin(int id){
+        remember();drag=id;initial=io.read(id);io.gesture(id,true);
+    }
+    void knob(int x,int y,int id,std::string label,int r=23){
+        const auto& p=io.params[id];
+        bool curve=p.max>=60&&p.steps==0;
+        double v=curve?std::sqrt(io.read(id)):io.read(id);
+        text(x,y-r-23,label,10,gray,true);
+        for(int i=0;i<=30;i++){
+            double a=2.36+4.71*i/30;
+            dot(x+(r+6)*std::cos(a),y+(r+6)*std::sin(a),i%5==0?1.7:1.05,i<=30*v?accent:0x697179);
+        }
+        dot(x,y+3,r+2,black);
+        dot(x,y,r,0x69737b);dot(x,y+1,r-1,0x161b20);
+        for(int i=0;i<r-4;i++) dot(x,y,r-4-i,mix(0x32383e,0x454c52,double(i)/r));
+        double a=2.36+4.71*v;
+        line(x+8*cos(a),y+8*sin(a),x+(r-2)*cos(a),y+(r-2)*sin(a),paper,2.7);
+        text(x,y+r+10,number(get(id)),10,accent,true);
+        hits.push_back({x-r-12,y-r-20,2*r+24,2*r+41,[this,id,curve](int,int){
+            begin(id);
+            move=[this,id,curve](int u,int v){
+                double k=std::clamp((curve?std::sqrt(initial):initial)+(oy-v+u-ox)/220.,0.,1.);
+                io.change(id,curve?k*k:k);
+            };
+        }});
+    }
+    void fader(int x,int y,int w,int id,std::string name){
+        text(x,y,name,10,gray);
+        text(x+w-25,y,number(std::round(io.read(id)*100)),10,accent,true);
+        box(x,y+24,w,6,black);box(x,y+25,int(w*io.read(id)),3,accent);
+        int u=x+int((w-16)*io.read(id));
+        gradient(u,y+15,16,24,0xd3dadb,0x78838a);box(u,y+25,16,3,black);
+        hits.push_back({x,y+10,w,34,[this,x,w,id](int u,int v){
+            begin(id);
+            move=[this,x,w,id](int a,int){io.change(id,std::clamp(double(a-x-8)/(w-16),0.,1.));};
+            move(u,v);
+        }});
+    }
+    void routing();
+    void envelope();
+    void paint();
+};
+}

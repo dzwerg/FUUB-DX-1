@@ -1,0 +1,138 @@
+#include "panel.hpp"
+namespace fuub::ui {
+void Panel::routing(){
+    int id=base(),alg=int(get(id));
+    const auto& graph=routes[alg-1];
+    inset(26,158,410,257);
+    text(43,173,"ALGORITHM",11,gray);
+    text(146,168,(alg<10?"0":"")+std::to_string(alg),21,accent);
+    button(341,165,36,28,"<",0,[=]{step(id,alg>1?alg-1:32);});
+    button(383,165,36,28,">",0,[=]{step(id,alg%32+1);});
+    int row[6]{},sizes[6]{},used[6]{},x[6],y[6],highest=0;
+    for(int i=0;i<6;i++) for(int j=i+1;j<6;j++)
+        if(graph.input[i]&(1<<j)) row[j]=std::max(row[j],row[i]+1);
+    for(int n:row){++sizes[n];highest=std::max(n,highest);}
+    for(int i=0;i<6;i++){
+        x[i]=43+(2*(used[row[i]]++)+1)*376/(2*sizes[row[i]]);
+        y[i]=highest?361-row[i]*135/highest:298;
+    }
+    for(int j=0;j<6;j++){
+        if(graph.carriers&(1<<j)) line(x[j],y[j],x[j],393,accent,2);
+        for(int i=0;i<6;i++) if(graph.input[i]&(1<<j)){
+            line(x[j],y[j]+13,x[i],y[i]-14,0x82979d,2);
+            dot(x[i],y[i]-15,3,accent);
+        }
+    }
+    line(53,393,407,393,accent,2);
+    for(int i=0;i<6;i++){
+        bool selected=i==op;
+        box(x[i]-24,y[i]-14,48,28,selected?accent:0x567079);
+        if(!selected) box(x[i]-23,y[i]-13,46,26,0x18272e);
+        text(x[i],y[i]-6,"OP"+std::to_string(i+1),11,selected?dark:paper,true);
+        hits.push_back({x[i]-26,y[i]-16,52,32,[this,i](int,int){op=i;env=0;}});
+    }
+    text(205,174,"FB "+std::to_string(graph.from+1)+" > "+std::to_string(graph.to+1),10,accent);
+}
+void Panel::envelope(){
+    const int b=base(),o=b+18+op*8;
+    const int e=env==0?o+4:env==1?b+10:b+14;
+    inset(448,158,666,257);
+    text(466,173,"OPERATOR 0"+std::to_string(op+1),12,accent);
+    const char* tabs[]={"OP ENV","VCA","FILTER"};
+    for(int i=0;i<3;i++) button(830+i*90,165,86,28,tabs[i],env==i?accent:0,[=]{env=i;});
+    for(int i=0;i<9;i++) box(469+i*47,209,1,125,0x26373e);
+    for(int i=0;i<6;i++) box(469,209+25*i,377,1,0x26373e);
+    int px=469,py=334;
+    for(int i=0;i<4;i++){
+        int id=e+i;
+        int x=469+94*i+int(10+80*std::pow(io.read(id),.28));
+        int y=i==0?209:i==3?334:334-int(125*get(e+2));
+        if(i==2)x=741;
+        for(int j=px;j<x;j++){
+            int top=py+(y-py)*(j-px)/(x-px);
+            box(j,top,1,334-top,mix(0x10191d,accent,.13));
+        }
+        line(px,py,x,y,accent,2);
+        dot(x,y,5,accent);dot(x,y,2,black);
+        hits.push_back({x-10,y-10,21,21,[this,id,i](int,int){
+            begin(id);
+            move=[this,i,id](int a,int b){
+                if(i==2) io.change(id,std::clamp((334-b)/125.,0.,1.));
+                else io.change(id,std::pow(std::clamp((a-479-94*i)/80.,0.,1.),1/.28));
+            };
+        }});
+        px=x;py=y;
+    }
+    const char* labels[]={"ATTACK","DECAY","SUSTAIN","RELEASE"};
+    for(int i=0;i<4;i++){
+        int x=510+i*94;
+        text(x,357,labels[i],10,gray,true);
+        text(x,378,number(get(e+i))+(i==2?"":" S"),11,accent,true);
+    }
+    bool fixed=get(o)>0;
+    button(878,208,99,30,"RATIO",!fixed?accent:0,[=]{step(o,0);});
+    button(983,208,111,30,"FIXED HZ",fixed?accent:0,[=]{step(o,1);});
+    knob(932,300,o+(fixed?2:1),fixed?"FREQ":"RATIO");
+    knob(1041,300,o+3,"LEVEL");
+    fader(885,359,203,b+1,"FEEDBACK");
+}
+void Panel::paint(){
+    hits.clear();
+    accent=part?amber:ice;
+    gradient(0,0,W,H,0x353c44,0x161b22);
+    box(0,0,W,5,black);
+    for(int i=0;i<5;i++) box(28+10*i,24,6,36,i<3?ice:amber);
+    text(90,22,"FYUB DX-1",32,paper);
+    text(318,28,"DATENZWERGS",11,gray);
+    text(318,45,"EDELSCHROTT",11,paper, false,2);
+    for(int i=0;i<30;i++) box(510+i*10,28,5,30,0x171c22);
+    button(840,22,82,42,part?"B > A":"A > B",0,[this]{
+        remember();
+        for(int i=0;i<66;i++){
+            int j=6+66*(1-part)+i;
+            io.gesture(j,true);io.change(j,prev[base()+i]);io.gesture(j,false);
+        }
+    });
+    button(928,22,82,42,"UNDO",0,[this]{
+        if(!undoable)return;
+        for(int i=0;i<Controls::count;i++) if(io.read(i)!=prev[i]){
+            io.gesture(i,true);io.change(i,prev[i]);io.gesture(i,false);
+        }
+        undoable=false;
+    });
+    button(1016,22,98,42,"PANIC",amber,[this]{io.panic();});
+    box(26,79,1088,69,0x20262d);
+    for(int i=0;i<2;i++){
+        button(36+i*130,90,125,47,i?"ENGINE B":"ENGINE A",part==i?(i?amber:ice):0,[this,i]{part=i;});
+        box(42+i*130,130,113,2,i?amber:ice);
+    }
+    fader(320,94,216,0,"BLEND  A / B");
+    const char* modes[]={"SINGLE","DUAL","SPLIT"};
+    for(int i=0;i<3;i++) button(572+i*93,93,89,41,modes[i],get(1)==i?accent:0,[=]{step(1,i);});
+    text(883,108,"SPLIT KEY",10,gray);
+    button(973,94,36,39,"-",0,[=]{step(2,get(2)-1);});
+    text(1037,105,number(get(2)),13,paper,true);
+    button(1065,94,36,39,"+",0,[=]{step(2,get(2)+1);});
+    routing();envelope();
+    const int b=base();
+    box(26,427,1088,122,0x252b32);
+    knob(79,491,b+2,"HP HZ");knob(174,491,b+3,"LP HZ");knob(269,491,b+5,"RES");
+    button(321,448,91,36,get(b+4)?"24 DB":"12 DB",0,[=]{step(b+4,1-get(b+4));});
+    button(321,491,91,36,get(b+6)?"VINTAGE":"MODERN",0,[=]{step(b+6,1-get(b+6));});
+    box(435,442,1,92,edge);
+    knob(490,491,b+7,"ENV OCT");knob(586,491,b+8,"LFO HZ");knob(682,491,b+9,"LFO OCT");
+    box(733,442,1,92,edge);
+    knob(790,491,3,"CHORUS");knob(889,491,4,"REVERB");
+    button(953,461,140,51,"FX BYPASS",get(5)?amber:0,[=]{step(5,1-get(5));});
+    box(26,561,1088,133,black);
+    auto piano=[this](int x,int w,int h,int pitch,bool sharp){
+        gradient(x,567,w,h,key==pitch?accent:sharp?0x090b0d:0xc9c5b9,sharp?0x272c32:paper);
+        box(x,567+h-4,w,4,sharp?black:0x979488);
+        if(pitch%12==0) text(x+w/2,662,"C"+std::to_string(pitch/12-1),10,dark,true);
+        hits.push_back({x,567,w,h,[this,pitch](int,int){ key=pitch;io.note(key,true); }});
+    };
+    int whites[]={0,2,4,5,7,9,11};
+    for(int i=0;i<21;i++) piano(34+i*51,49,121,48+12*(i/7)+whites[i%7],false);
+    for(int i=0;i<21;i++) if(i%7!=2&&i%7!=6) piano(69+i*51,31,76,49+12*(i/7)+whites[i%7],true);
+}
+}
