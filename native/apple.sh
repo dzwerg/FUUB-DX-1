@@ -60,6 +60,17 @@ au)
   out="$root/FUUB"
   ditto "$build/Release/FuubAU.component" "$out/FuubAU.component"
   cp "$au/LICENSE.txt" "$out/notices/Apple.txt"
+  # CMake may replace the Xcode plist for a MODULE target. Stage the
+  # component registration explicitly before signing the extracted product.
+  contents="$out/FuubAU.component/Contents"
+  test -x "$contents/MacOS/FuubAU"
+  sed -e 's/$(EXECUTABLE_NAME)/FuubAU/g' \
+      -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)/io.github.dzwerg.fuubdx1.au/g' \
+      -e 's/$(PRODUCT_NAME)/FuubAU/g' native/AudioUnit.plist > "$contents/Info.plist"
+  plutil -lint "$contents/Info.plist"
+  plutil -p "$contents/Info.plist"
+  nm -gU "$contents/MacOS/FuubAU" > "$root/au-symbols"
+  grep _AUWrapperFactory "$root/au-symbols"
   codesign --force --sign - "$out/FuubAU.component"
   codesign --verify --deep --strict "$out/FuubAU.component"
   target="$HOME/Library/Audio/Plug-Ins/Components/FuubAU.component"
@@ -68,6 +79,12 @@ au)
   ditto -x -k "$root/fuub-mac-preview.zip" "$root/check-au"
   ditto "$root/check-au/FUUB/FuubAU.component" "$target"
   codesign --verify --deep --strict "$target"
+  # Wait for the ephemeral runner’s registrar after installing the component.
+  for attempt in {1..10}; do
+    auval -a > "$root/units.log"
+    if grep -E 'aumu +Fdx1 +Fuub' "$root/units.log"; then break; fi
+    sleep 2
+  done
   auval -v aumu Fdx1 Fuub
   ;;
 mobile)
