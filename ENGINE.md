@@ -30,3 +30,20 @@ one mono block, preserving state across arbitrary block sizes without
 per-sample allocation. Schedule events by splitting blocks at sample
 offsets. `release()` starts once from current levels. `done` means all
 future samples are zero. Mix and gain staging belong to the caller.
+
+## WP05 · Reference voice
+
+[32 routing diagrams](ROUTES.md) are generated from the same paths used
+by engine/voice.mjs. To independently check inputs, carriers and feedback
+endpoints, download Google's Apache 2.0 reference outside the checkout.
+
+```sh
+curl -fsS https://raw.githubusercontent.com/google/music-synthesizer-for-android/f67d41d313b7dc85f6fb99e79e515cc9d208cfff/app/src/main/jni/fm_core.cc -o /tmp/fuub-reference.cc
+node scripts/routes.mjs /tmp/fuub-reference.cc > /tmp/fuub-routes.md && cmp ROUTES.md /tmp/fuub-routes.md
+node tests/patch.mjs && node tests/voice.mjs
+```
+
+The renderer sums modulator outputs in cycles, uses one previous sample
+for feedback and averages carriers. Frequencies above Nyquist alias.
+This checks topology only. The linear envelope and modulation scales
+are FUUB choices. The public preview still uses its original signal path.

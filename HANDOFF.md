@@ -9,4 +9,6 @@
 **WP03 complete with pending device checks** — See TESTING.md for live URL, curl/cmp, fresh desktop automation and 30/30 tests. Browser trust and iPad listening pending. Keep #1 open.
 
 **WP04 complete · work/wp01** — ENGINE.md compares licensing and defines original JS API. node tests/patch.mjs passed. Preview unchanged. No performance measurements or native port yet.
-**Next WP05** — Implement createVoice starting with algorithm 32 (parallel carriers), test A4, fixed frequency, release and block boundaries. Verify remaining routing against a documented reference. Keep PR #2 open.
+
+**WP05 complete · work/wp01** — Original reference voice and ROUTES.md. ENGINE.md commands passed for patch, voice, all 32 external graph comparisons and diagram regeneration. Chrome wrapper as in TESTING.md passed 30/30. No hardware equivalence or integration claim.
+**Next WP06** — Add independent part snapshots and a 32-path allocator with event IDs. Test 33rd Single and 17th Dual, stale releases, repeated pitches and Split boundary before adding expression and sustain. No merge.
