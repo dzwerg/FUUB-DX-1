@@ -16,6 +16,16 @@ to a VST3 location supported by the host, typically
 `C:\Program Files\Common Files\VST3` (may require administrator rights).
 Rescan and load **FUUB DX-1** as an instrument on a MIDI track.
 
+## macOS Apple Silicon
+
+Use only a build you trust. Local test signing does not provide Developer
+ID distribution or notarization. Place Fuub.vst3 under
+`~/Library/Audio/Plug-Ins/VST3/` or FuubAU.component under
+`~/Library/Audio/Plug-Ins/Components/`. Keep the embedded plug-in inside
+the component. Rescan in the host. Run `./FuubStandalone --self-test`
+from the extracted directory in Terminal. If Gatekeeper blocks a build,
+wait for a signed distribution. Do not disable system security.
+
 ## Linux
 
 Use `tar -xzf` to extract the archive. From the extracted folder run
@@ -42,8 +52,9 @@ Enter each command on a new line. With a low monitor level try
 
 Blend and effects respond immediately. Play a new note after editing a part.
 The standalone format is separate from browser slots, SysEx and VST3 state.
-The generic VST3 controls use the same order as PARAMETERS.txt. The host
-must support 32-bit sample processing. No MIDI Learn or custom editor yet.
+The generic VST3 controls use the same order as PARAMETERS.txt. VST3 also maps CC1 to Blend, CC64 to sustain, pitch bend to two semitones
+in each direction, and CC120/123 to Panic. These depend on host MIDI routing.
+The host must support 32-bit sample processing. No MIDI Learn or custom editor yet.
 
 To uninstall, close the host, remove only the installed Fuub.vst3 bundle
 and the extracted standalone folder, and rescan. Save your presets first.

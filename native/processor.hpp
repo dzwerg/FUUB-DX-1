@@ -6,14 +6,17 @@
 #include "base/source/fstreamer.h"
 #include "controls.hpp"
 #include "pluginterfaces/base/ustring.h"
+#include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include <atomic>
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-class Plugin final : public SingleComponentEffect {
+class Plugin final : public SingleComponentEffect, public IMidiMapping {
     fuub::Controls controls;
     fuub::Synth& synth=controls.synth;
     static constexpr int count=fuub::Controls::count;
+    // Transient MIDI parameters are deliberately excluded from preset recall.
+    static constexpr int lanesCount=count+3;
     std::atomic<double> saved[count]{};
     std::atomic<bool> restore{false};
     struct Automation {
@@ -26,6 +29,23 @@ class Plugin final : public SingleComponentEffect {
         }
     };
 public:
+    REFCOUNT_METHODS(SingleComponentEffect)
+    tresult PLUGIN_API queryInterface(const TUID uid,void** object) override {
+        QUERY_INTERFACE(uid,object,IMidiMapping::iid,IMidiMapping)
+        return SingleComponentEffect::queryInterface(uid,object);
+    }
+    tresult PLUGIN_API getMidiControllerAssignment(int32 bus,int16 channel,CtrlNumber key,ParamID& id) override {
+        if(bus!=0||channel<0||channel>=16) return kResultFalse;
+        switch(key){
+            case kCtrlModWheel: id=1; break;
+            case kPitchBend: id=count+1; break;
+            case kCtrlSustainOnOff: id=count+2; break;
+            case kCtrlAllNotesOff:
+            case kCtrlAllSoundsOff: id=count+3; break;
+            default: return kResultFalse;
+        }
+        return kResultOk;
+    }
     Plugin(){
         for(int i=0;i<count;++i){
             const auto& p=controls.params[i];
@@ -52,6 +72,9 @@ public:
             parameter->setPrecision(p.steps?0:4);
             parameters.addParameter(parameter);
         }
+        parameters.addParameter(STR16("Pitch bend"),nullptr,0,.5,0,count+1);
+        parameters.addParameter(STR16("Sustain pedal"),nullptr,1,0,0,count+2);
+        parameters.addParameter(STR16("All notes off"),nullptr,0,0,0,count+3);
         return kResultOk;
     }
     tresult PLUGIN_API setActive(TBool active) override {
@@ -93,14 +116,14 @@ public:
         return kResultOk;
     }
     tresult PLUGIN_API process(ProcessData& d) override {
-        Automation lanes[count];
-        int active[count],numActive=0;
+        Automation lanes[lanesCount];
+        int active[lanesCount],numActive=0;
         if(restore.exchange(false))
             for(int i=0;i<count;++i) controls.apply(i,saved[i].load());
         if(auto changes=d.inputParameterChanges)
             for(int i=0;i<changes->getParameterCount();++i){
                 auto item=changes->getParameterData(i);
-                if(!item||item->getParameterId()<1||item->getParameterId()>count) continue;
+                if(!item||item->getParameterId()<1||item->getParameterId()>lanesCount) continue;
                 const int index=int(item->getParameterId())-1;
                 auto& lane=lanes[index];
                 if(lane.queue || item->getPointCount()<=0) continue;
@@ -117,8 +140,12 @@ public:
                 while(lane.queue&&lane.offset<=frame){
                     if(std::isfinite(lane.value)){
                         const double value=std::clamp(lane.value,0.,1.);
-                        controls.apply(i,value);
-                        saved[i].store(value);
+                        if(i<count){
+                            controls.apply(i,value);
+                            saved[i].store(value);
+                        }else if(i==count) synth.bend(4*value-2);
+                        else if(i==count+1) synth.sustain(value>=.5);
+                        else synth.panic(); // CC120 and CC123 often carry zero
                     }
                     lane.advance();
                 }

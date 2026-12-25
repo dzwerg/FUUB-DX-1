@@ -7,7 +7,13 @@
 int main(){
     Plugin plugin;
     if(plugin.initialize(nullptr)!=kResultOk) return 1;
-    if(plugin.getParameterCount()!=138) return 9;
+    if(plugin.getParameterCount()!=141) return 9;
+    ParamID wheel{},pedal{},bend{},panic{};
+    if(plugin.getMidiControllerAssignment(0,0,kCtrlModWheel,wheel)!=kResultOk||wheel!=1||
+       plugin.getMidiControllerAssignment(0,15,kPitchBend,bend)!=kResultOk||
+       plugin.getMidiControllerAssignment(0,0,kCtrlSustainOnOff,pedal)!=kResultOk||
+       plugin.getMidiControllerAssignment(0,0,kCtrlAllNotesOff,panic)!=kResultOk||
+       plugin.getMidiControllerAssignment(1,0,kPitchBend,bend)==kResultOk) return 13;
     for(double rate:{44100.,48000.,96000.}){
         ProcessSetup setup{kOffline,kSample32,512,rate};
         if(plugin.setupProcessing(setup)!=kResultOk||plugin.setActive(true)!=kResultOk) return 2;
@@ -19,7 +25,13 @@ int main(){
         on.noteOn.noteId=42;
         on.sampleOffset=37;
         events.addEvent(on);
-        ParameterChanges automation(8);
+        Event off{};
+        off.type=Event::kNoteOffEvent;
+        off.noteOff.noteId=42;
+        off.noteOff.pitch=60;
+        off.sampleOffset=101;
+        events.addEvent(off);
+        ParameterChanges automation(9);
         int32 index=0;
         auto q=automation.addParameterData(1,index);
         q->addPoint(0,.5,index);
@@ -32,6 +44,10 @@ int main(){
         automation.addParameterData(7,index)->addPoint(45,1.,index);
         automation.addParameterData(4,index)->addPoint(0,0.,index);
         automation.addParameterData(4,index)->addPoint(400,.7,index);
+        automation.addParameterData(bend,index)->addPoint(63,.75,index);
+        automation.addParameterData(pedal,index)->addPoint(80,1.,index);
+        automation.addParameterData(pedal,index)->addPoint(310,0.,index);
+        automation.addParameterData(panic,index)->addPoint(467,0.,index);
         float left[512]{},right[512]{};
         float* channels[]={left,right};
         AudioBusBuffers bus{};
@@ -49,6 +65,11 @@ int main(){
         ref.prepare(rate);
         for(int i=0;i<512;i++){
             if(i==37) ref.on(42,60,1);
+            if(i==63) ref.bend(1);
+            if(i==80) ref.sustain(true);
+            if(i==101) ref.off(42);
+            if(i==310) ref.sustain(false);
+            if(i==467) ref.panic();
             if(i==211) ref.blend=.85;
             if(i==400) ref.fx.set(.7,0);
             if(left[i]!=ref.tick()||left[i]!=right[i]) return 4;

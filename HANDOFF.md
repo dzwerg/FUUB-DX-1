@@ -84,3 +84,11 @@ Apple CI run 51845841753 reached Xcode 16.4 on arm64. The SDK checkout
 lacked an origin for relative submodule URLs. App.mm also requested a
 macOS-only instantiation flag. Set the SDK origin and use default iOS
 options. Shell syntax passed. Next inspect the rerun before claiming builds.
+
+Apple CI 51845945829 progressed to linking. Added explicit CoreFoundation
+and UIKit links to address unresolved symbols. AUv3 now binds all 138
+patch controls, exposes versioned state and receives parameter events.
+MSVC mobilecheck passed range checks and block/event updates. Desktop
+VST3 maps bend, pedal, wheel and panic. Both local validators passed 47/47
+plus MIDI event timing in hostcheck. Next: verify rerun, rebuild the desktop
+archives for the MIDI update. Simulator and AUv3 host recall still pending.

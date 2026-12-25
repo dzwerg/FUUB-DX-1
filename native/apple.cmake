@@ -1,3 +1,7 @@
+if(APPLE AND TARGET Fuub)
+  target_link_libraries(Fuub PRIVATE "-framework CoreFoundation")
+  target_link_libraries(hostcheck PRIVATE "-framework CoreFoundation")
+endif()
 # Embed the instrument inside the wrapper. No writes to user plug-in folders.
 if(NOT APPLE OR NOT XCODE OR NOT VST3_SDK OR NOT FUUB_AUDIOUNIT_SDK)
   return()

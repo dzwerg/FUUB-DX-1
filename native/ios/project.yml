@@ -22,6 +22,7 @@ targets:
         CFBundleDisplayName: i-DX1
         UILaunchScreen: {}
     dependencies:
+      - sdk: UIKit.framework
       - target: FuubInstrument
         embed: true
       - sdk: AVFoundation.framework
