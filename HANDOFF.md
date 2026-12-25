@@ -23,4 +23,6 @@
 **WP10 complete locally · work/wp01** — 16 versioned slots, MIDI note and CC Learn support, single/bank file conversion. CHROME wrapper sh scripts/check.sh returned 40 PASS lines and Chrome tests/studio.py passed with mock MIDI and both file sizes. See TESTING.md for lossy mapping. Physical MIDI and iPad pending.
 
 **WP11 browser RC · work/wp01** — Studio 8c7f508 passed live tests/studio.py. Guide, focus fix and touch tests added. See TESTING.md matrix. Physical iPad, hardware MIDI and 44.1 kHz underruns remain open.
-**Next WP12** — Publish guide and verify live. Start Linux native core, VST3 SDK license/build and host tests. No Windows, macOS or Apple SDK here. Track platform blockers separately and continue independent work. PR #2 stays open.
+
+**WP12 WIP · work/wp01** — Live guide verified via curl/cmp. Initial Linux VST3 built and SDK validator 47/47. native/README.md records commands, limits and three-rate offline parity. Build tools in this container use PYTHONPATH=/tmp/buildtools and prepend /tmp/buildtools/bin to PATH.
+**Next** — Add standalone audio callback, exercise host state and automation, document unavailable platforms. No physical device or DAW claim. Full native parity remains open.

@@ -22,7 +22,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 
 ## Platform ports
 
-- [ ] WP12 · VST3 and desktop standalone. Build and validate on Windows, macOS and Linux. Verify host state recall, automation, offline render and sample-rate changes.
+- [ ] WP12 · In progress ([Linux validation](native/README.md)). VST3 and desktop standalone. Build and validate on Windows, macOS and Linux. Verify host state recall, automation, offline render and sample-rate changes.
 - [ ] WP13 · macOS Audio Unit. Run validation and host tests on Apple Silicon.
 - [ ] WP14 · MPC Standalone. Inspect the current SDK and licenses. Build for supported targets and measure polyphony on Live II before advertising it.
 - [ ] WP15 · i-DX1 for iPad and iPhone. Validate standalone and AUv3, touch, interruptions and host recall on each target.
