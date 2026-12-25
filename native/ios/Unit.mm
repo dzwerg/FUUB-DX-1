@@ -115,15 +115,20 @@
 }
 @end
 
-@interface FuubFactory : NSObject <AUAudioUnitFactory>
+#import <CoreAudioKit/CoreAudioKit.h>
+#import "Surface.h"
+@interface FuubFactory : AUViewController <AUAudioUnitFactory>
 @end
 @implementation FuubFactory
-// Audio Unit hosts use createAudioUnitWithComponentDescription:options:error:.
-- (void)beginRequestWithExtensionContext:(NSExtensionContext *)context {
-    [context completeRequestReturningItems:nil completionHandler:nil];
-}
 - (AUAudioUnit *)createAudioUnitWithComponentDescription:(AudioComponentDescription)desc
                                                   error:(NSError **)error {
-    return [[FuubUnit alloc] initWithComponentDescription:desc options:0 error:error];
+    FuubUnit *unit=[[FuubUnit alloc] initWithComponentDescription:desc options:0 error:error];
+    if(unit) dispatch_async(dispatch_get_main_queue(),^{
+        DXViewport *panel=[[DXViewport alloc] initWithUnit:unit];
+        panel.frame=self.view.bounds;
+        panel.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
+        [self.view addSubview:panel];
+    });
+    return unit;
 }
 @end

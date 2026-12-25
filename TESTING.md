@@ -281,3 +281,5 @@ and checked in [standalone](docs/screenshots/Standalone.png) and
 [VST3](docs/screenshots/VST3.png). The glyphs use the supplied OFL notice.
 
 Run python tests/panel.py with CHROME_BIN and STUDIO pointing to Chromium and the served studio/ URL. CAPTURE selects the screenshot directory. Reviewed Web, Tablet, Phone and Teacher captures in docs/screenshots alongside Linux Standalone and VST3.
+
+After switching to AudioUnit-UI, local check_project.py, panelcheck and mobilecheck passed. These checks do not compile UIKit. On iOS use Edit sound, pinch to zoom, two fingers to pan, one to edit. Check Presets / values and Done, including blend refresh.

@@ -37,3 +37,5 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] Verify public Studio exchange on gh-pages d63fc4c and compare native DX7 single and bank dumps byte-for-byte on Windows and Linux.
 
 Studio and Teacher now include routed operator graphs, draggable dials and interactive envelopes in the desktop instrument palette. Chromium layout checks cover 320–1360 px. Physical tablet testing remains pending.
+
+WP15 now has a shared UIKit instrument view for standalone editing and AUv3. Presets and numeric controls remain accessible separately. Simulator rebuild and host UI validation pending.

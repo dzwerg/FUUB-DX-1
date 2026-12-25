@@ -1,6 +1,7 @@
 #import <UIKit/UIKit.h>
 #import "Unit.h"
 #import "Editor.h"
+#import "Surface.h"
 #if TARGET_OS_SIMULATOR
 #import "Simulator.h"
 #endif
@@ -18,7 +19,7 @@
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    self.view.backgroundColor = [UIColor colorWithRed:.10 green:.12 blue:.14 alpha:1];
     UIStackView *stack = [UIStackView new];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 12;
@@ -30,7 +31,11 @@
         [stack.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-12]
     ]];
     _status = [UILabel new];
-    _status.text = @"i-DX1 · Dual FM";
+    _status.text = @"FYUB DX-1   /   DATENZWERGS EDELSCHROTT";
+    _status.textColor=UIColor.whiteColor;
+    _status.adjustsFontSizeToFitWidth=YES;
+    _status.font=[UIFont boldSystemFontOfSize:16];
+    self.view.tintColor=[UIColor colorWithRed:.4 green:.92 blue:.83 alpha:1];
     [stack addArrangedSubview:_status];
     _start = [UIButton buttonWithType:UIButtonTypeSystem];
     [_start setTitle:@"Start audio" forState:UIControlStateNormal];
@@ -54,6 +59,9 @@
     for (int i=0;i<8;i++) {
         UIButton *key = [UIButton buttonWithType:UIButtonTypeSystem];
         key.tag = pitch[i];
+        key.backgroundColor=UIColor.systemGray6Color;
+        key.tintColor=UIColor.labelColor;
+        key.layer.borderWidth=1;
         [key setTitle:[@"CDEFGABC" substringWithRange:NSMakeRange(i,1)] forState:UIControlStateNormal];
         [key addTarget:self action:@selector(on:) forControlEvents:UIControlEventTouchDown];
         [key addTarget:self action:@selector(off:) forControlEvents:
@@ -118,11 +126,26 @@
 }
 - (void)openEditor {
     [self panic];
+    UIViewController *panel=[UIViewController new];
+    panel.view=[[DXViewport alloc] initWithUnit:_unit.AUAudioUnit];
+    panel.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc]
+        initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(closePanel)];
+    panel.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc]
+        initWithTitle:@"Presets / values" style:UIBarButtonItemStylePlain target:self action:@selector(values)];
+    UINavigationController *page=[[UINavigationController alloc] initWithRootViewController:panel];
+    page.modalPresentationStyle=UIModalPresentationFullScreen;
+    [self presentViewController:page animated:YES completion:nil];
+}
+- (void)closePanel {
+    [self panic];
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+- (void)values {
     PatchEditor *editor = [[PatchEditor alloc] initWithStyle:UITableViewStyleInsetGrouped];
     editor.unit = _unit.AUAudioUnit;
     UINavigationController *page = [[UINavigationController alloc] initWithRootViewController:editor];
     page.modalPresentationStyle = UIModalPresentationFullScreen;
-    [self presentViewController:page animated:YES completion:nil];
+    [self.presentedViewController presentViewController:page animated:YES completion:nil];
 }
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];

@@ -13,7 +13,7 @@ targets:
   FuubMobile:
     type: application
     platform: iOS
-    sources: [App.mm, Unit.mm]
+    sources: [App.mm, Unit.mm, Surface.mm, ../ui/panel.cpp]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.dzwerg.fuubmobile
     info:
@@ -22,26 +22,29 @@ targets:
         CFBundleDisplayName: i-DX1
         UILaunchScreen: {}
     dependencies:
-      - sdk: UIKit.framework
       - target: FuubInstrument
         embed: true
       - sdk: AVFoundation.framework
       - sdk: AudioToolbox.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: UIKit.framework
   FuubInstrument:
     type: app-extension
     platform: iOS
-    sources: [Unit.mm]
+    sources: [Unit.mm, Surface.mm, ../ui/panel.cpp]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.dzwerg.fuubmobile.instrument
       APPLICATION_EXTENSION_API_ONLY: YES
     dependencies:
       - sdk: AVFoundation.framework
       - sdk: AudioToolbox.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: UIKit.framework
     info:
       path: Extension.plist
       properties:
         NSExtension:
-          NSExtensionPointIdentifier: com.apple.AudioUnit
+          NSExtensionPointIdentifier: com.apple.AudioUnit-UI
           NSExtensionPrincipalClass: FuubFactory
           NSExtensionAttributes:
             AudioComponents:

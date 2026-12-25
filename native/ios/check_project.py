@@ -10,6 +10,7 @@ app = targets['FuubMobile']
 unit = targets['FuubInstrument']
 for target in [app,unit]:
     assert target['platform']=='iOS'
+    assert '../ui/panel.cpp' in target['sources']
     for source in target['sources']:
         assert (root/source).is_file()
 for header in ['Editor.h', 'Simulator.h']:
@@ -19,7 +20,7 @@ assert {'target':'FuubInstrument','embed':True} in app['dependencies']
 assert unit['settings']['PRODUCT_BUNDLE_IDENTIFIER'].startswith(
     app['settings']['PRODUCT_BUNDLE_IDENTIFIER']+'.')
 ext = unit['info']['properties']['NSExtension']
-assert ext['NSExtensionPointIdentifier']=='com.apple.AudioUnit'
+assert ext['NSExtensionPointIdentifier']=='com.apple.AudioUnit-UI'
 assert '@interface '+ext['NSExtensionPrincipalClass']+' ' in (root/'Unit.mm').read_text()
 component = ext['NSExtensionAttributes']['AudioComponents'][0]
 desktop = plistlib.loads((root.parent/'AudioUnit.plist').read_bytes())['AudioComponents'][0]

@@ -53,3 +53,6 @@ DAW, physical iPad and MPC tests remain open. Keep issue #1 open.
 
 **GUI Linux checkpoint · work/wp01** — Linux standalone and loaded VST3 now share an editor with 138 controls. Console remains via --console. Actual Xvfb screenshots in docs/screenshots. See TESTING.md for panelcheck, viewhost, SDK 47/47, hostcheck, null audio, DX7 and preset regressions. Win32 cross-build and exports pass, no Windows GUI claim. Cocoa and AU need Apple validation. No binary release.
 Studio and Teacher now share the FYUB instrument design. Chromium Studio, panel, touch and retry passed locally. Captures in docs/screenshots. Publish tested Studio from this checkpoint, inspect Apple CI, then adapt mobile UI. No hardware evidence from emulation.
+
+## Mobile graphical editor
+Pages 78edb67 published Studio c3d96ac, Actions success and live panel.mjs byte match. Mobile now shares native panel.cpp via DXViewport for Edit sound and the AUv3 UI factory. Check Xcode workflow on this commit before packaging. Test pinch, two-finger pan, automation, note cancellation and state restore in a real host. Previous simulator results predate the change. Desktop Apple GUI run 51866576165 pending.

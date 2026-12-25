@@ -1,0 +1,114 @@
+#import "Surface.h"
+#include "../ui/panel.hpp"
+#include <memory>
+
+@interface DXSurface : UIView
+- (instancetype)initWithUnit:(AUAudioUnit *)unit;
+@end
+
+@implementation DXSurface {
+    std::unique_ptr<fuub::Controls> _controls;
+    std::unique_ptr<fuub::ui::Panel> _panel;
+    AUParameterTree *_tree;
+    AUParameterObserverToken _token;
+}
+- (instancetype)initWithUnit:(AUAudioUnit *)unit {
+    using namespace fuub::ui;
+    if (!(self=[super initWithFrame:CGRectMake(0,0,W,H)])) return nil;
+    _tree=unit.parameterTree;
+    __weak DXSurface *weakSelf=self;
+    _token=[_tree tokenByAddingParameterObserver:^(AUParameterAddress address, AUValue value){
+        dispatch_async(dispatch_get_main_queue(),^{ [weakSelf setNeedsDisplay]; });
+    }];
+    _controls=std::make_unique<fuub::Controls>();
+    auto params=&_controls->params;
+    auto tree=_tree;
+    auto token=_token;
+    auto send=[unit](uint8_t status,uint8_t key,uint8_t velocity){
+        uint8_t bytes[]={status,key,velocity};
+        auto schedule=unit.scheduleMIDIEventBlock;
+        if(schedule) schedule(AUEventSampleTimeImmediate,0,3,bytes);
+    };
+    _panel=std::make_unique<Panel>(Bindings{*params,
+        [tree,params](int i){return (*params)[i].normalized([tree parameterWithAddress:i+1].value);},
+        [tree,params,token](int i,double n){
+            [[tree parameterWithAddress:i+1] setValue:(*params)[i].plain(n) originator:token];
+        },
+        [tree,token](int i,bool begin){
+            AUParameter *p=[tree parameterWithAddress:i+1];
+            [p setValue:p.value originator:token atHostTime:0 eventType:
+                (begin?AUParameterAutomationEventTypeTouch:AUParameterAutomationEventTypeRelease)];
+        },
+        [send](int key,bool on){send(on?0x90:0x80,key,on?100:0);},
+        [send](){send(0xb0,120,0);}
+    });
+    self.contentMode=UIViewContentModeRedraw;
+    return self;
+}
+- (void)dealloc {
+    if(_token) [_tree removeParameterObserver:_token];
+}
+- (void)drawRect:(CGRect)dirty {
+    using namespace fuub::ui;
+    _panel->paint();
+    auto space=CGColorSpaceCreateDeviceRGB();
+    auto ctx=CGBitmapContextCreate(_panel->data.data(),W,H,8,4*W,space,
+        kCGBitmapByteOrder32Little|kCGImageAlphaNoneSkipFirst);
+    CGColorSpaceRelease(space);
+    if(!ctx) return;
+    auto image=CGBitmapContextCreateImage(ctx);
+    [[UIImage imageWithCGImage:image] drawInRect:self.bounds];
+    CGImageRelease(image);
+    CGContextRelease(ctx);
+}
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    CGPoint p=[touches.anyObject locationInView:self];
+    _panel->down(p.x,p.y);
+    [self setNeedsDisplay];
+}
+- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    CGPoint p=[touches.anyObject locationInView:self];
+    if(_panel->move) _panel->move(p.x,p.y);
+    [self setNeedsDisplay];
+}
+- (void)finish {
+    _panel->up();
+    [self setNeedsDisplay];
+}
+- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event { [self finish]; }
+- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event { [self finish]; }
+- (void)didMoveToWindow { if(!self.window) [self finish]; }
+@end
+
+@implementation DXViewport {
+    DXSurface *_surface;
+    CGSize _lastSize;
+}
+- (instancetype)initWithUnit:(AUAudioUnit *)unit {
+    if(!(self=[super initWithFrame:CGRectZero])) return nil;
+    self.backgroundColor=UIColor.blackColor;
+    self.delegate=self;
+    self.delaysContentTouches=NO;
+    self.panGestureRecognizer.minimumNumberOfTouches=2;
+    _surface=[[DXSurface alloc] initWithUnit:unit];
+    [self addSubview:_surface];
+    self.contentSize=_surface.bounds.size;
+    self.maximumZoomScale=2;
+    return self;
+}
+- (UIView *)viewForZoomingInScrollView:(UIScrollView *)scroll { return _surface; }
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGSize size=self.bounds.size;
+    if(size.width<=0 || size.height<=0 || CGSizeEqualToSize(_lastSize,size)) return;
+    _lastSize=size;
+    self.minimumZoomScale=MIN(1.,MIN(size.width/fuub::ui::W,size.height/fuub::ui::H));
+    self.zoomScale=self.minimumZoomScale;
+    [self scrollViewDidZoom:self];
+}
+- (void)scrollViewDidZoom:(UIScrollView *)scroll {
+    CGFloat x=MAX(0,(self.bounds.size.width-self.contentSize.width)/2);
+    CGFloat y=MAX(0,(self.bounds.size.height-self.contentSize.height)/2);
+    self.contentInset=UIEdgeInsetsMake(y,x,y,x);
+}
+@end
