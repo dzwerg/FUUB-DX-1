@@ -6,4 +6,5 @@
 
 **Evidence** — node tests/run.mjs passed 30/30 on Windows Chrome 159.0.8154.113 and Node 24.20.0. Live Chrome at 48 kHz on build 796028d measured 0.03140/0.02289/0.03036 RMS for A/midpoint/B. Captured master samples sounded different and release reached silence. Windows loopback was inconclusive. No iPad test.
 
-**WP03 WIP** — git fetch and git rev-parse confirm gh-pages already equals 3a7be3a:preview. Pages API reports built, HTTPS returns 200. Next compare all live files, smoke-test a fresh Chrome session and link README. Update #1 and PR #2. Real iPad pending.
+**WP03 complete with pending device checks** — See TESTING.md for live URL, curl/cmp, fresh desktop automation and 30/30 tests. Browser trust and iPad listening pending. Keep #1 open.
+**Next WP04** — Compare original FM, Dexed and another licensed core, define executable patch validation and rendering contract outside preview/. Keep PR #2 on work/wp01.

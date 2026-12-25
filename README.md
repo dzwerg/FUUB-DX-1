@@ -21,7 +21,7 @@ Give each new session the same prompt after the previous session stops.
 
 ## Browser preview · Target date 31 December 2026
 
-By New Year's Eve, we aim to have FUUB DX-1 playable directly from a public link. Open the page, tap to start audio, play a chord and blend the two FM engines. No download or installation required.
+[Play FUUB DX-1 online](https://dzwerg.github.io/FUUB-DX-1/). Open the page, tap to start audio, play a chord and blend the two FM engines. No download or installation required.
 
 [Track the browser release and listening tests](https://github.com/dzwerg/FUUB-DX-1/issues/1)
 

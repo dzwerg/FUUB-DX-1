@@ -7,7 +7,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] WP00 · Record the public [BX1 evidence and uncertainties](BX1.md). Preserve the initial eight-note browser experiment.
 - [x] WP01 · Establish a repeatable baseline. Serve first-sound.html locally. Add dependency-light tests for both layers, nonzero output, note release, voice stealing, lost focus and Panic. Document one test command and a browser listening checklist. Record current failures before changing DSP.
 - [x] WP02 · Make the preview usable on desktop and tablet. Add a visible audio start and retry path, pointer cancellation, multi-touch and reliable key release. Verify A, B and blend audibly differ. Keep master output conservative. Add a responsive entry page and a short first-play guide.
-- [ ] WP03 · Publish the tested preview over HTTPS using an authorized project destination. Link it from the README. Check a fresh visit, desktop Chrome and Chrome on an actual iPad, including audio after backgrounding. Record evidence or mark missing hardware checks pending. Update issue #1.
+- [x] WP03 · Publish the tested preview over HTTPS using an authorized project destination. Link it from the README. Check a fresh visit, desktop Chrome and Chrome on an actual iPad, including audio after backgrounding. Record evidence or mark missing hardware checks pending. Update issue #1.
 
 ## Instrument development
 

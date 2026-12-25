@@ -68,3 +68,21 @@ each release. Auditioning the three captured master excerpts confirmed
 different timbres. Windows system loopback yielded no usable signal.
 Physical speaker/headphone output, touch hardware and iPad recovery remain
 unverified. The eight-note peak is one test case, not a worst-case bound.
+
+## WP03 · Public preview 002
+
+Pages reports HTTPS enforced and built from gh-pages 4d3f1e1.
+For each of index.html, instrument.js and panel.css, curl -fsS against
+https://dzwerg.github.io/FUUB-DX-1/ plus filename returned identical bytes
+to preview/ at 3a7be3a (cmp, normal TLS validation).
+Fresh headless Linux Chrome for Testing 159.0.8154.112 and Chromium
+156.0.8078.79 both showed Ready to play after Start, 3/8 with A S D
+held and 0/8 after All notes off. Browser automation ignored certificate
+errors because the cloud browser rejected the issuer. No new listening
+claim. Repeat with normal browser trust and on physical iPad Chrome,
+including background, return, restart and release.
+
+Both passed 30/30 locally with CHROME pointing to a temporary wrapper
+for node tests/run.mjs (isolated container required --no-sandbox).
+Default Chromium startup here fails with SIGABRT due to the sandbox
+helper. The runner now reports that signal instead of awaiting a second exit.

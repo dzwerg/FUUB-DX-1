@@ -43,7 +43,7 @@ console.log('Serving', url)
 const browser = spawn(chrome, ['--headless', '--no-first-run', '--disable-background-networking',
   '--user-data-dir=' + profile, url + '/tests#' + token], { windowsHide: true })
 browser.on('error', reject)
-browser.on('exit', code => reject(Error('Browser exited early: ' + code)))
+browser.on('exit', code => reject(Error('Browser exited early: ' + (code ?? browser.signalCode) + "\n" + diagnostics)))
 let diagnostics = ''
 browser.stderr.on('data', chunk => diagnostics = (diagnostics + chunk).slice(-2000))
 const timeout = setTimeout(() => reject(Error('Browser timed out. ' + diagnostics)), 30000)
@@ -58,7 +58,7 @@ try {
 } finally {
   clearTimeout(timeout)
   server.close()
-  if (browser.pid && browser.exitCode === null) {
+  if (browser.pid && browser.exitCode === null && browser.signalCode === null) {
     const exit = once(browser, 'exit')
     browser.kill()
     await exit
