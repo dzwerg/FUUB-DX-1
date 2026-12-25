@@ -1,7 +1,9 @@
 # FUUB DX-1 · Desktop preview 0.3.0
 
-Extract the archive into a new folder. Keep the notices. The standalone
-is a console program and the VST3 uses your host’s parameter editor.
+Extract the archive into a new folder. Keep the notices. The standalone opens the instrument panel. Use --console for the existing
+terminal controls and preset exchange. The VST3 includes the same editor.
+On Linux the graphical build requires X11 and the host's IRunLoop.
+The console and batch modes do not open a window.
 Windows and Linux builds target x86-64. macOS targets Apple Silicon. Keep existing versions backed up.
 
 ## Windows

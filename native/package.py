@@ -50,6 +50,7 @@ with tempfile.TemporaryDirectory() as work:
     shutil.copyfile(source / 'INSTALL.md', root / 'INSTALL.md')
     notices = root / 'notices'
     notices.mkdir()
+    shutil.copyfile(Path(__file__).parent / "ui" / "FONT-LICENSE.txt", notices / "panel-font.txt")
     for part in ('','base','cmake','pluginterfaces','public.sdk'):
         shutil.copyfile(args.sdk / part / 'LICENSE.txt', notices / ((part or 'vst3sdk')+'.txt'))
     shutil.copyfile(args.miniaudio / 'LICENSE', notices / 'miniaudio.txt')

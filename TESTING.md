@@ -254,3 +254,28 @@ and truncated input rejection. Local Windows Chrome 159 passed the full
 Studio, touch and retry flows. tests/studio.py downloads a .fuub, rejects
 a truncated copy without changing the current voice, then restores the
 original. See the Studio guide for precision and metadata limitations.
+
+## Graphical desktop panel · development build
+
+The shared panel uses all 138 controls. Edit the selected operator by
+dragging the ratio or level dial vertically. Choose OP ENV, VCA or FILTER
+and drag the envelope nodes. Timing uses a power curve for finer short
+segments. The GUI keyboard triggers the local synth. Keep --console for
+file commands. Native GUI file selection, DAW and device checks pending.
+
+Build with CMake and X11 development headers on Linux. Run panelcheck,
+hostcheck, FuubStandalone --self-test, tests/desktop.mjs and
+tests/native-sysex.mjs against the resulting executable. Use --gui-test
+for a visible panel with a null device. Run viewhost with the path to
+the built Fuub.so on an X display. The optional second argument holds
+the view open for screenshots. The harness dlopens the actual module,
+creates its controller and editor, provides a Linux run loop and tests
+a click on B and an algorithm change while A remains unchanged.
+
+Linux x86_64 passed these checks on Xvfb plus 47/47 SDK validator checks.
+The validator reports informational Off text parsing diagnostics. Windows
+Zig x64 PE builds passed export checks only. The Cocoa adapter and AU
+wrapper need separate Apple CI and visual tests. The first captured
+branding overlapped the product name. Updated positions were recaptured
+and checked in [standalone](docs/screenshots/Standalone.png) and
+[VST3](docs/screenshots/VST3.png). The glyphs use the supplied OFL notice.

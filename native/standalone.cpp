@@ -1,4 +1,7 @@
 #include "controls.hpp"
+#ifdef FUUB_GUI
+#include "ui/window.hpp"
+#endif
 #include "sysex.hpp"
 #define MA_NO_DECODING
 #define MA_NO_ENCODING
@@ -165,6 +168,7 @@ public:
 };
 
 int main(int argc,char** argv){
+    bool guiTest=argc==2&&std::string(argv[1])=="--gui-test";
     bool test=argc==2&&std::string(argv[1])=="--self-test";
     Player player;
     Console panel(player);
@@ -203,7 +207,7 @@ int main(int argc,char** argv){
     cfg.pUserData=&player;
     ma_context context;
     ma_backend backend=ma_backend_null;
-    if(ma_context_init(test?&backend:nullptr,test?1:0,nullptr,&context)!=MA_SUCCESS) return 1;
+    if(ma_context_init((test||guiTest)?&backend:nullptr,(test||guiTest)?1:0,nullptr,&context)!=MA_SUCCESS) return 1;
     ma_device device;
     if(ma_device_init(&context,&cfg,&device)!=MA_SUCCESS){
         ma_context_uninit(&context);
@@ -223,7 +227,22 @@ int main(int argc,char** argv){
         std::this_thread::sleep_for(200ms);
         if(before!=player.audible||frames==player.frames) status=5;
         std::cout<<"null output frames "<<player.frames<<" status "<<status<<'\n';
-    }else{
+    }
+#ifdef FUUB_GUI
+    else if(argc==1||guiTest){
+        std::array<double,fuub::Controls::count> values{};
+        auto& params=player.controls.params;
+        for(int i=0;i<fuub::Controls::count;++i)values[i]=params[i].normalized(params[i].initial);
+        auto window=fuub::ui::openWindow(nullptr,{params,
+            [&](int i){return values[i];},
+            [&](int i,double n){values[i]=n;player.push({'=',i,n});},
+            [](int,bool){},
+            [&](int pitch,bool on){player.push({on?'+':'-',pitch});},
+            [&]{player.push({'!',0});}});
+        status=window?window->run():10;
+    }
+#endif
+    else{
         std::cout<<"FUUB DX-1 | +60 play, -60 release, b50 blend, m0 Single m1 Dual m2 Split, s66 split key, p1 pedal p0 lift, ! panic, q quit\n";
         std::cout<<"list | set ID VALUE | copy A/B | undo | save/load PATH | v NOTE VELOCITY | a NOTE PRESSURE | w SEMITONES\n";
         std::cout<<"import A FILE.syx [1-32] | export A FILE.syx | bank A FILE.syx (or B)\n";

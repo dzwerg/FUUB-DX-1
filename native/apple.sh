@@ -38,6 +38,7 @@ desktop)
   for dir in base cmake pluginterfaces public.sdk; do
     cp "$vst/$dir/LICENSE.txt" "$out/notices/$(basename "$vst/$dir" | tr . _).txt"
   done
+  cp native/ui/FONT-LICENSE.txt "$out/notices/panel-font.txt"
   cp native/INSTALL.md "$out/"
   "$out/FuubStandalone" --list > "$out/PARAMETERS.txt"
   ditto -c -k --keepParent "$out" "$root/fuub-mac-desktop.zip"

@@ -5,7 +5,7 @@ void Panel::routing(){
     const auto& graph=routes[alg-1];
     inset(26,158,410,257);
     text(43,173,"ALGORITHM",11,gray);
-    text(146,168,(alg<10?"0":"")+std::to_string(alg),21,accent);
+    text(156,168,(alg<10?"0":"")+std::to_string(alg),21,accent);
     button(341,165,36,28,"<",0,[=]{step(id,alg>1?alg-1:32);});
     button(383,165,36,28,">",0,[=]{step(id,alg%32+1);});
     int row[6]{},sizes[6]{},used[6]{},x[6],y[6],highest=0;
@@ -31,7 +31,7 @@ void Panel::routing(){
         text(x[i],y[i]-6,"OP"+std::to_string(i+1),11,selected?dark:paper,true);
         hits.push_back({x[i]-26,y[i]-16,52,32,[this,i](int,int){op=i;env=0;}});
     }
-    text(205,174,"FB "+std::to_string(graph.from+1)+" > "+std::to_string(graph.to+1),10,accent);
+    text(214,174,"FB "+std::to_string(graph.from+1)+" > "+std::to_string(graph.to+1),10,accent);
 }
 void Panel::envelope(){
     const int b=base(),o=b+18+op*8;
@@ -83,9 +83,9 @@ void Panel::paint(){
     box(0,0,W,5,black);
     for(int i=0;i<5;i++) box(28+10*i,24,6,36,i<3?ice:amber);
     text(90,22,"FYUB DX-1",32,paper);
-    text(318,28,"DATENZWERGS",11,gray);
-    text(318,45,"EDELSCHROTT",11,paper, false,2);
-    for(int i=0;i<30;i++) box(510+i*10,28,5,30,0x171c22);
+    text(359,28,"DATENZWERGS",11,gray);
+    text(359,45,"EDELSCHROTT",11,paper, false,2);
+    for(int i=0;i<30;i++) box(541+i*9,28,5,30,0x171c22);
     button(840,22,82,42,part?"B > A":"A > B",0,[this]{
         remember();
         for(int i=0;i<66;i++){

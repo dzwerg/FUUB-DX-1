@@ -8,6 +8,9 @@
 #include "pluginterfaces/base/ustring.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include <atomic>
+#ifdef FUUB_GUI
+#include "ui/view.hpp"
+#endif
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
@@ -52,6 +55,25 @@ public:
             saved[i].store(p.normalized(p.initial));
         }
     }
+#ifdef FUUB_GUI
+    std::atomic<int> uiPitch{-1};
+    std::atomic<bool> uiPanic{false};
+    int playing=-1;
+    IPlugView* PLUGIN_API createView(FIDString type) override {
+        if(!type||std::strcmp(type,ViewType::kEditor)) return nullptr;
+        return new fuub::ui::View(this,{controls.params,
+            [this](int i){return saved[i].load();},
+            [this](int i,double n){
+                saved[i].store(n);
+                setParamNormalized(i+1,n);
+                performEdit(i+1,n);
+                restore.store(true);
+            },
+            [this](int i,bool begin){if(begin)beginEdit(i+1);else endEdit(i+1);},
+            [this](int key,bool down){uiPitch.store(down?key:-1);},
+            [this]{uiPitch.store(-1);uiPanic.store(true);}});
+    }
+#endif
     static FUnknown* make(void*) { return static_cast<IComponent*>(new Plugin); }
     tresult PLUGIN_API initialize(FUnknown* host) override {
         auto result=SingleComponentEffect::initialize(host);
@@ -120,6 +142,15 @@ public:
         int active[lanesCount],numActive=0;
         if(restore.exchange(false))
             for(int i=0;i<count;++i) controls.apply(i,saved[i].load());
+#ifdef FUUB_GUI
+        if(uiPanic.exchange(false)){synth.panic();playing=-1;}
+        int next=uiPitch.load();
+        if(next!=playing){
+            if(playing>=0)synth.off(-4096);
+            if(next>=0)synth.on(-4096,next,1);
+            playing=next;
+        }
+#endif
         if(auto changes=d.inputParameterChanges)
             for(int i=0;i<changes->getParameterCount();++i){
                 auto item=changes->getParameterData(i);
