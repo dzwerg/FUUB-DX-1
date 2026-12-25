@@ -1,4 +1,616 @@
-{"kit":"mpc-red","pages":[{"name":"MAIN","controls":[
-  {"param":"Blend","widget":"knob"},{"param":"Volume","widget":"fader"},
-  {"param":"Mode","widget":"switch"},{"param":"Split","widget":"knob"}
-]}]}
+{
+  "kit": "mpc-red",
+  "pages": [
+    {
+      "name": "MAIN",
+      "controls": [
+        {
+          "param": "Blend",
+          "widget": "knob"
+        },
+        {
+          "param": "Volume",
+          "widget": "fader"
+        },
+        {
+          "param": "Mode",
+          "widget": "switch"
+        },
+        {
+          "param": "Split",
+          "widget": "knob"
+        },
+        {
+          "param": "Chorus",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverb",
+          "widget": "knob"
+        },
+        {
+          "param": "FX bypass",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "A SOUND",
+      "controls": [
+        {
+          "param": "A algorithm",
+          "widget": "knob"
+        },
+        {
+          "param": "A feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "A high-pass Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A low-pass Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A 24 dB low-pass",
+          "widget": "switch"
+        },
+        {
+          "param": "A resonance",
+          "widget": "knob"
+        },
+        {
+          "param": "A Vintage",
+          "widget": "switch"
+        },
+        {
+          "param": "A filter envelope oct",
+          "widget": "knob"
+        },
+        {
+          "param": "A LFO Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A LFO oct",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "A ENV",
+      "controls": [
+        {
+          "param": "A VCA attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A VCA decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A VCA sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A VCA release s",
+          "widget": "knob"
+        },
+        {
+          "param": "A filter attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A filter decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A filter sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A filter release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "A OP1-2",
+      "controls": [
+        {
+          "param": "A OP1 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "A OP1 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP1 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP1 level",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP1 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP1 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP1 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP1 release s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "A OP2 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 level",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP2 release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "A OP3-4",
+      "controls": [
+        {
+          "param": "A OP3 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "A OP3 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP3 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP3 level",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP3 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP3 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP3 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP3 release s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "A OP4 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 level",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP4 release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "A OP5-6",
+      "controls": [
+        {
+          "param": "A OP5 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "A OP5 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP5 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP5 level",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP5 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP5 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP5 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP5 release s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "A OP6 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 level",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "A OP6 release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "B SOUND",
+      "controls": [
+        {
+          "param": "B algorithm",
+          "widget": "knob"
+        },
+        {
+          "param": "B feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "B high-pass Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B low-pass Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B 24 dB low-pass",
+          "widget": "switch"
+        },
+        {
+          "param": "B resonance",
+          "widget": "knob"
+        },
+        {
+          "param": "B Vintage",
+          "widget": "switch"
+        },
+        {
+          "param": "B filter envelope oct",
+          "widget": "knob"
+        },
+        {
+          "param": "B LFO Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B LFO oct",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "B ENV",
+      "controls": [
+        {
+          "param": "B VCA attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B VCA decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B VCA sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B VCA release s",
+          "widget": "knob"
+        },
+        {
+          "param": "B filter attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B filter decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B filter sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B filter release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "B OP1-2",
+      "controls": [
+        {
+          "param": "B OP1 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "B OP1 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP1 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP1 level",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP1 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP1 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP1 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP1 release s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "B OP2 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 level",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP2 release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "B OP3-4",
+      "controls": [
+        {
+          "param": "B OP3 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "B OP3 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP3 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP3 level",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP3 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP3 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP3 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP3 release s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "B OP4 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 level",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP4 release s",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "B OP5-6",
+      "controls": [
+        {
+          "param": "B OP5 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "B OP5 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP5 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP5 level",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP5 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP5 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP5 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP5 release s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 fixed",
+          "widget": "switch"
+        },
+        {
+          "param": "B OP6 ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 level",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 attack s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 decay s",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "B OP6 release s",
+          "widget": "knob"
+        }
+      ]
+    }
+  ]
+}

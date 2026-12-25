@@ -75,7 +75,7 @@ in its own environment. Local host simulation passed 19 tests with zero
 warnings. Hardware requires MPC OS 3.10.1+ and External Plugin Support
 according to the pinned SDK. Live II uses ARM32. No device performance
 or installation verified. Start with one note and measure dropouts before
-increasing polyphony. The MPC panel exposes Blend, Volume, Mode and Split.
+increasing polyphony. The MPC main page starts with Blend, Volume, Mode and Split.
 
 Zig 0.17.1 built ARM EABI5 32-bit and AArch64 64-bit libraries. The SDK
 package validator reported zero errors and zero warnings. The build tool
@@ -188,3 +188,26 @@ into a new temporary directory, verifies hashes and runs the extracted
 standalone null-device test and the Steinberg validator before copying the
 archive to its destination. Both passed on builds from b61aa81. Keep these
 unsigned preview archives outside Git. No release has been tagged.
+
+## MPC install preview
+
+The latest adapter preserves the first four IDs and adds the rest of the
+shared controls for 139 total across 11 pages. Zig 0.17.1 on Windows built
+both ARM libraries. SDK 1.2 host_sim requires getline and did not compile
+on this Windows setup. Using the Ubuntu WSL g++ commands above, the native
+test passed 19/19 including a byte-identical recall of all 139 parameters.
+GCC warned about possible SDK pin-label truncation for very large indices.
+Use the same simulator for the parameter dump if the build host lacks it.
+
+```sh
+/tmp/mpchost /tmp/fuub.so dump > "$project/build/params.json"
+python3 "$sdk/tools/gen_ui.py" --params "$project/build/params.json" --ui "$project/ui.json" --out "$project/build/FUUB - VST - FUUB DX-1/Plugin Skins"
+python3 "$sdk/tools/preview_ui.py" "$project" --file TUI.json
+python3 native/package-mpc.py "$sdk" "$project" ../dist
+```
+
+Here project is the temporary Fuub project printed by build-mpc.sh.
+The UI preview reported zero problems. Strict validation passed both
+before packaging and after ZIP extraction with zero warnings. The archive
+includes [installation notes](mpc/README.md) and the SDK license covering
+the adapter framework and UI kit. No installation on real hardware.

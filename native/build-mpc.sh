@@ -6,5 +6,5 @@ test "$(git -C "$sdk" rev-parse HEAD)" = 0e1866d2bb7d7527b4a1bde532aa754516bd054
 work=$(mktemp -d)
 echo "Build directory $work"
 cp -R native/mpc "$work/Fuub"
-cp native/core.hpp native/layer.hpp native/effects.hpp native/generated.inc "$work/Fuub/src/"
+cp native/controls.hpp native/core.hpp native/layer.hpp native/effects.hpp native/generated.inc "$work/Fuub/src/"
 python "$sdk/tools/build.py" "$work/Fuub" "$@"

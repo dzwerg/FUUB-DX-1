@@ -1,7 +1,8 @@
 #include "mpc_plugin.h"
-#include "core.hpp"
+#include "controls.hpp"
 class Fuub final: public mpc::Plugin {
-    fuub::Synth engine;
+    fuub::Controls controls;
+    fuub::Synth& engine=controls.synth;
 public:
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo info;
@@ -19,6 +20,14 @@ public:
         addParam(mpc::floatParam("gain","Volume",0,100,80,"%",0));
         addParam(mpc::choiceParam("mode","Mode",{"Single","Dual","Split"},1));
         addParam(mpc::intParam("split","Split",0,127,66));
+        // Preserve the original four host IDs. New ones follow the shared table.
+        for(int i=3;i<fuub::Controls::count;++i){
+            const auto& p=controls.params[i];
+            const std::string id="fuub"+std::to_string(i+1);
+            if(p.steps==1) addParam(mpc::boolParam(id.c_str(),p.name.c_str(),p.initial!=0));
+            else if(p.steps) addParam(mpc::intParam(id.c_str(),p.name.c_str(),int(p.min),int(p.max),int(p.initial)));
+            else addParam(mpc::floatParam(id.c_str(),p.name.c_str(),float(p.min),float(p.max),float(p.initial),"",3));
+        }
     }
     void prepare(double sr,int) override { engine.prepare(sr); }
     void reset() override { engine.panic(); }
@@ -26,6 +35,10 @@ public:
         engine.blend=get(0)*.01;
         engine.mode=static_cast<fuub::Mode>(getInt(2));
         engine.split=getInt(3);
+        for(int i=3;i<fuub::Controls::count;++i){
+            const auto& p=controls.params[i];
+            p.assign(std::clamp(double(get(i+1)),p.min,p.max));
+        }
         float gain=get(1)*.01f;
         int next=0;
         for(int i=0;i<ctx.numFrames;++i){

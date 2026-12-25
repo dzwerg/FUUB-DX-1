@@ -11,5 +11,5 @@
   "category":"Synth",
   "file32":"VST/fuub-arm32.so",
   "file64":"VST/fuub-arm64.so",
-  "description":"Dual FM factory performance with blend and output trim."
+  "description":"Two editable six-operator FM parts, hybrid filters, chorus and reverb."
 }

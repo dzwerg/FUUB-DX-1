@@ -1,0 +1,22 @@
+# FUUB DX-1 · MPC instrument preview
+
+This experimental build contains both ARM32 and ARM64. Keep them together.
+Use MPC OS 3.10.1 or later and enable Enhancements and External Plugin Support
+in Preferences under Enhancements (Beta). MPC Sample only accepts effects,
+so this instrument cannot run there.
+
+Back up any previous FUUB version first. Extract the ZIP and copy the
+complete **FUUB - VST - FUUB DX-1** folder into **VST2 Plugins** at the
+root of an SD card or USB drive. Load from External Plugins. Leave both
+libraries, the manifest, notices and skins in place. To uninstall, close
+the project and remove the copied folder from the drive.
+
+Start at low volume with a single pad. MAIN contains Blend, Volume, Mode,
+Split, Chorus, Reverb and FX bypass. SOUND selects the part algorithm,
+feedback, filters, converter and modulation. ENV sets amplitude and filter
+ADSR. The remaining pages edit pairs of operators. Switch on Fixed to
+use Hz instead of Ratio. Play a new note after editing a part.
+
+Validated with the SDK and desktop host simulation only. Test note release,
+Panic, state recall and increasing chord sizes on the actual device before
+relying on a project. No Live II performance limit has been measured.

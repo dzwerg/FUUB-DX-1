@@ -61,7 +61,13 @@ Linux tar.gz from b61aa81. Both extracted archives passed file integrity,
 47/47 Steinberg tests and standalone null playback. Install guide and
 parameter list included. Unsigned previews only. No public binary release.
 
-Next change: WP14 WIP in local native/mpc and native/build-mpc.sh. Complete
-the 139-parameter SDK build, validate both ARM ABIs and UI, run host_sim,
-stage the installable ZIP. SDK in ../mpcsdk, build in ../mpcstage. Work on
-Apple sources independently if no physical testing is possible.
+WP14 WIP: ARM32 and ARM64 built with SDK 1.2 and Zig 0.17.1. Windows
+host_sim cannot compile getline. Ubuntu WSL simulated the same adapter,
+19/19 passed with 139 parameters. Rendered all 11 UI tabs. Strict SDK
+validation before and after archive extraction reported zero errors and
+warnings. No physical MPC tests. See native/README.md for reproduction.
+
+Next change: validate Apple targets using an isolated macOS runner. Keep
+signing and publishing separate. No credentials in source or build output.
+Physical Apple devices, DAW, Live II, native file exchange and MIDI Learn
+remain open. Continue on work/wp01. No merge.
