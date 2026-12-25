@@ -53,7 +53,7 @@ export function instrument(a, b, sampleRate) {
       })
       while (paths + layers.length > 32) remove(notes.keys().next().value)
       const id = Symbol()
-      notes.set(id,{layers, velocity, pressure:0, held:true})
+      notes.set(id,{id, layers, velocity, pressure:0, held:true})
       paths += layers.length
       return id
     },
@@ -83,9 +83,11 @@ export function instrument(a, b, sampleRate) {
     },
     render(out) {
       out.fill(0)
-      for (const [id,note] of notes) {
+      for (const note of notes.values()) {
         const gain = note.velocity / 127 * (.75 + .25 * note.pressure / 127) / 32
-        for (const {name,voice,fx} of note.layers) {
+        let done = true
+        for (let index=0; index<note.layers.length; ++index) {
+          const {name,voice,fx} = note.layers[index]
           const weight = note.layers.length === 1 ? 1 : 2 * (name === "A" ? 1-blend : blend)
           for (let i=0;i<out.length && !voice.done;i+=128) {
             const block = i+128<=out.length ? scratch : scratch.subarray(0,out.length-i)
@@ -93,8 +95,9 @@ export function instrument(a, b, sampleRate) {
             fx?.apply(block,length)
             for (let j=0;j<block.length;j++) out[i+j] += gain * weight * block[j]
           }
+          if (!voice.done) done = false
         }
-        if (note.layers.every(layer=>layer.voice.done)) remove(id)
+        if (done) remove(note.id)
       }
     }
   }
