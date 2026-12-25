@@ -48,8 +48,18 @@ with sync_playwright() as pw:
         print(width,p.evaluate('document.documentElement.scrollWidth'))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     p.set_viewport_size(dict(width=1280,height=1000))
+    p.click('[data-env=contour]')
     p.click('#lesson')
     p.click('#next')
     capture('Teacher')
+    for key in ['level','frequency','sustain','decay','release']:
+        if key!='level':p.click('#next')
+        assert p.locator('#op .cue').get_attribute('data-key')==key
+        if key in ['sustain','decay','release']:
+            assert p.locator('#plot .cue').count()==1
+    p.click('#lesson')
+    assert p.locator('[data-env=contour]').get_attribute('aria-pressed')=='true'
+    assert p.locator('#B').get_attribute('aria-pressed')=='true'
+    assert p.locator('.cue').count()==0
     assert not errors,errors
     print('PASS 32 graphs, gestures, undo, widths and teacher')

@@ -14,6 +14,6 @@ export const lessons=steps.map(([title,text,index],n)=>{
     const [,,target,key,value]=steps[i]
     operators[target][key]=value
   }
-  return {title,text,index,patch:snapshot({version:1,algorithm:5,feedback:0,
+  return {title,text,index,focus:steps[n][3]??"level",patch:snapshot({version:1,algorithm:5,feedback:0,
     hybrid:{amp:{release:2}},operators})}
 })

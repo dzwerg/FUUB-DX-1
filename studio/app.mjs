@@ -88,6 +88,11 @@ function draw(){
       label.hidden=!targets.includes(label.querySelector('input'))
   }
   $('env').hidden=envType==='op'
+  if(free && index===lessons[lesson].index){
+    const focus=lessons[lesson].focus
+    $('op').querySelector('[data-key="'+focus+'"]').classList.add('cue')
+    if(envType==='op') $('plot').querySelector('[title="'+focus[0].toUpperCase()+focus.slice(1)+'"]')?.classList.add('cue')
+  }
   sync()
 }
 for(let i=1;i<=32;i++) $('algo').add(new Option(i,i))
@@ -352,7 +357,7 @@ $('next').onclick=()=>{lesson++;showLesson()}
 $('lesson').onclick=()=>{
   const controls=['A','B','mode','split','mix','copy','save','load','openDesktop','saveDesktop','learn','import','chorus','reverb','bypass']
   if(!free){
-    free={model,part,index,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
+    free={model,part,index,envType,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
     lesson=0
     showLesson()
   }else{
@@ -360,6 +365,7 @@ $('lesson').onclick=()=>{
     model=free.model
     part=free.part
     index=free.index
+    envType=free.envType
     $('mode').value=free.mode
     $('bypass').setAttribute('aria-pressed',free.bypass)
     free=null

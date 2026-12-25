@@ -128,3 +128,6 @@ article h2{color:var(--a);margin-top:24px}
   .scope label,.lower label{font-size:9px;letter-spacing:0}
   .dial{zoom:.88}
 }
+
+#op .cue{color:#ffd390;outline:1px solid #ffc06d;outline-offset:2px;border-radius:4px}
+#plot .point.cue{background:#ffc06d;box-shadow:0 0 0 5px #ffbd5844}

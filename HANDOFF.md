@@ -61,3 +61,5 @@ Pages 78edb67 published Studio c3d96ac, Actions success and live panel.mjs byte 
 Rebuilt both ABIs and regenerated all 11 pages with SDK 1.2. SDK renders under docs/screenshots, no device capture. Strict extracted ZIP validation passed. Next diagnose desktop failure in job 160355905635 when logs ready. Earlier AU registration fix passed the auval step on 51865804017, before the GUI. Public Studio Chrome regression passed on 78edb67 with IGNORE_TLS=1 in automation and separate verified curl of panel.mjs.
 
 Apple 51867302048 failed linking x86_64 panel and iOS CoreGraphics. Applied SDK universal settings to panel, added CoreGraphics to both targets and simulator PNG capture. Check next run and UIKit-panels artifact. Local panelcheck, mobilecheck, null playback and project checks passed.
+
+Teacher highlights the changed parameter and ADSR handle and restores free-play envelope selection. Local panel, Studio, retry, touch and scripts/check.sh passed. Publish this checkpoint and monitor 51867618844 for Apple fixes.
