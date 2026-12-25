@@ -50,6 +50,32 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_function('peak()===0')
     page.mouse.up()
+    page.locator('summary').last.click()
+    page.evaluate("""()=>{
+      window.port={id:'mock'}
+      Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map([['mock',port]])})})
+    }""")
+    page.click('#midi')
+    page.click('#learn')
+    page.evaluate('port.onmidimessage({data:[176,7,127]})')
+    assert page.input_value('#mix')=='100'
+    page.click('#save')
+    page.select_option('#algo','3')
+    page.click('#load')
+    assert page.input_value('#algo')=='32'
+    for button,size in [('export',163),('bank',4104)]:
+        with page.expect_download() as download:
+            page.click('#'+button)
+        payload=download.value.path().read_bytes()
+        assert len(payload)==size
+        page.set_input_files('#file',dict(name='test.syx',mimeType='application/octet-stream',buffer=payload))
+        page.wait_for_function("document.querySelector('#message').textContent.startsWith('Validated')")
+        page.click('#import')
+        assert page.input_value('#algo')=='32'
+    page.evaluate('port.onmidimessage({data:[144,60,90]})')
+    page.wait_for_function('peak()>.001')
+    page.evaluate('port.onmidimessage({data:[128,60,0]})')
+    page.wait_for_function('peak()===0')
     for width in [375,768,1280]:
         page.set_viewport_size(dict(width=width,height=900))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width

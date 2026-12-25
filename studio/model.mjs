@@ -26,6 +26,12 @@ export function editor() {
       mutate(draft)
       replace(key,draft)
     },
+    load({A,B}){
+      const next={A:snapshot(A),B:snapshot(B)}
+      history.push(parts)
+      if(history.length>64) history.shift()
+      parts=next
+    },
     copy(key){replace(key==='A'?'B':'A',parts[key])},
     undo(){parts=history.pop()??parts}
   }

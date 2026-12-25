@@ -19,4 +19,6 @@
 **WP08 complete locally · work/wp01** — Studio 003 uses AudioWorklet, per-part editing and live blend. node tests/editor.mjs, node tests/instrument.mjs and Chrome tests/studio.py passed (TESTING.md). Physical touch and performance pending.
 
 **WP09 complete · work/wp01** — Studio 003 published f69e2cf, verified Chrome and curl. Effects, bypass, tail clearing, load probes added. Node suites and 30 Chrome tests plus tests/studio.py passed. See TESTING.md for underruns at 44.1 kHz, repeat before WP11. Physical output still unverified.
-**Next WP10** — Stage effects via sh scripts/publish.sh in gh-pages worktree. Add versioned local state, MIDI Learn and single/bank SysEx fixtures. Keep PR #2 and issue #1 open.
+
+**WP10 complete locally · work/wp01** — 16 versioned slots, MIDI note and CC Learn support, single/bank file conversion. CHROME wrapper sh scripts/check.sh returned 40 PASS lines and Chrome tests/studio.py passed with mock MIDI and both file sizes. See TESTING.md for lossy mapping. Physical MIDI and iPad pending.
+**Next WP11** — Publish tested studio/ and engine/ beside classic. Verify fresh live tests, publish release guide, limitations and evidence matrix. Audit mobile interaction, performance and release paths. No merge.

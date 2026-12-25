@@ -135,3 +135,21 @@ and 35.0 ms at 48 kHz. Over ten seconds per load (1, 4, 8, 16 Dual
 notes) underrun counts were 0/2/10/27 at 44.1 and 0/0/0/0 at 48.
 First observed underruns at four Dual notes in the former run.
 Repeat before release. No guaranteed device polyphony.
+
+## WP10 · Local memory and MIDI
+
+sh scripts/check.sh includes Node storage, MIDI and SysEx tests. Chrome
+159.0.8154.112 tests/studio.py also passed save/load, simulated CC Learn
+and MIDI notes through the worklet, single and bank downloads and reimport.
+No physical MIDI hardware or commercial banks used. Raw valid VCED and
+VMEM test fixtures round-trip byte for byte through decode/encode.
+Loading into the synthesis model and exporting is a lossy conversion.
+
+The file reader accepts Yamaha 0x43 single format 0 (155 data bytes)
+and bank format 9 (4096 packed bytes), channels 0–15. It checks framing,
+bounds, unused bits and the seven-bit checksum. Rates map to exponential
+time approximations. Four-stage envelopes, scaling, detune, sensitivity,
+pitch envelope, transpose, original names and DX LFO settings are not
+recreated by the editor. Export writes defaults for unsupported fields.
+A DX7 voice cannot store the second part, split, effects, filter/VCA,
+converter, MIDI links or blend. Use local slots for the full performance.
