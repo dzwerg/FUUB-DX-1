@@ -26,3 +26,6 @@
 
 **WP12 WIP · work/wp01** — Live guide verified via curl/cmp. Initial Linux VST3 built and SDK validator 47/47. native/README.md records commands, limits and three-rate offline parity. Build tools in this container use PYTHONPATH=/tmp/buildtools and prepend /tmp/buildtools/bin to PATH.
 **Next** — Add standalone audio callback, exercise host state and automation, document unavailable platforms. No physical device or DAW claim. Full native parity remains open.
+
+**WP12 Linux checkpoint** — Native simulated offline host, recall, automation, parity and standalone null callback pass. Official validator still passes. No Windows/macOS target hosts available. WP13 and WP15 require Apple SDKs, signing and real Apple validation. No Xcode here.
+**Next WP14** — inMusic SDK 1.2 MIT at /tmp/mpcsdk, revision 0e1866d2bb7d7527b4a1bde532aa754516bd0544. Implement an adapter and cross-build ARM32/64, no Live II performance claims. Continue independent WP16 lessons after platform checks.

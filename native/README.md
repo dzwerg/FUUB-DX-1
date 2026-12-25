@@ -24,3 +24,25 @@ Linux x86_64 Release passed the SDK validator (47 passed, zero failed,
 unsupported 64-bit processing skipped). Default Dual note with a Blend
 change and release differed from Studio by less than 6e-9 peak at
 44.1, 48 and 96 kHz. This checks the renderer independently of a DAW.
+
+## Standalone and simulated host
+
+Use miniaudio 0.11.23 under its MIT-0 alternative. The build verifies the
+header hash. Keep the upstream license with packaging materials.
+
+```sh
+mkdir -p /tmp/ma
+curl -fsSL https://raw.githubusercontent.com/mackron/miniaudio/0.11.23/miniaudio.h -o /tmp/ma/miniaudio.h
+cmake -S native -B /tmp/fbuild -DMINIAUDIO_DIR=/tmp/ma
+cmake --build /tmp/fbuild --target hostcheck FuubStandalone
+/tmp/fbuild/hostcheck
+/tmp/fbuild/FuubStandalone --self-test
+```
+
+With a real audio output start FuubStandalone without options. Type
+`+60 +64 +67` then Enter to hold a chord, `b75` to change blend,
+`-60 -64 -67` to release, `!` for Panic and `q` to quit. The Linux
+null-device callback test verified nonzero output, continuing frames and
+silence after Panic. hostcheck compared event offset 37 and Blend offset
+211 with the reference and loaded the resulting state in a new component
+at all three rates. Windows, macOS, physical playback and DAW tests pending.
