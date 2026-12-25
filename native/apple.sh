@@ -8,7 +8,8 @@ vst=$root/vst
 au=$root/ausdk
 checkout() {
   git init -q "$2"
-  git -C "$2" fetch -q --depth=1 "https://github.com/$1.git" "$3"
+  git -C "$2" remote add origin "https://github.com/$1.git"
+  git -C "$2" fetch -q --depth=1 origin "$3"
   git -C "$2" checkout -q --detach FETCH_HEAD
   test "$(git -C "$2" rev-parse HEAD)" = "$3"
 }

@@ -79,3 +79,8 @@ unsigned iOS simulator app with its extension. Test bundles only. The
 workflow does not use signing credentials or publish a release.
 Next: inspect the Apple instrument checks run for this commit and fix
 build errors. Do not treat metadata checks as Apple runtime evidence.
+
+Apple CI run 51845841753 reached Xcode 16.4 on arm64. The SDK checkout
+lacked an origin for relative submodule URLs. App.mm also requested a
+macOS-only instantiation flag. Set the SDK origin and use default iOS
+options. Shell syntax passed. Next inspect the rerun before claiming builds.
