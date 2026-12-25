@@ -1,3 +1,6 @@
+import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
+import {restore} from "./storage.mjs"
+import {midiInput} from "./midi.mjs"
 import {editor} from './model.mjs'
 import {route} from '../engine/routes.mjs'
 const $=id=>document.getElementById(id)
@@ -94,6 +97,7 @@ function off(id){
   refresh()
 }
 function panic(){
+  midi.clear()
   send('panic')
   held.clear()
   refresh()
@@ -166,3 +170,95 @@ $('bypass').onclick=()=>{
   $('bypass').setAttribute('aria-pressed',$('bypass').getAttribute('aria-pressed')!=='true')
   syncFX()
 }
+
+const message=text=>$('message').textContent=text
+for(let i=1;i<=16;i++) $('slot').add(new Option(i,i))
+const slot=()=>'fuub.studio.v1.'+$('slot').value
+let links={}, learning=null, imported
+$('save').onclick=()=>{
+  try{
+    const state={version:1,parts:model.parts,mode:$('mode').value,links,
+      bypass:$('bypass').getAttribute('aria-pressed')==='true'}
+    for(const id of ['split','mix','chorus','reverb']) state[id]=+$(id).value
+    const json=JSON.stringify(state)
+    restore(json)
+    localStorage.setItem(slot(),json)
+    message('Saved on this device')
+  }catch{message('Could not save this patch')}
+}
+$('load').onclick=()=>{
+  try{
+    const state=restore(localStorage.getItem(slot()))
+    panic()
+    model.load(state.parts)
+    links=state.links
+    for(const id of ['mode','split','mix','chorus','reverb']) $(id).value=state[id]
+    $('bypass').setAttribute('aria-pressed',state.bypass)
+    draw()
+    message('Loaded local patch')
+  }catch{message('Empty or invalid slot')}
+}
+const midi=midiInput(send,(cc,value)=>{
+  if(learning){
+    links[cc]=learning
+    message('CC '+cc+' controls '+learning)
+    learning=null
+  }
+  const id=links[cc]
+  if(id){
+    $(id).value=Math.round(value*100/127)
+    $(id).dispatchEvent(new Event('input'))
+  }
+})
+$('midi').onclick=async()=>{
+  try{
+    const access=await navigator.requestMIDIAccess()
+    const bind=()=>{
+      for(const port of access.inputs.values())
+        port.onmidimessage=e=>midi.receive(port.id,e.data)
+      message(access.inputs.size+' MIDI inputs')
+    }
+    access.onstatechange=e=>{
+      if(e.port.state==='disconnected') panic()
+      bind()
+    }
+    bind()
+    $('midi').disabled=true
+  }catch{message('MIDI unavailable or permission denied')}
+}
+$('learn').onclick=()=>{
+  learning=$('target').value
+  message('Move a MIDI controller')
+}
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  imported=null
+  $('voice').replaceChildren()
+  if(!file) return
+  try{
+    if(![163,4104].includes(file.size)) throw Error()
+    const bytes=new Uint8Array(await file.arrayBuffer())
+    if(file!==$('file').files[0]) return
+    imported=decode(bytes)
+    imported.voices.forEach((v,i)=>$('voice').add(new Option((i+1)+' · '+String.fromCharCode(...v.slice(145)),i)))
+    message('Validated '+imported.voices.length+' voices')
+  }catch{message('Invalid DX7 file or checksum')}
+}
+$('import').onclick=()=>{
+  if(!imported) return message('Choose a valid DX7 file')
+  model.replace(part,toPart(imported.voices[+$('voice').value]))
+  draw()
+  message('Approximate DX7 voice loaded into '+part)
+}
+function download(bank){
+  const active=fromPart(model.parts[part])
+  const voices=bank?(imported?.voices.length===32?[...imported.voices]:Array(32).fill(active)):[active]
+  if(bank) voices[+$('voice').value]=active
+  const link=document.createElement('a')
+  link.download='FUUB-'+(bank?'bank':part)+'.syx'
+  link.href=URL.createObjectURL(new Blob([encode(voices,imported?.channel)]))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+$('bank').onclick=()=>download(true)
+$('export').onclick=()=>download(false)
