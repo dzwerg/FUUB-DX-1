@@ -86,3 +86,18 @@ Both passed 30/30 locally with CHROME pointing to a temporary wrapper
 for node tests/run.mjs (isolated container required --no-sandbox).
 Default Chromium startup here fails with SIGABRT due to the sandbox
 helper. The runner now reports that signal instead of awaiting a second exit.
+
+## WP08 · Studio 003
+
+Serve the repository root with python -m http.server 8111 --bind 127.0.0.1.
+Run node tests/editor.mjs and python tests/studio.py (Python Playwright,
+CHROME_BIN selects a Chrome executable). STUDIO overrides the URL.
+Linux Chrome 159.0.8154.112 passed the worklet analyser test with a
+0.03665 sample peak on one run and zero after release and Panic. No
+horizontal overflow at 375, 768 and 1280 px. No physical touch claim.
+
+Compared with Preview 002, blending still takes one drag. Selecting a
+different operator and changing tuning takes two control interactions,
+copy and undo take one each. Preview 002 exposed none of these three
+editing actions. The graph stays visible while selecting an operator.
+Part edits apply at note-on. Single uses A. The 32 paths are a logical cap.

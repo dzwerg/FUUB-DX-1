@@ -1,0 +1,57 @@
+"""Run against a local HTTP server or the published studio with Playwright."""
+import os
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN','/usr/bin/chromium'))
+    page = browser.new_page(ignore_https_errors=os.getenv('IGNORE_TLS')=='1')
+    page.set_default_timeout(4000)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script("""const connect=AudioWorkletNode.prototype.connect
+    AudioWorkletNode.prototype.connect=function(dest){
+      window.meter=dest.context.createAnalyser()
+      connect.call(this,meter)
+      return connect.call(this,dest)
+    }
+    window.peak=()=>{
+      const data=new Float32Array(2048)
+      meter.getFloatTimeDomainData(data)
+      return Math.max(...data.map(Math.abs))
+    }""")
+    page.goto(os.getenv('STUDIO','http://127.0.0.1:8111/studio/'))
+    page.click('#start')
+    page.wait_for_function("document.querySelector('#status').textContent==='Ready'")
+    page.keyboard.down('a')
+    page.wait_for_function('peak()>.001')
+    print(browser.version, 'peak',page.evaluate('peak()'))
+    page.keyboard.up('a')
+    page.wait_for_function('peak()===0')
+    page.locator('#graph button').first.click()
+    def tune():
+        return page.locator('#op input').first.input_value()
+    old = tune()
+    page.locator('#op input').first.fill('5')
+    page.keyboard.press('Tab')
+    assert tune()=='5'
+    page.click('#B')
+    assert tune()!='5'
+    page.click('#A')
+    page.click('#undo')
+    assert tune()==old
+    page.select_option('#algo','32')
+    assert page.locator('#graph button').count()==6
+    page.click('#toggle')
+    assert page.is_hidden('#keys')
+    page.click('#toggle')
+    page.locator('#keys button').first.hover()
+    page.mouse.down()
+    page.wait_for_function('peak()>.001')
+    page.keyboard.press('Escape')
+    page.wait_for_function('peak()===0')
+    page.mouse.up()
+    for width in [375,768,1280]:
+        page.set_viewport_size(dict(width=width,height=900))
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+    assert not errors,errors
+    print('PASS audio, release, edit isolation, undo, routing, keyboard, panic and widths')

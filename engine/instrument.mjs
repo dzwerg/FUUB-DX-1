@@ -12,6 +12,7 @@ export function instrument(a, b, sampleRate) {
   const notes = new Map()
   let mode = 'Single', split = 60, pedal = false, bend = 0
   let paths = 0
+  let blend = .5
   const scratch = new Float32Array(128)
 
   function remove(id) {
@@ -25,6 +26,10 @@ export function instrument(a, b, sampleRate) {
     }
   }
   return {
+    blend(value) {
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError("blend")
+      blend = value
+    },
     get paths() { return paths },
     part(key, patch) {
       if (!Object.hasOwn(parts,key)) throw new RangeError('part')
@@ -80,12 +85,13 @@ export function instrument(a, b, sampleRate) {
       out.fill(0)
       for (const [id,note] of notes) {
         const gain = note.velocity / 127 * (.75 + .25 * note.pressure / 127) / 32
-        for (const {voice,fx} of note.layers) {
+        for (const {name,voice,fx} of note.layers) {
+          const weight = note.layers.length === 1 ? 1 : 2 * (name === "A" ? 1-blend : blend)
           for (let i=0;i<out.length && !voice.done;i+=128) {
             const block = i+128<=out.length ? scratch : scratch.subarray(0,out.length-i)
             const length = voice.render(block)
             fx?.apply(block,length)
-            for (let j=0;j<block.length;j++) out[i+j] += gain * block[j]
+            for (let j=0;j<block.length;j++) out[i+j] += gain * weight * block[j]
           }
         }
         if (note.layers.every(layer=>layer.voice.done)) remove(id)
