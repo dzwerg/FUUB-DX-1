@@ -6,6 +6,9 @@ const operators = Array(6).fill(op)
 const input = { version: 1, algorithm: 32, feedback: 0, operators }
 const saved = snapshot(input)
 assert.deepEqual(saved, input)
+assert.equal(snapshot(saved),saved)
+assert.notEqual(snapshot(input),saved)
+assert.throws(()=>snapshot(Object.freeze({...input,feedback:2})))
 assert.throws(() => { saved.operators[0].level = 0 }, TypeError)
 for (const change of [{version: 2}, {algorithm: 0}, {algorithm: 33}, {algorithm: 1.5},
   {feedback: NaN}, {operators: []}, {operators: Array(6)}])

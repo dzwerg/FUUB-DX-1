@@ -176,3 +176,23 @@ Each changes one operator property and produces a different render.
 tests/studio.py checks returning to the prior algorithm and undo history.
 Lesson mode uses its own editor, Single A and effects bypass. It ignores
 learned CC changes and disables memory writes while experimenting.
+
+## Browser render follow-up
+
+Reused validated immutable patches, cached routing, skipped inactive
+modulation and avoided remainder operations on most samples. Compare
+with the pre-change renderer using a temporary archive of 9b212ab.
+
+```sh
+ref=$(mktemp -d)
+git archive 9b212ab engine | tar -x -C "$ref"
+node tests/equivalence.mjs "$ref"
+```
+
+All 64 rate/algorithm cases matched exactly including bend and release.
+The 16 Dual note offline CPU estimates changed from 26.3% to 25.5%
+at 44.1 kHz and 29.9% to 28.4% at 48 kHz. p99 changed from 1.559 to
+2.677 ms and from 1.931 to 1.908 ms respectively. Chrome repeat
+underruns at 1/4/8/16 were 0/0/0/10 and 0/0/0/13 with about 35 ms
+average latency. The virtual device results vary. Treat maximum-load
+reliability as open at both rates.

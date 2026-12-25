@@ -33,7 +33,8 @@
 **WP14 WIP and WP16 local · work/wp01** — SDK 1.2 MPC adapter passed 19 host-sim checks, cross-build in /tmp/mpclog (Zig 0.17.1). Live II unavailable. Six interactive lesson steps passed tests/lessons.mjs and Chrome tests/studio.py including restoration and undo.
 
 **Platform checkpoint · work/wp01** — Linux build still configures with opt-in AUv2 metadata. No Apple validation. MPC ARM32/64 built using Zig 0.17.1 and SDK package validation returned 0 errors and 0 warnings. Live II testing pending. Lessons published at gh-pages 251ec14, curl/cmp and live Chrome tests/studio.py passed with cloud TLS exception.
-**Next WP15** — Prepare shared AUv3 render path for iPhone/iPad and standalone host. Linux can test DSP and metadata only. Continue native coverage and real-time reliability work independently. Keep #1 and PR #2 open.
 
 **WP15 source checkpoint · work/wp01** — mobilecheck C++ and python native/ios/check_project.py passed for mobile render and metadata. No Apple compile, signing or device tests. native/README.md documents XcodeGen validation. WP12–15 remain open. No merge.
-**Next** — Prioritize browser release reliability. Reproduce sustained-load underruns, test interruption and missed releases, improve note scheduling and real-time cost. Preserve published gh-pages 251ec14 until tested. Continue native coverage and host tests where possible.
+
+**Browser follow-up · work/wp01** — 64 rate/algorithm comparisons identical, CPU and Chrome results in TESTING.md. Underruns remain at 16 Dual notes in both rates on repeat. No guaranteed hardware throughput.
+**Next** — Publish tested render changes and revised limits. Extend native Single, Dual and Split allocation and controller handling, then rerun native validation and ARM builds.

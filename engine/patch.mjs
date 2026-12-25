@@ -19,16 +19,20 @@ function operator(op) {
   })
 }
 
+const validated = new WeakSet()
 export function snapshot(patch) {
+  if (validated.has(patch)) return patch
   if (patch.version !== 1 || !Number.isInteger(patch.algorithm))
     throw new RangeError('version or algorithm')
   if (!Array.isArray(patch.operators) || patch.operators.length !== 6)
     throw new RangeError('six operators required')
-  return Object.freeze({
+  const frozen = Object.freeze({
     version: 1,
     ...(patch.hybrid === undefined ? {} : {hybrid:settings(patch.hybrid)}),
     algorithm: bounded(patch.algorithm, 32, 'algorithm', 1),
     feedback: bounded(patch.feedback, 1, 'feedback'),
     operators: Object.freeze(Array.from(patch.operators, operator))
   })
+  validated.add(frozen)
+  return frozen
 }
