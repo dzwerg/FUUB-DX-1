@@ -21,14 +21,23 @@ jobs:
       - name: Native Mac build and host tests
         id: desktop
         run: bash native/apple.sh desktop
+      - name: Retain verified desktop bundle
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macOS-desktop
+          path: ${{ runner.temp }}/fuub-mac-desktop.zip
+          retention-days: 7
+          if-no-files-found: error
       - name: Audio Unit validation
+        id: audio_unit
         if: steps.desktop.outcome == 'success'
         run: bash native/apple.sh au
       - name: Build iOS application and embedded extension for Simulator
         if: always() && !cancelled()
         run: bash native/apple.sh mobile
       - name: Retain verified test bundles
-        if: success()
+        if: always() && steps.audio_unit.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: macOS-validation

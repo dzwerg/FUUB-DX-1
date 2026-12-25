@@ -7,8 +7,8 @@ queues and notes use sample offsets. State version 3 loads versions 1 and 2
 and rejects truncated input before applying changes. Host tests exercise
 all three versions. Standalone uses a separate FUUB1 text preset.
 
-See [installation and controls](INSTALL.md). Browser DX7 files, lessons,
-MIDI Learn, a custom visual editor and full controller mappings are still
+See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Lessons,
+MIDI Learn, a custom visual editor and direct VST3 file import are still
 missing in these desktop builds. No DAW or physical listening claim.
 
 Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
@@ -211,3 +211,13 @@ The UI preview reported zero problems. Strict validation passed both
 before packaging and after ZIP extraction with zero warnings. The archive
 includes [installation notes](mpc/README.md) and the SDK license covering
 the adapter framework and UI kit. No installation on real hardware.
+
+
+## Preset and SysEx verification
+
+Run `node tests/desktop.mjs path/to/FuubStandalone` and
+`node tests/native-sysex.mjs path/to/FuubStandalone`. Both Windows and
+Linux passed the full Studio-to-console preset round trip, validation of
+truncated files and native DX7 comparisons with synthetic single and bank
+data. The tests retain metadata, verify byte-exact results after copy and
+undo, edit one level and reject bad checksums and out-of-range data.

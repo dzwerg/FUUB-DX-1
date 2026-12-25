@@ -1,4 +1,5 @@
 #include "controls.hpp"
+#include "sysex.hpp"
 #define MA_NO_DECODING
 #define MA_NO_ENCODING
 #define MA_NO_ENGINE
@@ -59,8 +60,12 @@ class Console {
     Player& player;
     using Values=std::array<double,fuub::Controls::count>;
     Values values{},undo{};
+    using Sources=std::array<fuub::dx::File,2>;
+    Sources sources{},previousSources{};
     bool available=false;
-    void commit(const Values& next){
+    void commit(const Values& next,const Sources& files){
+        previousSources=sources;
+        sources=files;
         undo=values;
         available=true;
         for(int i=0;i<fuub::Controls::count;++i) if(values[i]!=next[i]){
@@ -97,11 +102,28 @@ public:
         if(cmd=="undo"){
             if(!available) return false;
             const auto previous=undo;
-            commit(previous);
+            const auto prior=previousSources;
+            commit(previous,prior);
             return true;
         }
         Values next=values;
-        if(cmd=="set"){
+        auto files=sources;
+        if(cmd=="import"||cmd=="export"||cmd=="bank"){
+            std::string side,path;
+            if(!(input>>side>>std::quoted(path))||(side!="A"&&side!="B")) return false;
+            const int index=side=="B",start=6+index*66;
+            if(cmd!="import")
+                return fuub::dx::write(path,values.data()+start,files[index],cmd=="bank");
+            unsigned slot=1;
+            input>>std::ws;
+            if(!input.eof()&&!(input>>slot)) return false;
+            if(!slot||!fuub::dx::read(path,slot-1,files[index])) return false;
+            const auto part=fuub::dx::parameters(files[index].voices[slot-1]);
+            for(int i=0;i<66;++i){
+                if(!valid(start+i,part[i])) return false;
+                next[start+i]=part[i];
+            }
+        }else if(cmd=="set"){
             int id;
             double v;
             if(!(input>>id>>v)||id<1||!valid(id-1,v)) return false;
@@ -109,6 +131,7 @@ public:
         }else if(cmd=="copy"){
             std::string from;
             if(!(input>>from)||(from!="A"&&from!="B")) return false;
+            files[from=="A"?1:0]=files[from=="A"?0:1];
             constexpr int width=(fuub::Controls::count-6)/2;
             for(int j=6;j<6+width;++j)
                 next[from=="A"?j+width:j]=values[from=="A"?j:j+width];
@@ -119,6 +142,7 @@ public:
                 std::ofstream file(path);
                 return write(file);
             }
+            files={};
             std::ifstream file(path);
             std::string tag;
             if(!(file>>tag)||tag!="FUUB1") return false;
@@ -126,7 +150,7 @@ public:
                 if(!(file>>next[i])||!valid(i,next[i])) return false;
             if(file>>tag) return false;
         }else return false;
-        commit(next);
+        commit(next,files);
         return true;
     }
     bool shortControl(char action,int key){
@@ -135,7 +159,7 @@ public:
         if(!valid(id-1,value)) return false;
         auto next=values;
         next[id-1]=value;
-        commit(next);
+        commit(next,sources);
         return true;
     }
 };
@@ -152,6 +176,16 @@ int main(int argc,char** argv){
         player.synth.prepare(48000);
         float frame[2]{};
         player.render(frame,1);
+        return panel.write(std::cout)?0:9;
+    }
+    if(argc==2&&std::string(argv[1])=="--batch"){
+        player.synth.prepare(48000);
+        std::string command;
+        while(std::getline(std::cin,command)){
+            if(!panel.edit(command)) return 8;
+            float frame[2]{};
+            player.render(frame,1);
+        }
         return panel.write(std::cout)?0:9;
     }
     if(test){
@@ -192,6 +226,7 @@ int main(int argc,char** argv){
     }else{
         std::cout<<"FUUB DX-1 | +60 play, -60 release, b50 blend, m0 Single m1 Dual m2 Split, s66 split key, p1 pedal p0 lift, ! panic, q quit\n";
         std::cout<<"list | set ID VALUE | copy A/B | undo | save/load PATH | v NOTE VELOCITY | a NOTE PRESSURE | w SEMITONES\n";
+        std::cout<<"import A FILE.syx [1-32] | export A FILE.syx | bank A FILE.syx (or B)\n";
         std::string line;
         while(std::getline(std::cin,line)){
             std::istringstream input(line);

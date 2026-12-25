@@ -2,7 +2,7 @@
 
 Extract the archive into a new folder. Keep the notices. The standalone
 is a console program and the VST3 uses your host’s parameter editor.
-These unsigned test builds target x86-64. Keep existing versions backed up.
+Windows and Linux builds target x86-64. macOS targets Apple Silicon. Keep existing versions backed up.
 
 ## Windows
 
@@ -20,7 +20,7 @@ Rescan and load **FUUB DX-1** as an instrument on a MIDI track.
 
 Use only a build you trust. Local test signing does not provide Developer
 ID distribution or notarization. Place Fuub.vst3 under
-`~/Library/Audio/Plug-Ins/VST3/` or FuubAU.component under
+`~/Library/Audio/Plug-Ins/VST3/` or, if included, FuubAU.component under
 `~/Library/Audio/Plug-Ins/Components/`. Keep the embedded plug-in inside
 the component. Rescan in the host. Run `./FuubStandalone --self-test`
 from the extracted directory in Terminal. If Gatekeeper blocks a build,
@@ -65,3 +65,28 @@ To uninstall, close the host, remove only the installed Fuub.vst3 bundle
 and the extracted standalone folder, and rescan. Save your presets first.
 Run the host at 44.1 and 48 kHz, reopen a saved project and check audio,
 automation and release on your own system before relying on this preview.
+
+## DX7 single and bank files in the console
+
+Use a separate output filename. Export and bank commands replace the named
+file. Only open files you are authorized to use.
+
+```text
+import A "my bank.syx" 12
+copy A
+set 68 0.3
+export A "edited voice.syx"
+bank A "edited bank.syx"
+```
+
+The optional slot is one-based. Single files use slot 1. Import validates
+the whole dump before replacing a part. Export writes one voice. Bank
+replaces the selected voice in the imported bank, or repeats the part if
+there is no source bank. Original metadata travels with copy and undo in
+the current session. Save the original .syx separately. FUUB1 stores the
+synthesis controls only. DX7 files omit the second part, filters, VCA,
+effects and performance controls. Tuning and envelope mapping are approximate.
+
+The startup flag `--batch` reads one editor command per line from standard
+input and prints the final FUUB1 state without opening an audio device.
+It accepts set, copy, undo, import, export, bank, save and load.

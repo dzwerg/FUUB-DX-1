@@ -22,10 +22,10 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 
 ## Platform ports
 
-- [ ] WP12 · Windows x64 and Ubuntu WSL validators, 138 controls, simulated hosts and null playback passed, physical DAW pending ([Linux validation](native/README.md)). VST3 and desktop standalone. Build and validate on Windows, macOS and Linux. Verify host state recall, automation, offline render and sample-rate changes.
-- [ ] WP13 · AUv2 target drafted, pending Apple toolchain. macOS Audio Unit. Run validation and host tests on Apple Silicon.
+- [ ] WP12 · Apple Silicon desktop build and host tests passed, Windows x64 and Ubuntu WSL validators, 138 controls, simulated hosts and null playback passed, physical DAW pending ([Linux validation](native/README.md)). VST3 and desktop standalone. Build and validate on Windows, macOS and Linux. Verify host state recall, automation, offline render and sample-rate changes.
+- [ ] WP13 · Apple SDK headers require C++23, wrapper build under test. macOS Audio Unit. Run validation and host tests on Apple Silicon.
 - [ ] WP14 · ARM32 and ARM64 installation ZIP validated, 139 controls and host simulation passed, Live II measurements pending. MPC Standalone. Inspect the current SDK and licenses. Build for supported targets and measure polyphony on Live II before advertising it.
-- [ ] WP15 · UIKit and AUv3 sources drafted, pending Apple toolchain. i-DX1 for iPad and iPhone. Validate standalone and AUv3, touch, interruptions and host recall on each target.
+- [ ] WP15 · App and embedded extension compiled on arm64 Simulator with Xcode 16.4. Runtime checks pending. i-DX1 for iPad and iPhone. Validate standalone and AUv3, touch, interruptions and host recall on each target.
 - [x] WP16 · Browser FM lessons. Start with a single carrier and add one audible change per step. Preserve free-play edits across mode changes. Follow the analogBEAST teaching approach.
 
 ## Release follow-up
@@ -34,3 +34,4 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [ ] Verify updated Pages assets, native controls, desktop packages, MPC staging and platform-specific validation before declaring release readiness.
 - [x] Package Windows x64 and Linux x86_64 development previews, then verify the extracted binaries and bundled notices. See [desktop instructions](native/INSTALL.md).
 - [x] Verify .fuub preset exchange from Studio to both Windows and Linux standalone and back, including malformed file rejection.
+- [x] Verify public Studio exchange on gh-pages d63fc4c and compare native DX7 single and bank dumps byte-for-byte on Windows and Linux.

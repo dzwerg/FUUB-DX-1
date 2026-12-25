@@ -29,6 +29,25 @@ desktop)
   for test in allocation mobilecheck hostcheck; do "$build/Release/$test"; done
   "$build/Release/FuubStandalone" --self-test
   node native/compare.mjs "$build/Release/compare"
+  out="$root/FUUB"
+  mkdir -p "$out/notices" "$HOME/Library/Audio/Plug-Ins/Components"
+  ditto "$build/VST3/Release/Fuub.vst3" "$out/Fuub.vst3"
+  cp "$build/Release/FuubStandalone" "$out/"
+  cp "$root/ma/LICENSE" "$out/notices/miniaudio.txt"
+  for dir in . base cmake pluginterfaces public.sdk; do
+    cp "$vst/$dir/LICENSE.txt" "$out/notices/$(basename "$vst/$dir" | tr . _).txt"
+  done
+  cp native/INSTALL.md "$out/"
+  "$out/FuubStandalone" --list > "$out/PARAMETERS.txt"
+  ditto -c -k --keepParent "$out" "$root/fuub-mac-desktop.zip"
+  ditto -x -k "$root/fuub-mac-desktop.zip" "$root/verify"
+  staging="$root/verify/FUUB"
+  "$staging/FuubStandalone" --self-test
+  node tests/desktop.mjs "$staging/FuubStandalone"
+  node tests/native-sysex.mjs "$staging/FuubStandalone"
+  validator=$(find "$build" -type f -name validator -perm -111 -print -quit)
+  "$validator" "$staging/Fuub.vst3" | tee "$root/validator.log"
+  grep -F '47 tests passed, 0 tests failed' "$root/validator.log"
   ;;
 au)
   checkout apple/AudioUnitSDK "$au" bd98b31feff57a15989fcfab4cd86dc63382b1ac
@@ -38,24 +57,17 @@ au)
     -DFUUB_AUDIOUNIT_LIB="$root/au-build/Release/libAudioUnitSDK.a"
   cmake --build "$build" --config Release --target FuubAU -- -quiet
   out="$root/FUUB"
-  mkdir -p "$out/notices" "$HOME/Library/Audio/Plug-Ins/Components"
-  ditto "$build/VST3/Release/Fuub.vst3" "$out/Fuub.vst3"
   ditto "$build/Release/FuubAU.component" "$out/FuubAU.component"
-  cp "$build/Release/FuubStandalone" "$out/"
   cp "$au/LICENSE.txt" "$out/notices/Apple.txt"
-  cp "$root/ma/LICENSE" "$out/notices/miniaudio.txt"
-  for dir in . base cmake pluginterfaces public.sdk; do
-    cp "$vst/$dir/LICENSE.txt" "$out/notices/$(basename "$vst/$dir" | tr . _).txt"
-  done
-  cp native/INSTALL.md "$out/"
-  "$out/FuubStandalone" --list > "$out/PARAMETERS.txt"
   codesign --force --sign - "$out/FuubAU.component"
   codesign --verify --deep --strict "$out/FuubAU.component"
   target="$HOME/Library/Audio/Plug-Ins/Components/FuubAU.component"
   test ! -e "$target"
-  ditto "$out/FuubAU.component" "$target"
-  auval -v aumu Fdx1 Fuub
   ditto -c -k --keepParent "$out" "$root/fuub-mac-preview.zip"
+  ditto -x -k "$root/fuub-mac-preview.zip" "$root/check-au"
+  ditto "$root/check-au/FUUB/FuubAU.component" "$target"
+  codesign --verify --deep --strict "$target"
+  auval -v aumu Fdx1 Fuub
   ;;
 mobile)
   command -v xcodegen || brew install xcodegen
