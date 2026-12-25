@@ -32,3 +32,4 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 
 - [x] Recheck public metadata retention and retry, preserve samples and repeat the 16-note Dual stress test on Windows at both rates. See [measurements](TESTING.md).
 - [ ] Verify updated Pages assets, native controls, desktop packages, MPC staging and platform-specific validation before declaring release readiness.
+- [x] Package Windows x64 and Linux x86_64 development previews, then verify the extracted binaries and bundled notices. See [desktop instructions](native/INSTALL.md).

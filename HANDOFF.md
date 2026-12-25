@@ -56,6 +56,12 @@ V3 host state reads v1/v2. Tested truncated state rejection, sample offsets,
 copy and undo. MSVC x64 and Ubuntu WSL GCC 13.3 passed 47/47 validators,
 host, allocation, mobile, null devices and 64 edited render comparisons.
 
-Next change: package and verify extracted desktop previews with notices.
-Stage the MPC adapter in a disposable project and validate both ARM files
-with pinned SDK 1.2. Apple SDK, physical iPad, MPC and DAW pending. No merge.
+Desktop archive checkpoint: native/package.py produced Windows ZIP and
+Linux tar.gz from b61aa81. Both extracted archives passed file integrity,
+47/47 Steinberg tests and standalone null playback. Install guide and
+parameter list included. Unsigned previews only. No public binary release.
+
+Next change: WP14 WIP in local native/mpc and native/build-mpc.sh. Complete
+the 139-parameter SDK build, validate both ARM ABIs and UI, run host_sim,
+stage the installable ZIP. SDK in ../mpcsdk, build in ../mpcstage. Work on
+Apple sources independently if no physical testing is possible.

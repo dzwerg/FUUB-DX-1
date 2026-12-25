@@ -169,3 +169,22 @@ Ubuntu WSL x86_64, GCC 13.3 and CMake 3.28.3 also passed the 47 validator
 cases, allocation, mobilecheck, hostcheck, null playback and the same
 factory and edited comparisons. This run used the installed Linux Node
 18.19.1 for compare.mjs only. Use Node 22+ for the browser test runner.
+
+## Desktop preview archives
+
+After the Release build and the host tests, run the following in the same
+OS as the build, with Python 3.12+ and absolute or relative paths to the
+build, pinned SDK, miniaudio and output directory.
+
+```sh
+python native/package.py ../win64 ../vst ../ma ../dist
+python3 native/package.py ../linux ../vst ../ma ../dist
+```
+
+The first command targets Windows x64, the second Linux x86_64. Each archive
+contains the complete plug-in payload, standalone, installation guide,
+parameter list, file hashes and upstream licenses. The packager extracts
+into a new temporary directory, verifies hashes and runs the extracted
+standalone null-device test and the Steinberg validator before copying the
+archive to its destination. Both passed on builds from b61aa81. Keep these
+unsigned preview archives outside Git. No release has been tagged.
