@@ -120,3 +120,15 @@ the split key and p1/p0 for pedal. MPC handles pedal, bend and pressure.
 SDK 1.2 revalidated both ARM builds and the simulator again passed 19/19.
 The mobile MIDI adapter also accepts these controller messages. Mobile
 mode selection still defaults to Dual. Hardware validation remains open.
+
+## Windows x64 cross-build
+
+```sh
+ZIG=/path/to/zig MINIAUDIO_DIR=/tmp/ma sh native/windows.sh /tmp/vst /tmp/fuub-win
+```
+
+Zig 0.17.1 on Linux emitted a PE32+ standalone and VST3 DLL. GNU objdump
+confirmed GetPluginFactory, InitDll and ExitDll. The SDK build emitted
+integer conversion and GUID format warnings. Keep this experimental output
+out of releases until tested with the Windows SDK validator, a real host
+and an audio device. The cross-build uses the same MIT SDK revision.

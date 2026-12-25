@@ -1,6 +1,13 @@
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include "core.hpp"
 #include <cstdio>
 int main(){
+#ifdef _WIN32
+    _setmode(_fileno(stdout),_O_BINARY);
+#endif
     fuub::Synth s;
     for(int rate:{44100,48000,96000}){
         s.prepare(rate);

@@ -43,3 +43,6 @@
 
 **Browser entry checkpoint · work/wp01** — Classic preview gains a direct Studio link. CHROME wrapper sh scripts/check.sh passed 41 checks including 30 browser cases. Publication script stages both tested surfaces. Windows cross-build in progress, no host results yet.
 **Next** — Verify root-to-Studio navigation after publication and inspect Windows x64 cross-build logs and VST3 exports. Keep physical checks pending.
+
+**Windows cross-build · work/wp01** — native/windows.sh produced PE32+ standalone and VST3 with three expected exports. Native Windows runtime and macOS not verified. Classic root link deployed on gh-pages 6ded4c0.
+**Next** — Verify live entry and improve lossless DX7 re-export from the Studio editor. Keep raw metadata with local part edits and test bank round trips.
