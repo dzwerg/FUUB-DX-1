@@ -9,9 +9,9 @@ Keep #1 open pending real iPad Chrome listening and background recovery.
 
 WP00–11 and WP16 implemented. Public classic keyboard and Studio with
 32 routes, two editable parts, effects, lessons, MIDI and local slots.
-Latest verified public root 6ded4c0. This work checkpoint also keeps
+Verified public root 4a983fe matches c9eedba. This work checkpoint keeps
 original DX7 fields on import, edit, copy, save and export and adds a
-retry watchdog for missing audio output. Publish these after testing.
+retry watchdog for missing audio output. Windows Chrome live regression passed with normal TLS.
 
 - sh scripts/check.sh passed 42 checks including 30 Chrome browser cases.
   The cloud Chrome wrapper is /tmp/testchrome. Set CHROME to that path.
@@ -30,10 +30,16 @@ retry watchdog for missing audio output. Publish these after testing.
 - WP14 partial. MPC SDK 1.2 ARM32 and ARM64 built, validation clean,
   host simulator 19/19. No real Live II measurement. Keep SDKs outside Git.
 
-## Next action
+## Windows resume · WP09 reliability follow-up
 
-Publish the tested Studio changes with sh scripts/publish.sh /tmp/fuub-pages
-from a clean tree, commit in the publication worktree, push and verify the
-remote SHA and live tests. Then continue WP12 native patch and controller
-coverage. Keep the platform packages unchecked until their host tests pass.
-No additional agent, automatic handoff or merge.
+Rechecked main 52adac0, work/wp01 c9eedba, Pages 4a983fe, PR #2 and issue #1.
+No unpublished browser differences. Windows Chrome 159.0.8154.113 passed
+tests/studio.py against the public URL, peak 0.03664, including both file
+round trips. Local tests/run.mjs 30/30, retry.py and touch.py passed.
+Node 24.20.0 tests/load.mjs at 16 Dual measured 0/3446 over budget at
+44100 and 4/3750 at 48000. Not a physical output measurement.
+
+Next change: reduce audio-thread work for sustained FM and static filters.
+Compare samples against c9eedba at both rates, rerun playback.py, publish
+only validated changes. Then extend native parity and build packages.
+MSVC Build Tools and Ubuntu WSL available. Physical tests remain pending.
