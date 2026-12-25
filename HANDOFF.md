@@ -16,3 +16,5 @@
 
 **WP07 complete · work/wp01** — ENGINE.md documents hybrid API, slope and converter results, and release cap. Node tests filter, hybrid, instrument, patch and voice all passed. Preview 002 is unchanged and does not expose this reference engine. Hardware and real-time load tests pending.
 **Next WP08** — Add a separate editor entry point with persistent A/B, blend, algorithm graph and six operator selectors. Start with immutable part edits, copy and undo tests. Wire a browser audio adapter and compare edit actions before marking complete. Keep #1 and PR #2 open. No merge.
+
+WP08 resumed at 0430dd4. Fetch found no newer work branch. Next implement editor state and live Dual blend, then AudioWorklet and browser interaction tests. Device checks still pending.
