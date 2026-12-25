@@ -1,10 +1,11 @@
+import {lessons} from "./lessons.mjs"
 import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
 import {restore} from "./storage.mjs"
 import {midiInput} from "./midi.mjs"
 import {editor} from './model.mjs'
 import {route} from '../engine/routes.mjs'
 const $=id=>document.getElementById(id)
-const model=editor()
+let model=editor(), free=null, lesson=0
 let part='A', index=0, ctx, node
 const send=(...args)=>node?.port.postMessage(args)
 const status=text=>$('status').textContent=text
@@ -204,6 +205,7 @@ $('load').onclick=()=>{
   }catch{message('Empty or invalid slot')}
 }
 const midi=midiInput(send,(cc,value)=>{
+  if(free) return
   if(learning){
     links[cc]=learning
     message('CC '+cc+' controls '+learning)
@@ -267,3 +269,41 @@ function download(bank){
 }
 $('bank').onclick=()=>download(true)
 $('export').onclick=()=>download(false)
+
+function showLesson(){
+  panic()
+  const step=lessons[lesson]
+  model=editor()
+  model.replace('A',step.patch)
+  part='A'
+  index=step.index
+  $('mode').value='Single'
+  $('bypass').setAttribute('aria-pressed','true')
+  $('step').textContent=(lesson+1)+' / '+lessons.length+' · '+step.title
+  $('hint').textContent=step.text
+  $('next').disabled=lesson===lessons.length-1
+  $('back').disabled=lesson===0
+  draw()
+}
+$('back').onclick=()=>{lesson--;showLesson()}
+$('next').onclick=()=>{lesson++;showLesson()}
+$('lesson').onclick=()=>{
+  const controls=['A','B','mode','split','mix','copy','save','load','learn','import','chorus','reverb','bypass']
+  if(!free){
+    free={model,part,index,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
+    lesson=0
+    showLesson()
+  }else{
+    panic()
+    model=free.model
+    part=free.part
+    index=free.index
+    $('mode').value=free.mode
+    $('bypass').setAttribute('aria-pressed',free.bypass)
+    free=null
+    draw()
+  }
+  $('lesson').textContent=free?'Return to free play':'Learn FM'
+  $('steps').hidden=!free
+  for(const id of controls) $(id).disabled=!!free
+}
