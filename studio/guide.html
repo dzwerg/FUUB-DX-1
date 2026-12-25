@@ -39,6 +39,13 @@ blend, effects and learned controls. Clearing site data removes these slots.
 Enable MIDI after starting audio. Select a Learn target, tap Learn CC and
 move a controller. CC64 sustains. Pitch bend spans two semitones each way.
 All input channels share the pedal and bend.</p>
+<p>Use Export .fuub to move both parts and effects into the desktop
+standalone. In the console type <code>load "FUUB-DX-1.fuub"</code> from
+the file’s directory. To go back, save in the console, select the preset
+in Studio and choose Load both parts. Studio rounds blend and effect levels
+to whole percentages and keeps the active tuning per operator. The inactive
+ratio or Hz value resets on export. Controller links and original DX7 bytes
+are not in this format. Keep a local slot and the original .syx file.</p>
 <p>Open a DX7 single or 32-voice bank file, pick a voice and choose Use in
 active part. Export bank replaces the selected slot in a loaded bank.
 Without a bank it repeats the current voice. Keep original files. Tuning,
@@ -52,6 +59,8 @@ hybrid processing, effects, local memory and MIDI. The allocator permits
 In ten-second Linux headless Chrome 159 trials the first observed audio
 underruns occurred at four Dual notes at 44.1 kHz. At 48 kHz none were
 reported through 16 Dual notes in that first run. A repeat with optimized DSP reported underruns at 16 Dual notes at both rates. Virtual output latency was about 35 ms.
+With the sustained-render update, a 20-second Windows headless Chrome 159
+repeat at 16 Dual notes reported zero underruns at each rate.
 Reduce held notes if sound breaks up. Device results vary.</p>
 <p>Physical iPad Chrome, MIDI devices and native plug-ins remain unverified.
 This independent model makes no claim of hardware equivalence.</p>

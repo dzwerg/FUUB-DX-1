@@ -94,6 +94,16 @@ with sync_playwright() as pw:
         with page.expect_download() as exported:
             page.click('#'+button)
         assert exported.value.path().read_bytes()==payload
+    with page.expect_download() as save:
+        page.click('#saveDesktop')
+    preset=save.value.path().read_bytes()
+    assert preset.startswith(b'FUUB1') and len(preset.split())==139
+    page.select_option('#algo','5')
+    for data,expected in [(preset[:40],'Invalid standalone preset'),(preset,'Standalone preset loaded')]:
+        page.set_input_files('#desktop',dict(name='test.fuub',mimeType='text/plain',buffer=data))
+        page.click('#openDesktop')
+        page.wait_for_function("msg=>document.querySelector('#message').textContent===msg",arg=expected)
+        assert page.input_value('#algo')==('32' if data==preset else '5')
     page.evaluate('port.onmidimessage({data:[144,60,90]})')
     page.wait_for_function('peak()>.001')
     page.evaluate('port.onmidimessage({data:[128,60,0]})')

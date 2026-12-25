@@ -23,10 +23,13 @@
 <section><h2>Hybrid path</h2><div id="filter" class="grid"></div>
 <details><summary>Filter envelope &amp; VCA</summary><div id="env" class="grid"></div></details></section>
 <section class="bar"><h2>Effects</h2><label>Chorus<input id="chorus" type="range" value="0"></label><label>Reverb<input id="reverb" type="range" value="0"></label><button id="bypass" aria-pressed="false">Bypass</button></section>
-<section><details><summary>Patch memory · MIDI · DX7 files</summary>
+<section><details><summary>Patch memory · MIDI · DX7 files · Standalone</summary>
 <div class="bar"><label>Local slot<select id="slot"></select></label><button id="save">Save</button><button id="load">Load</button>
 <button id="midi">Enable MIDI</button><label>Learn target<select id="target"><option value="mix">Blend</option><option value="chorus">Chorus</option><option value="reverb">Reverb</option></select></label><button id="learn">Learn CC</button></div>
 <div class="bar"><label>DX7 file<input type="file" id="file" accept=".syx"></label><label>Voice<select id="voice"></select></label><button id="import">Use in active part</button><button id="export">Export part</button><button id="bank">Export bank</button></div>
+<div class="bar"><label>Standalone preset<input type="file" id="desktop" accept=".fuub"></label>
+<button id="openDesktop">Load both parts</button><button id="saveDesktop">Export .fuub</button></div>
+<p>Standalone files exchange both parts, routing and effects. Keep DX7 originals and MIDI mappings separately.</p>
 <p>Import approximates tuning, levels and envelopes. Export omits hybrid controls, effects, Dual and Split. Bank export replaces the selected slot with the active part. Empty banks use copies of that part.</p><output id="message"></output></details></section>
 <footer><button id="toggle">Hide keys</button> <small>Play · A W S E D F T G Y H U J K · Esc silences all</small>
 <div id="keys"></div></footer>

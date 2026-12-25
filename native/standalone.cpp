@@ -18,7 +18,7 @@ struct Command { char action; int key; double value=0; };
 struct Player {
     fuub::Controls controls;
     fuub::Synth& synth=controls.synth;
-    std::array<Command,128> queue{};
+    std::array<Command,256> queue{};
     std::atomic<unsigned> head{},tail{},audible{},frames{};
     void push(Command c){
         const unsigned next=(head+1)%queue.size();
@@ -84,6 +84,11 @@ public:
             std::cout<<i+1<<" "<<p.name<<" = "<<values[i]<<" ["<<p.min<<", "<<p.max<<"]\n";
         }
     }
+    bool write(std::ostream& out) const {
+        out<<"FUUB1\n"<<std::setprecision(17);
+        for(double x:values) out<<x<<'\n';
+        return bool(out.flush());
+    }
     bool edit(const std::string& line){
         std::istringstream input(line);
         std::string cmd;
@@ -112,9 +117,7 @@ public:
             if(!(input>>std::quoted(path))) return false;
             if(cmd=="save"){
                 std::ofstream file(path);
-                file<<"FUUB1\n"<<std::setprecision(17);
-                for(double x:values) file<<x<<'\n';
-                return bool(file.flush());
+                return write(file);
             }
             std::ifstream file(path);
             std::string tag;
@@ -142,6 +145,15 @@ int main(int argc,char** argv){
     Player player;
     Console panel(player);
     if(argc==2&&std::string(argv[1])=="--list"){panel.list();return 0;}
+    if(argc==3&&std::string(argv[1])=="--check-preset"){
+        std::ostringstream cmd;
+        cmd<<"load "<<std::quoted(argv[2]);
+        if(!panel.edit(cmd.str())) return 8;
+        player.synth.prepare(48000);
+        float frame[2]{};
+        player.render(frame,1);
+        return panel.write(std::cout)?0:9;
+    }
     if(test){
         if(!panel.edit("set 7 32")||!panel.edit("copy A")||!panel.edit("undo")||
            panel.edit("set 7 33")||panel.edit("set 0 1")) return 6;

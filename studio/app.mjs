@@ -1,3 +1,4 @@
+import {importDesktop,exportDesktop} from './desktop.mjs'
 import {lessons} from "./lessons.mjs"
 import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
 import {restore} from "./storage.mjs"
@@ -207,28 +208,47 @@ const message=text=>$('message').textContent=text
 for(let i=1;i<=16;i++) $('slot').add(new Option(i,i))
 const slot=()=>'fuub.studio.v1.'+$('slot').value
 let links={}, learning=null, imported
+function performanceState(){
+  const state={version:1,parts:model.parts,mode:$('mode').value,links,
+    bypass:$('bypass').getAttribute('aria-pressed')==='true'}
+  for(const id of ['split','mix','chorus','reverb']) state[id]=+$(id).value
+  return restore(JSON.stringify(state))
+}
+function applyState(state){
+  panic()
+  model.load(state.parts)
+  links=state.links
+  learning=null
+  for(const id of ['mode','split','mix','chorus','reverb']) $(id).value=state[id]
+  $('bypass').setAttribute('aria-pressed',state.bypass)
+  draw()
+}
 $('save').onclick=()=>{
   try{
-    const state={version:1,parts:model.parts,mode:$('mode').value,links,
-      bypass:$('bypass').getAttribute('aria-pressed')==='true'}
-    for(const id of ['split','mix','chorus','reverb']) state[id]=+$(id).value
-    const json=JSON.stringify(state)
-    restore(json)
-    localStorage.setItem(slot(),json)
+    localStorage.setItem(slot(),JSON.stringify(performanceState()))
     message('Saved on this device')
   }catch{message('Could not save this patch')}
 }
 $('load').onclick=()=>{
   try{
-    const state=restore(localStorage.getItem(slot()))
-    panic()
-    model.load(state.parts)
-    links=state.links
-    for(const id of ['mode','split','mix','chorus','reverb']) $(id).value=state[id]
-    $('bypass').setAttribute('aria-pressed',state.bypass)
-    draw()
+    applyState(restore(localStorage.getItem(slot())))
     message('Loaded local patch')
   }catch{message('Empty or invalid slot')}
+}
+$('openDesktop').onclick=async()=>{
+  const file=$('desktop').files[0]
+  if(!file||file.size>16384) return message('Choose a small .fuub preset')
+  try{
+    const text=await file.text()
+    if(free||file!==$('desktop').files[0]) return
+    applyState(importDesktop(text,links))
+    message('Standalone preset loaded')
+  }catch{message('Invalid standalone preset')}
+}
+$('saveDesktop').onclick=()=>{
+  try{
+    downloadFile('FUUB-DX-1.fuub',exportDesktop(performanceState()))
+  }catch{message('Check the current performance settings')}
 }
 const midi=midiInput(send,(cc,value)=>{
   if(free) return
@@ -287,9 +307,13 @@ function download(bank){
   const active=fromPart(model.parts[part])
   const voices=bank?(imported?.voices.length===32?[...imported.voices]:Array(32).fill(active)):[active]
   if(bank) voices[+$('voice').value]=active
+  downloadFile('FUUB-'+(bank?'bank':part)+'.syx',
+    encode(voices,bank && imported?.voices.length===32 ? imported.channel : model.parts[part].legacy?.channel))
+}
+function downloadFile(filename,data){
   const link=document.createElement('a')
-  link.download='FUUB-'+(bank?'bank':part)+'.syx'
-  link.href=URL.createObjectURL(new Blob([encode(voices,bank && imported?.voices.length===32 ? imported.channel : model.parts[part].legacy?.channel)]))
+  link.download=filename
+  link.href=URL.createObjectURL(new Blob([data]))
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
@@ -314,7 +338,7 @@ function showLesson(){
 $('back').onclick=()=>{lesson--;showLesson()}
 $('next').onclick=()=>{lesson++;showLesson()}
 $('lesson').onclick=()=>{
-  const controls=['A','B','mode','split','mix','copy','save','load','learn','import','chorus','reverb','bypass']
+  const controls=['A','B','mode','split','mix','copy','save','load','openDesktop','saveDesktop','learn','import','chorus','reverb','bypass']
   if(!free){
     free={model,part,index,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
     lesson=0

@@ -244,3 +244,13 @@ envelope calculations. Node tests/load.mjs at 16 Dual changed p99 from
 1.407 to 1.055 ms at 44100 and 1.754 to 1.555 ms at 48000. Over-budget
 blocks changed from 0 to 0 and 4 to 1 respectively. Scheduling varies.
 Short, headless runs cannot establish physical dropout-free polyphony.
+
+## Standalone preset exchange
+
+Run `node tests/desktop.mjs /path/to/FuubStandalone` after building.
+Windows x64 and Ubuntu WSL passed the Studio → console → Studio test
+including Split, fixed tuning, high-pass, 24 dB slope, Vintage, effects
+and truncated input rejection. Local Windows Chrome 159 passed the full
+Studio, touch and retry flows. tests/studio.py downloads a .fuub, rejects
+a truncated copy without changing the current voice, then restores the
+original. See the Studio guide for precision and metadata limitations.

@@ -51,7 +51,12 @@ Enter each command on a new line. With a low monitor level try
 | `save "my sound.fuub"`, `load "my sound.fuub"` | Write or recall a standalone preset. Save replaces the named file. |
 
 Blend and effects respond immediately. Play a new note after editing a part.
-The standalone format is separate from browser slots, SysEx and VST3 state.
+Use Export .fuub in Studio to transfer both parts. In the console run
+`load "FUUB-DX-1.fuub"` from the download directory or give the full path.
+Studio can load a saved standalone preset. It rounds effect levels and blend
+to whole percentages and retains active tuning only. Keep the original file.
+MIDI links, DX7 metadata and VST3 state are separate. Use the startup flag
+`--check-preset FILE` to validate and print a preset without opening audio.
 The generic VST3 controls use the same order as PARAMETERS.txt. VST3 also maps CC1 to Blend, CC64 to sustain, pitch bend to two semitones
 in each direction, and CC120/123 to Panic. These depend on host MIDI routing.
 The host must support 32-bit sample processing. No MIDI Learn or custom editor yet.
