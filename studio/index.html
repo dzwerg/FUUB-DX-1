@@ -2,28 +2,27 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FUUB DX-1 · Studio</title>
+<title>FYUB DX-1 · Studio</title>
 <link rel="stylesheet" href="panel.css">
 <main>
-<header><h1>FUUB <b>DX-1</b></h1><small>DUAL FM &nbsp; / &nbsp; STUDIO 003</small>
-<button id="start" disabled>Start audio</button><button id="panic">Panic</button><output id="status">Loading engine…</output></header>
-<section class="bar"><button id="lesson">Learn FM</button><div id="steps" hidden><div class="bar"><button id="back">Previous</button><strong id="step"></strong><button id="next">Next</button></div><p id="hint"></p></div></section>
-<section class="bar">
-<button id="A">Part A</button><button id="B">Part B</button>
+<header><div class="brand"><i></i><h1>FYUB DX-1</h1><strong>DATENZWERGS<br>EDELSCHROTT</strong></div><div class="vent"></div>
+<button id="lesson">Teacher</button><button id="start" disabled>Start audio</button><button id="panic">Panic</button><output id="status">Loading engine…</output></header>
+<section id="steps" hidden><div class="bar"><button id="back">Previous</button><strong id="step"></strong><button id="next">Next</button></div><p id="hint"></p></section>
+<section class="bar transport">
+<button id="A">Engine A</button><button id="B">Engine B</button>
 <label>Mode<select id="mode"><option>Dual</option><option>Single</option><option>Split</option></select></label>
 <label>Split MIDI<input id="split" type="number" min="0" max="127" value="66"></label>
 <label>Blend A → B<input id="mix" type="range" value="50"></label>
 <button id="copy"></button><button id="undo">Undo</button>
 </section>
 <div class="rack">
-<section><h2>Routing <label>Algorithm <select id="algo"></select></label></h2>
+<section class="routing"><h2><label>Algorithm <select id="algo"></select></label></h2>
 <div id="graph"></div><small id="feedback"></small></section>
-<section><h2 id="title"></h2><div id="op" class="grid"></div></section>
+<section class="operator"><h2><span id="title"></span><span class="tabs"><button data-env="op">OP ENV</button><button data-env="amp">VCA</button><button data-env="contour">Filter</button></span></h2>
+<div class="scope"><div id="plot"></div><div id="op"></div><div id="env" hidden></div></div></section>
 </div>
-<section><h2>Hybrid path</h2><div id="filter" class="grid"></div>
-<details><summary>Filter envelope &amp; VCA</summary><div id="env" class="grid"></div></details></section>
-<section class="bar"><h2>Effects</h2><label>Chorus<input id="chorus" type="range" value="0"></label><label>Reverb<input id="reverb" type="range" value="0"></label><button id="bypass" aria-pressed="false">Bypass</button></section>
-<section><details><summary>Patch memory · MIDI · DX7 files · Standalone</summary>
+<section class="lower"><div id="filter"></div><div class="fx"><label>Chorus<input id="chorus" type="range" value="0"></label><label>Reverb<input id="reverb" type="range" value="0"></label><button id="bypass" aria-pressed="false">FX bypass</button></div></section>
+<section class="memory"><details><summary>Patch memory · MIDI · DX7 files · Standalone</summary>
 <div class="bar"><label>Local slot<select id="slot"></select></label><button id="save">Save</button><button id="load">Load</button>
 <button id="midi">Enable MIDI</button><label>Learn target<select id="target"><option value="mix">Blend</option><option value="chorus">Chorus</option><option value="reverb">Reverb</option></select></label><button id="learn">Learn CC</button></div>
 <div class="bar"><label>DX7 file<input type="file" id="file" accept=".syx"></label><label>Voice<select id="voice"></select></label><button id="import">Use in active part</button><button id="export">Export part</button><button id="bank">Export bank</button></div>
