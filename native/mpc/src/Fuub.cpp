@@ -1,3 +1,4 @@
+#include "Block.hpp"
 #include "mpc_plugin.h"
 #include "controls.hpp"
 #include "random.hpp"
@@ -5,7 +6,7 @@
 #include <bitset>
 class Fuub final: public mpc::Plugin {
     fuub::Controls controls;
-    fuub::Synth& engine=controls.synth;
+    fuub::mpc_audio::Renderer<6> engine{controls.synth};
     // 0..138 keep their original meaning. Touch commands are appended,
     // non-automatable and consumed at the next block boundary.
     static constexpr int first=fuub::Controls::count+1;
@@ -58,7 +59,7 @@ public:
         info.name="FUUB DX-1";
         info.vendor="FUUB";
         info.uniqueId=MPC_FOURCC('F','b','D','1');
-        info.version=40;
+        info.version=41;
         info.isInstrument=true;
         info.numInputs=0;
         info.numOutputs=2;
@@ -116,16 +117,16 @@ public:
             requestDisplayUpdate();
             break;
         }
-        engine.blend=get(0)*.01;
-        engine.mode=static_cast<fuub::Mode>(getInt(2));
-        engine.split=getInt(3);
+        controls.synth.blend=get(0)*.01;
+        controls.synth.mode=static_cast<fuub::Mode>(getInt(2));
+        controls.synth.split=getInt(3);
         for(int i=3;i<fuub::Controls::count;++i){
             const auto& p=controls.params[i];
             p.assign(std::clamp(double(get(i+1)),p.min,p.max));
         }
         float gain=get(1)*.01f;
         int next=0;
-        for(int i=0;i<ctx.numFrames;++i){
+        for(int i=0;i<ctx.numFrames;){
             while(next<ctx.numMidiEvents&&ctx.midi[next].sampleOffset<=i){
                 auto& event=ctx.midi[next++];
                 int id=128*event.channel()+event.note();
@@ -136,8 +137,13 @@ public:
                 if(event.isController()&&event.controller()==64) engine.sustain(event.controllerValue()>=64);
                 if(event.isAllNotesOff()) engine.panic();
             }
-            float sample=engine.tick()*gain;
-            for(int ch=0;ch<ctx.numOutputs;++ch) ctx.outputs[ch][i]=sample;
+            float samples[fuub::mpc_audio::block];
+            int count=std::min(fuub::mpc_audio::block,int(ctx.numFrames)-i);
+            if(next<ctx.numMidiEvents) count=std::min(count,int(ctx.midi[next].sampleOffset)-i);
+            engine.process(samples,count);
+            for(int ch=0;ch<ctx.numOutputs;++ch)
+                for(int j=0;j<count;++j) ctx.outputs[ch][i+j]=samples[j]*gain;
+            i+=count;
         }
     }
 };

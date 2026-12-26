@@ -173,3 +173,5 @@ predates these changes and is excluded from the randomizer delivery.
 
 ## MPC performance · work/wp01 · baseline cc3c2ff
 Next: benchmark Single 16 and Dual 8 with releases against the unchanged shared renderer, then isolate MPC optimizations. Hardware verification remains with owner.
+
+MPC 0.4.1 candidate · work/wp01. First block renderer and differential test in tests/mpc-performance.cpp. SDK strict build passed for both ABIs. g++ -O2 -Inative tests/mpc-performance.cpp on x86-64 showed 107.6 to 46.8 ms Single default and 146.3 to 83.9 ms Dual moving per second, including release. Next check moving-filter reuse, ARM codegen, full routing and packaging. No device results yet.
