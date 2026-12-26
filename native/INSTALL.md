@@ -8,9 +8,11 @@ Windows and Linux builds target x86-64. macOS targets Apple Silicon on macOS 15.
 
 ## Windows
 
-Run `FuubStandalone.exe --self-test` in a terminal in the extracted folder.
+Run `.\FuubStandalone.exe --self-test` in PowerShell in the extracted folder.
 Status 0 means the internal virtual callback passed. Start at low volume
-and run `FuubStandalone.exe` without arguments for playback. If Windows
+and run `.\FuubStandalone.exe` without arguments for playback. Double-clicking
+the standalone in Explorer releases its private console. Click Engine B to switch
+parts. Drag a rotary control upward or right to increase its value. If Windows
 reports a missing MSVC runtime, use the Microsoft Visual C++ x64 runtime.
 
 For the plug-in, close the host and copy the **whole Fuub.vst3 directory**

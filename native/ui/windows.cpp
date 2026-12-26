@@ -27,7 +27,10 @@ struct WinPanel final : Window {
         auto self=reinterpret_cast<WinPanel*>(GetWindowLongPtrW(hwnd,GWLP_USERDATA));
         if(!self)return DefWindowProcW(hwnd,msg,wp,lp);
         switch(msg){
-            case WM_NCHITTEST:if(!self->standalone)return HTCLIENT;break;
+            case WM_NCHITTEST:
+                // STATIC defaults to HTTRANSPARENT. Let Windows keep the native
+                // caption and resize borders around the standalone client.
+                return self->standalone?DefWindowProcW(hwnd,msg,wp,lp):HTCLIENT;
             case WM_TIMER: self->pump();return 0;
             case WM_ERASEBKGND:return 1;
             case WM_PRINTCLIENT:case WM_PAINT:{

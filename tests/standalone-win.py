@@ -10,12 +10,17 @@ ui.FindWindowExW.argtypes=[w.HWND,w.HWND,w.LPCWSTR,w.LPCWSTR]
 ui.SendMessageW.argtypes=[w.HWND,w.UINT,w.WPARAM,w.LPARAM]
 ui.GetWindowThreadProcessId.argtypes=[w.HWND,c.POINTER(w.DWORD)]
 ui.GetClientRect.argtypes=[w.HWND,c.POINTER(w.RECT)]
+ui.ClientToScreen.argtypes=[w.HWND,c.POINTER(w.POINT)]
 with tempfile.TemporaryDirectory() as work:
     root=Path(work)
     with zipfile.ZipFile(sys.argv[1]) as archive:
         archive.extractall(root)
     exe=next(root.rglob('FuubStandalone.exe'))
-    p=subprocess.Popen([exe,'--gui-test'],env=dict(os.environ,USERPROFILE=work),cwd=work)
+    startup=subprocess.STARTUPINFO()
+    startup.dwFlags=subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow=subprocess.SW_HIDE
+    p=subprocess.Popen([exe,'--gui-test'],env=dict(os.environ,USERPROFILE=work),cwd=work,
+                       creationflags=subprocess.CREATE_NEW_CONSOLE,startupinfo=startup)
     window=None
     try:
         for i in range(100):
@@ -31,12 +36,28 @@ with tempfile.TemporaryDirectory() as work:
             if window: break
             time.sleep(.05)
         assert window
-        def click(x,y):
+        # Probe from a detached child. Never detach the caller's own terminal.
+        probe="""import ctypes, sys
+k=ctypes.WinDLL('kernel32',use_last_error=True)
+attached=k.AttachConsole(int(sys.argv[1]))
+sys.exit(0 if not attached and ctypes.get_last_error()==6 else 1)
+"""
+        subprocess.run([sys.executable,'-c',probe,str(p.pid)],check=True,
+                       creationflags=subprocess.DETACHED_PROCESS)
+        def click(x,y,drag_y=None):
             size=w.RECT()
             assert ui.GetClientRect(window,c.byref(size))
-            pos=round(x*size.right/1140)+(round(y*size.bottom/710)<<16)
+            point=w.POINT(round(x*size.right/1140),round(y*size.bottom/710))
+            pos=point.x+(point.y<<16)
+            assert ui.ClientToScreen(window,c.byref(point))
+            screen=(point.x&65535)+((point.y&65535)<<16)
+            hit=ui.SendMessageW(window,0x84,0,screen)  # WM_NCHITTEST
+            assert hit==1, f'Expected HTCLIENT for ({x},{y}), got {hit}'
             ui.SendMessageW(window,0x113,1,0)
             ui.SendMessageW(window,0x201,1,pos)
+            if drag_y is not None:
+                pos=round(x*size.right/1140)+(round(drag_y*size.bottom/710)<<16)
+                ui.SendMessageW(window,0x200,1,pos)
             ui.SendMessageW(window,0x202,0,pos)
         def save(number):
             click(780,38)
@@ -68,7 +89,13 @@ with tempfile.TemporaryDirectory() as work:
         click(965,40)
         click(655,40)
         assert save(5)==before
-        print('PASS extracted Win32 standalone panel, changes, save confirmation, recall and undo')
+        click(790,491,410)
+        click(655,40)
+        assert save(6)[3]>before[3]
+        click(965,40)
+        click(655,40)
+        assert save(7)==before
+        print('PASS extracted Win32 hit tests, knob drag, save confirmation, recall and undo')
     finally:
         if window: ui.SendMessageW(window,0x10,0,0)
         else: p.terminate()

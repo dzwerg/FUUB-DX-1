@@ -2,7 +2,7 @@
 
 ## Win32 standalone input follow-up · work/wp01 · PR #2
 
-Owner reports working keys but unresponsive controls plus an extra console after Explorer launch. Next reproduce Windows client hit testing in the extracted 0.4.0 standalone and verify the fix locally. No installation, Apple CI, draft change or merge.
+Reproduced HTTRANSPARENT on Engine B in the original ZIP. Standalone now uses normal Windows hit testing and releases only a private GUI console. Local test ZIP and extracted folder in ../../outputs/Windows-Fix, including the unchanged released VST3. See TESTING.md for checks. No installation, Apple CI, draft change or merge. Next owner check on the reported desktop, including normal audio and scaled mouse gestures. Keep the 0.4.0 draft separate.
 
 ## WEB follow-up · work/wp01 · PR #2
 

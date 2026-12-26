@@ -2,6 +2,11 @@
 
 The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg/FUUB-DX-1/issues/1) defines the first playable preview. The later instrument can evolve independently of that date. Each checkbox needs test evidence. Follow AGENTS.md.
 
+## Windows standalone follow-up
+
+- [x] Reproduce the ignored mouse clicks, correct hit testing and release the private console. Test an extracted Windows candidate locally.
+- [ ] Owner check under desktop scaling with real mouse and audio.
+
 ## WEB follow-up · REC WAV and Export to MPC
 
 - [x] Record Studio output and export the current instrument as an MPC Keygroup with WAV samples. Verify software downloads locally.

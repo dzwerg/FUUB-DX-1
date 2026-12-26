@@ -183,6 +183,14 @@ int main(int argc,char** argv){
 #ifdef FUUB_GUI
     if(argc==2&&std::string(argv[1])=="--midi-list"){fuub::MidiPort::list();return 0;}
     bool useMidi=argc>=2&&std::string(argv[1])=="--midi";
+#ifdef _WIN32
+    // Explorer creates a private console for console-subsystem executables.
+    // Leave an existing shell and every command-line operation alone.
+    if(argc==1||guiTest||useMidi){
+        DWORD owner{};
+        if(GetConsoleProcessList(&owner,1)==1&&owner==GetCurrentProcessId())FreeConsole();
+    }
+#endif
     fuub::MidiPort port;
     if(useMidi){
         if(argc!=3)return 11;

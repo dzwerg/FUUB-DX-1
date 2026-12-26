@@ -1,3 +1,22 @@
+# Windows standalone pointer fix · local candidate
+
+The original 0.4.0 EXE returned HTTRANSPARENT (-1) for WM_NCHITTEST
+over Engine B. Directly sending WM_LBUTTONDOWN had bypassed that check.
+The updated `python tests/standalone-win.py <zip>` probes the real window
+at client coordinates converted to screen space before sending messages.
+With a private test console the extracted fix detached, returned HTCLIENT,
+changed parts and algorithms, rolled, dragged Chorus, saved, recalled and
+undid. A detached child verified no remaining private console. The GDI
+wincheck passed at 1140×710 and 844×511 including chord and focus release.
+MSVC Release, virtual --self-test, desktop and native-sysex checks passed.
+No physical pointer or audio-device claim. Owner retest pending.
+
+Local FYUB-DX-1-0.4.0-windows-x64-fix1.zip uses the verified Windows
+archive, replacing FuubStandalone.exe, INSTALL.md and SHA256SUMS only.
+Extracted files verified. Unchanged VST3 validator 47/47. Archive SHA-256
+`fe09ab77fa8be6e612f166a6f791a2db697e301cdc501daf193aab88148ca44c`.
+This separate Windows candidate does not change the release draft.
+
 # WEB follow-up · recording and MPC Keygroups
 
 Separate from the frozen 0.4.0 archives. Run `node tests/capture.mjs` and
