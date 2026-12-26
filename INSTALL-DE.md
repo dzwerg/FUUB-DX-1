@@ -13,7 +13,7 @@ ist öffentlich spielbar. Die Nummern 003 und 002 bezeichnen die beiden Web-Ober
 | macOS ab 15.5 auf Apple Silicon | `FUUB-DX-1-0.4.0-preview-macOS.zip` |
 | iOS und iPadOS ab 16 inkl. AUv3, unsigniert | `FUUB-0.4.0-unsigned.ipa` |
 | iPhone- und iPad-Simulator auf Apple Silicon | `FYUB-DX-1-0.4.0-iOS-Simulator.zip` |
-| MPC ARM32 und ARM64 | `fuub-dx-1-0.4.0-mpc.zip` |
+| MPC ARM32 und ARM64 | `fuub-dx-1-0.4.1-mpc.zip` |
 | Ableton Move mit Schwung | `fuub-dx-1-0.4.0-move-schwung.tar.gz` |
 
 Vor dem Entpacken den SHA-256-Wert der jeweiligen Datei mit der Zeile
@@ -99,6 +99,11 @@ als FUUB DX-1 erscheinen. 32-Bit-Audiosamples in der DAW verwenden.
 
 ## MPC ARM32 und ARM64
 
+Der Eigentümer hat MPC 0.4.1 auf der Live II freigegeben. Vorher
+erreichten 2–3 Single-Noten 80–90 % CPU. Mit 0.4.1 waren 6–8 Dual-Noten
+spielbar. Überlappende Release-Phasen brachten die CPU kurz über 90 %.
+Bei langen Ausklängen daher Reserven einplanen.
+
 MPC OS ab 3.10.1 verwenden. Unter **Preferences → Enhancements (Beta)**
 die Optionen **Enable Enhancements** und **External Plugin Support**
 aktivieren. Das ZIP entpacken. Den vollständigen Ordner
@@ -155,7 +160,7 @@ die Erkennung durch eine externe Host-App nicht ab.
 ## Softwareprüfung
 
 Die Paketprüfungen umfassen Web im Browser, Desktop-Hosttests, VST3-Validator,
-macOS auval, iPhone- und iPad-Simulator, MPC-Simulation und das Move-Modul
+macOS auval, iPhone- und iPad-Simulator, MPC-Simulation und den Live-II-Spieltest und das Move-Modul
 in AArch64-Emulation. An der Geräte-IPA wurden Paketstruktur, Zielplattform,
 App und Erweiterung geprüft. Die iOS-Laufzeittests liefen im Simulator.
 [Prüfnachweise](https://github.com/dzwerg/FUUB-DX-1/blob/work/wp01/TESTING.md)
@@ -170,7 +175,7 @@ App und Erweiterung geprüft. Die iOS-Laufzeittests liefen im Simulator.
 3. Standalone und Plug-ins in den gewünschten DAWs prüfen. Projekt
    speichern, erneut öffnen und Klang, Automation, Offline-Export,
    Sample-Rate-Wechsel und Notenende vergleichen.
-4. MPC Live II mit echten Pads und Q-Links prüfen. Polyphoniegrenze,
+4. Auf der MPC Live II noch Q-Links, die neue Single-Grenze,
    Speicherabruf und Wechsel der Touch-Seiten festhalten.
 5. Signierte iPhone- und iPad-App, AUv3 in externer Host-App, Zoom,
    Multitouch, Unterbrechungen und Zustandsabruf prüfen.

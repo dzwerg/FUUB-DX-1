@@ -653,3 +653,12 @@ chance per layer for extreme synthesis settings. All Chaos operator,
 VCA and filter attacks are at most 500 ms and releases at most 3 s.
 Effects can continue ringing after envelope release. Manual controls
 and preset import retain the original ranges.
+
+## MPC 0.4.1 Live II hardware test · approved by the owner
+
+The owner reported 80–90% CPU with 2–3 Single notes before optimization.
+With 0.4.1, 6–8 Dual notes were playable. Overlapping releases briefly
+pushed CPU above 90%, exceeding the original 70% target. The owner
+approved this exact build. The new Single limit was not measured in
+this report. Different modes prevent inferring a hardware speedup factor.
+See [MPC measurements](native/mpc/PERFORMANCE.md).

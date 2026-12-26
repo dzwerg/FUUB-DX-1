@@ -25,6 +25,6 @@ restores one roll at a time (up to 64 until reset). Commands run on the
 next processing block and do not change Volume, Mode, Split or Q-Links.
 Use the supplied skins together with these two binaries.
 
-Validated with the SDK host on desktop and under ARM emulation. Test note release,
-Panic, state recall and increasing chord sizes on the actual device before
-relying on a project. No Live II performance limit has been measured.
+Owner-approved Live II test with 0.4.1: 6–8 Dual notes were playable.
+Allow for brief CPU peaks above 90% when releases overlap. See PERFORMANCE.md
+in the repository for the test conditions and software comparisons.

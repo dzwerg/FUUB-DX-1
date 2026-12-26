@@ -13,8 +13,13 @@ in /workspace/MPC-Tests, SHA-256 e34e1ba34b317ea26368ca3b18a62b826c92d5182feb72f
 Owner approved the tested 0.4.1 ZIP on MPC Live II. Previously 2–3 Single
 notes used 80–90% CPU. Now 6–8 Dual notes play, with brief peaks above
 90% during overlapping releases. The 70% target was exceeded and no new
-Single limit was reported. Next update documentation and checksums, then
-verify this exact archive in draft 498417122. No rebuild or merge.
+Single limit was reported. Draft 498417122 (v0.4.0-preview) now contains the approved ZIP instead
+of MPC 0.4.0, updated INSTALL-DE.md, SHA256SUMS.txt and release notes.
+Transfer run 52008380609 completed and the temporary remote branch was
+removed. All nine entries passed sha256sum -c after gh release download.
+cmp confirmed the original MPC bytes. Seven other packages retained their
+asset IDs and digests. The bundled README reflects pre-test status because
+the ZIP was preserved. No rebuild or merge. Leave unpublished until approved.
 
 
 ## Win32 standalone input follow-up · work/wp01 · PR #2

@@ -1,10 +1,9 @@
-# FUUB DX-1 MPC 0.4.1 · Live II test candidate
+# FUUB DX-1 MPC 0.4.1 · approved Live II build
 
 Baseline is 0.4.0 at cc3c2ff. Both ABIs ship together as
 `fuub-dx-1-0.4.1-mpc.zip`. SHA-256
 `e34e1ba34b317ea26368ca3b18a62b826c92d5182feb72f4b01718fe44d59e66`.
-No device measurement or installation. The reported 80–90% at two to three
-notes is the owner's observation. Neither desktop times nor emulation
+See the owner’s hardware results below. Neither desktop times nor emulation
 predict an MPC CPU percentage.
 
 ## Where the time went
@@ -128,12 +127,10 @@ qemu-aarch64 with -L pointing to the matching Debian trixie libc6 root.
   panic and stealing passed. Peak delta ARM32 2.33e-9, ARM64 7.45e-9.
   GCC AddressSanitizer and UndefinedBehaviorSanitizer passed.
 
-## Live II check pending
+## Live II hardware test · approved by the owner
 
-Back up the previous folder and use the combined package as described in
-README.md. Compare the same project and preset at low volume. Record OS,
-buffer, idle load, held peak and release peak for 1, 3, 8 and 16 Single
-notes and 1, 3 and 8 Dual notes. Repeat with staggered notes, sustained
-chords, moving filters, FX and overlapping releases. Check dropouts,
-pitch bend, preset recall and panic. Target below 70% including release
-with no audible glitches. No hardware sign-off yet.
+The owner reported 80–90% CPU with 2–3 Single notes before optimization.
+With 0.4.1, 6–8 Dual notes were playable. Overlapping releases briefly
+pushed CPU above 90%, exceeding the original 70% target. The owner
+approved this exact build. The new Single limit was not measured in
+this report. Different modes prevent inferring a hardware speedup factor.
