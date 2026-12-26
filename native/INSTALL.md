@@ -59,9 +59,16 @@ Studio can load a saved standalone preset. It rounds effect levels and blend
 to whole percentages and retains active tuning only. Keep the original file.
 MIDI links, DX7 metadata and VST3 state are separate. Use the startup flag
 `--check-preset FILE` to validate and print a preset without opening audio.
-The generic VST3 controls use the same order as PARAMETERS.txt. VST3 also maps CC1 to Blend, CC64 to sustain, pitch bend to two semitones
+The VST3 automation controls use the same order as PARAMETERS.txt. VST3 also maps CC1 to Blend, CC64 to sustain, pitch bend to two semitones
 in each direction, and CC120/123 to Panic. These depend on host MIDI routing.
-The host must support 32-bit sample processing. No MIDI Learn or custom editor yet.
+The host must support 32-bit sample processing.
+In a host supporting VST3 IMidiLearn, adjust the desired control, check
+the parameter name above MIDI Learn, click MIDI Learn and move a hardware
+controller. Click Cancel to stop listening or Unlink to clear all mappings
+for the displayed control. Channel-specific links are stored with host
+state v4. Without links the plug-in continues writing v3. Bank select,
+modulation wheel, sustain and channel-mode messages remain reserved.
+Hosts without live CC callbacks can use their own automation mapping.
 
 To uninstall, close the host, remove only the installed Fuub.vst3 bundle
 and the extracted standalone folder, and rescan. Save your presets first.
@@ -95,7 +102,7 @@ It accepts set, copy, undo, import, export, bank, save and load.
 
 ### Standalone memory
 Use the arrows beside S1 to select one of 16 disk slots. Press Save and
-then Sure? to replace that slot. Press Load to recall it and Undo to
+then Confirm to replace that slot. Press Load to recall it and Undo to
 restore the previous settings. Files live under `FYUB DX-1` in your home
 folder as `Slot-1.fuub` through `Slot-16.fuub`. Copy a Studio desktop
 preset there to load it on the panel. Back up existing files first.

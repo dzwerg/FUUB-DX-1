@@ -293,3 +293,5 @@ Run panelcheck with a nonexistent temporary directory argument for save confirma
 Linux Xvfb standalone --gui-test accepted X11 A D G presses and corresponding releases. Captured the held chord in docs/screenshots/Standalone.png. panelcheck with a temporary bank passed overlapping mouse and typing, repeated key and release tests. SDK validator 47/47, viewhost and Windows cross-build/export checks passed.
 
 Linux panelcheck passed simultaneous touch, shared pitch ownership, slide, cancellation and release. Loaded VST3 and 47 SDK tests passed. CI 51868166106 passed Mac desktop and auval on 867956f. The subsequent native/ui/auhost.mm test opens the extracted component via its Cocoa UI factory and checks rendered accent colors. Await execution before treating this as evidence.
+
+Linux hostcheck passed v1–4 recall, protected and channel-isolated CC mapping, bad link rejection, and boolean display round trips. viewhost used the loaded VST3 editor to map and unlink CC74 on channel 3 to B algorithm. Validator passed 47/47 without prior Off conversion diagnostics. Rechecked VST3 header after fixing missing lowercase glyphs. Physical controller and DAW tests pending.

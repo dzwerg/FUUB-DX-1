@@ -1,15 +1,13 @@
 # Native development build
 
-The console and VST3 expose both Studio synthesis parts, 138 shared controls,
+Standalone and VST3 expose both Studio synthesis parts, 138 shared controls,
 Single, Dual and Split, a 32-path budget and mono synthesis on both output
-channels. VST3 uses the generic host editor and 32-bit samples. Parameter
-queues and notes use sample offsets. State version 3 loads versions 1 and 2
+channels. VST3 uses the shared graphical editor and 32-bit samples. Parameter
+queues and notes use sample offsets. State version 4 stores learned CC links, reads versions 1–3
 and rejects truncated input before applying changes. Host tests exercise
-all three versions. Standalone uses a separate FUUB1 text preset.
+all four versions. Unmapped sessions still write version 3. Standalone uses a separate FUUB1 text preset.
 
-See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Lessons,
-MIDI Learn, a custom visual editor and direct VST3 file import are still
-missing in these desktop builds. No DAW or physical listening claim.
+See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Teacher remains in Studio. Direct VST3 file import and standalone hardware MIDI input remain open. No DAW or physical listening claim.
 
 Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any

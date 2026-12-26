@@ -124,7 +124,7 @@ void Panel::presets(){
         }
         message="LOADED";
     });
-    button(747,22,82,42,confirm?"SURE?":"SAVE",confirm?amber:0,[this]{
+    button(747,22,82,42,confirm?"CONFIRM":"SAVE",confirm?amber:0,[this]{
         if(!confirm){confirm=true;return;}
         confirm=false;
         std::array<double,Controls::count> values{};
@@ -143,6 +143,14 @@ void Panel::paint(){
     text(359,28,"DATENZWERGS",11,gray);
     text(359,45,"EDELSCHROTT",11,paper, false,2);
     if(io.memory)presets();
+    else if(io.arm){
+        int cc=io.learnStatus(target+1);
+        std::string label=io.params[target].name;
+        text(674,13,label.substr(0,29),10,gray,true);
+        button(536,30,158,35,cc==-2?"CANCEL":cc>=0?"CC "+std::to_string(cc):"MIDI LEARN",
+            cc==-2?amber:cc>=0?accent:0,[this]{io.arm(io.learnStatus(target+1)==-2?0:target+1);});
+        button(701,30,128,35,"UNLINK",0,[this]{io.unmap(target+1);});
+    }
     else for(int i=0;i<30;i++) box(541+i*9,28,5,30,0x171c22);
     button(840,22,82,42,part?"B > A":"A > B",0,[this]{
         remember();

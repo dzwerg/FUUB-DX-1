@@ -44,7 +44,7 @@ struct Canvas {
     }
     void text(int x,int y,std::string s,int height,Color color,bool center=false,int track=1){
         const double scale=height/20.;
-        auto glyph=[](char c){auto a=std::strchr(alphabet,c);return a?int(a-alphabet):0;};
+        auto glyph=[](char c){if(c>='a'&&c<='z')c=char(c-'a'+'A');auto a=std::strchr(alphabet,c);return a?int(a-alphabet):0;};
         if(center) for(char c:s) x-=int(std::round(widths[glyph(c)]*scale+track))/2;
         for(char c:s){
             int n=glyph(c);

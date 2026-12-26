@@ -8,18 +8,26 @@
 #include "pluginterfaces/base/ustring.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include <atomic>
+#include "pluginterfaces/vst/ivstmidilearn.h"
 #ifdef FUUB_GUI
 #include "ui/view.hpp"
 #endif
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-class Plugin final : public SingleComponentEffect, public IMidiMapping {
+class Plugin final : public SingleComponentEffect, public IMidiMapping, public IMidiLearn {
     fuub::Controls controls;
     fuub::Synth& synth=controls.synth;
     static constexpr int count=fuub::Controls::count;
     // Transient MIDI parameters are deliberately excluded from preset recall.
     static constexpr int lanesCount=count+3;
+    // Host MIDI learning and state exchange run on the controller thread.
+    std::array<int32,16*128> mapping{};
+    int armed=0;
+    static bool assignable(int cc){return cc>=2&&cc<120&&cc!=32&&cc!=64;}
+    void changedMapping(){
+        if(auto handler=getComponentHandler())handler->restartComponent(kMidiCCAssignmentChanged);
+    }
     std::atomic<double> saved[count]{};
     std::atomic<bool> restore{false};
     struct Automation {
@@ -35,7 +43,30 @@ public:
     REFCOUNT_METHODS(SingleComponentEffect)
     tresult PLUGIN_API queryInterface(const TUID uid,void** object) override {
         QUERY_INTERFACE(uid,object,IMidiMapping::iid,IMidiMapping)
+        QUERY_INTERFACE(uid,object,IMidiLearn::iid,IMidiLearn)
         return SingleComponentEffect::queryInterface(uid,object);
+    }
+    tresult PLUGIN_API getParamValueByString(ParamID id,Vst::TChar* text,ParamValue& value) override {
+        if(!text)return kResultFalse;
+        auto param=getParameterObject(id);
+        if(param&&param->getInfo().stepCount==1&&text[0]=='O'){
+            if(text[1]=='n'&&!text[2]){value=1;return kResultOk;}
+            if(text[1]=='f'&&text[2]=='f'&&!text[3]){value=0;return kResultOk;}
+        }
+        return SingleComponentEffect::getParamValueByString(id,text,value);
+    }
+    void arm(int id){armed=id>0&&id<=count?id:0;}
+    void unmap(int id){
+        arm(0);
+        for(auto& param:mapping)if(param==id)param=0;
+        changedMapping();setDirty(true);
+    }
+    tresult PLUGIN_API onLiveMIDIControllerInput(int32 bus,int16 channel,CtrlNumber cc) override {
+        if(!armed||bus!=0||channel<0||channel>=16||!assignable(cc))return kResultFalse;
+        mapping[channel*128+cc]=armed;
+        armed=0;
+        changedMapping();setDirty(true);
+        return kResultTrue;
     }
     tresult PLUGIN_API getMidiControllerAssignment(int32 bus,int16 channel,CtrlNumber key,ParamID& id) override {
         if(bus!=0||channel<0||channel>=16) return kResultFalse;
@@ -45,7 +76,9 @@ public:
             case kCtrlSustainOnOff: id=count+2; break;
             case kCtrlAllNotesOff:
             case kCtrlAllSoundsOff: id=count+3; break;
-            default: return kResultFalse;
+            default:
+                if(!assignable(key)||!mapping[channel*128+key])return kResultFalse;
+                id=mapping[channel*128+key];break;
         }
         return kResultOk;
     }
@@ -71,7 +104,13 @@ public:
             },
             [this](int i,bool begin){if(begin)beginEdit(i+1);else endEdit(i+1);},
             [this](int key,bool down){uiPitch.store(down?key:-1);},
-            [this]{uiPitch.store(-1);uiPanic.store(true);}});
+            [this]{uiPitch.store(-1);uiPanic.store(true);},{},
+            [this](int id){arm(id);},[this](int id){unmap(id);},
+            [this](int id){
+                if(armed)return -2;
+                for(int i=0;i<16*128;i++)if(mapping[i]==id)return i%128;
+                return -1;
+            }});
     }
 #endif
     static FUnknown* make(void*) { return static_cast<IComponent*>(new Plugin); }
@@ -111,15 +150,22 @@ public:
     tresult PLUGIN_API getState(IBStream* stream) override {
         if(!stream) return kInvalidArgument;
         IBStreamer s(stream,kLittleEndian);
-        if(!s.writeInt32(3)) return kResultFalse;
+        int32 links=0;
+        for(auto id:mapping)if(id)links++;
+        if(!s.writeInt32(links?4:3)) return kResultFalse;
         for(auto& parameter:saved) if(!s.writeDouble(parameter.load())) return kResultFalse;
+        if(links){
+            if(!s.writeInt32(links))return kResultFalse;
+            for(int32 i=0;i<16*128;i++)if(mapping[i])
+                if(!s.writeInt32(i)||!s.writeInt32(mapping[i]))return kResultFalse;
+        }
         return kResultOk;
     }
     tresult PLUGIN_API setState(IBStream* stream) override {
         if(!stream) return kInvalidArgument;
         IBStreamer s(stream,kLittleEndian);
         int32 version;
-        if(!s.readInt32(version)||(version<1||version>3)) return kResultFalse;
+        if(!s.readInt32(version)||(version<1||version>4)) return kResultFalse;
         double values[count];
         for(int i=0;i<count;++i){
             const auto& p=controls.params[i];
@@ -130,6 +176,19 @@ public:
             if(!s.readDouble(values[i])||!std::isfinite(values[i])||
                values[i]<0||values[i]>1) return kResultFalse;
         }
+        decltype(mapping) next{};
+        if(version==4){
+            int32 links;
+            if(!s.readInt32(links)||links<1||links>16*128)return kResultFalse;
+            for(int32 i=0;i<links;i++){
+                int32 index,id;
+                if(!s.readInt32(index)||index<0||index>=16*128||!assignable(index%128)||
+                   next[index]||!s.readInt32(id)||id<1||id>count)return kResultFalse;
+                next[index]=id;
+            }
+        }
+        arm(0);
+        if(next!=mapping){mapping=next;changedMapping();}
         for(int i=0;i<count;++i){
             saved[i].store(values[i]);
             setParamNormalized(i+1,values[i]);

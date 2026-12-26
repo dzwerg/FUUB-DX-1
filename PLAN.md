@@ -53,3 +53,5 @@ WP12 standalone panel offers 16 persistent FUUB1 slots with confirmation, valida
 WP12 standalone now plays polyphonic computer keys alongside mouse input. The Linux view was checked using a held three-key chord. macOS and Windows keyboard runtime tests remain open.
 
 WP13 macOS desktop and auval passed on 867956f in CI 51868166106. New AU Cocoa editor probe and WP15 multi-touch handling await Apple validation.
+
+WP12 VST3 MIDI Learn implemented for IMidiLearn hosts. Channel-specific links in optional v4 state, v3 written without mappings. Standalone hardware MIDI remains open.

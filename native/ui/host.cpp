@@ -2,6 +2,7 @@
 #include "pluginterfaces/base/ipluginbase.h"
 #include "pluginterfaces/gui/iplugview.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
+#include "pluginterfaces/vst/ivstmidilearn.h"
 #include <X11/Xlib.h>
 #include <dlfcn.h>
 #include <iostream>
@@ -61,6 +62,17 @@ int main(int argc,char** argv){
     click(400,179);
     if(controller->getParamNormalized(73)!=22./31||controller->getParamNormalized(7)!=4./31)return 10;
     std::cout<<"PASS loaded VST3, embedded view, engine B algorithm edit and A isolation"<<std::endl;
+    {
+        FUnknownPtr<Vst::IMidiLearn> learn(controller);
+        FUnknownPtr<Vst::IMidiMapping> mapping(controller);
+        Vst::ParamID id{};
+        click(600,47);
+        if(!learn||!mapping||learn->onLiveMIDIControllerInput(0,2,74)!=kResultTrue||
+           mapping->getMidiControllerAssignment(0,2,74,id)!=kResultOk||id!=73)return 12;
+        click(755,47);
+        if(mapping->getMidiControllerAssignment(0,2,74,id)==kResultOk)return 13;
+        std::cout<<"PASS graphical MIDI Learn and unlink"<<std::endl;
+    }
     if(argc==3&&std::strcmp(argv[2],"gallery")==0)click(85,180);
     if(argc==3)for(int i=0;i<500;i++){frame.timer->onTimer();usleep(16000);}
     view->removed();view->setFrame(nullptr);view->release();

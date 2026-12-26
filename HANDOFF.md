@@ -34,7 +34,7 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
 1. Inspect latest Apple checks, including Simulator probes and Apple-panels
    artifacts (older runs use UIKit-panels). Check PNGs for sizing and
    clipping. CI 51867302048 was superseded by linker fixes in 03f7d4d.
-2. Continue desktop MIDI Learn and regression. Test host automation and
+2. Continue standalone hardware MIDI and regression. VST3 IMidiLearn implemented, see native/INSTALL.md. Test in a supporting DAW. Test host automation and
    state, physical audio, AUv3 host, real iPhone/iPad and MPC when available.
 3. Before any release repeat post-extraction checks with the actual GUI
    packages. Keep issue #1 open. No untested release, tag or merge.
@@ -42,3 +42,5 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
 Local build dependencies in this workspace are under /tmp/vst, /tmp/ma,
 /tmp/mpcsdk, /tmp/buildtools and /tmp/fbuild. The earlier partial operator
 port stashed before fast-forward to c67df83 was superseded. Do not apply it.
+
+Latest VST3 change stores optional channel-specific links with version 4, loads v1–3 and keeps writing v3 for unlinked states. No changes to .fuub, DX7 or DSP. Linux hostcheck, panelcheck, viewhost and SDK passed. Recheck Windows and Apple against this commit.

@@ -8,6 +8,12 @@ int main(){
     Plugin plugin;
     if(plugin.initialize(nullptr)!=kResultOk) return 1;
     if(plugin.getParameterCount()!=141) return 9;
+    for(ParamID id:{6,11,13,25,77,140})for(double v:{0.,1.}){
+        String128 text{};
+        ParamValue parsed=-1;
+        if(plugin.getParamStringByValue(id,v,text)!=kResultOk||
+           plugin.getParamValueByString(id,text,parsed)!=kResultOk||parsed!=v)return 26;
+    }
     ParamID wheel{},pedal{},bend{},panic{};
     if(plugin.getMidiControllerAssignment(0,0,kCtrlModWheel,wheel)!=kResultOk||wheel!=1||
        plugin.getMidiControllerAssignment(0,15,kPitchBend,bend)!=kResultOk||
@@ -106,5 +112,29 @@ int main(){
         plugin.setActive(false);
         std::cout<<"PASS offline host events, automation and recall "<<rate<<'\n';
     }
+    ParamID mapped=0;
+    plugin.arm(73);
+    for(int cc:{0,1,32,64,120,123,128})
+        if(plugin.onLiveMIDIControllerInput(0,2,cc)==kResultTrue)return 20;
+    if(plugin.onLiveMIDIControllerInput(1,2,74)==kResultTrue||
+       plugin.onLiveMIDIControllerInput(0,2,74)!=kResultTrue||
+       plugin.onLiveMIDIControllerInput(0,2,75)==kResultTrue)return 21;
+    MemoryStream linked;
+    if(plugin.getState(&linked)!=kResultOk)return 22;
+    plugin.unmap(73);
+    if(plugin.getMidiControllerAssignment(0,2,74,mapped)==kResultOk)return 23;
+    linked.seek(0,IBStream::kIBSeekSet,nullptr);
+    if(plugin.setState(&linked)!=kResultOk||
+       plugin.getMidiControllerAssignment(0,2,74,mapped)!=kResultOk||mapped!=73||
+       plugin.getMidiControllerAssignment(0,1,74,mapped)==kResultOk)return 24;
+    MemoryStream bad;
+    IBStreamer stream(&bad,kLittleEndian);
+    stream.writeInt32(4);
+    for(int i=0;i<138;i++)stream.writeDouble(0);
+    stream.writeInt32(1);stream.writeInt32(64);stream.writeInt32(4);
+    bad.seek(0,IBStream::kIBSeekSet,nullptr);
+    if(plugin.setState(&bad)==kResultOk||
+       plugin.getMidiControllerAssignment(0,2,74,mapped)!=kResultOk||mapped!=73)return 25;
+    std::cout<<"PASS MIDI Learn channel isolation, protected CCs and v4 recall\n";
     plugin.terminate();
 }

@@ -11,6 +11,8 @@ struct Bindings {
     std::function<void(int,bool)> note;
     std::function<void()> panic;
     std::function<bool(int,bool,std::array<double,Controls::count>&)> memory{};
+    std::function<void(int)> arm{},unmap{};
+    std::function<int(int)> learnStatus{};
 };
 struct Panel:Canvas {
     Bindings io;
@@ -22,7 +24,7 @@ struct Panel:Canvas {
     std::array<double,Controls::count> prev{};
     bool undoable=false,browsing=false;
     void gallery();
-    int slot=1;
+    int slot=1,target=0;
     bool confirm=false;
     std::string message;
     void presets();
@@ -48,8 +50,12 @@ struct Panel:Canvas {
         double n=std::clamp(p.normalized(value),0.,1.);
         io.change(i,p.normalized(p.plain(n)));
     }
+    void selectTarget(int i){
+        if(io.arm&&i!=target)io.arm(0);
+        target=i;
+    }
     void step(int i,double value){
-        remember(); io.gesture(i,true);set(i,value);io.gesture(i,false);
+        selectTarget(i);remember(); io.gesture(i,true);set(i,value);io.gesture(i,false);
     }
     void down(int x,int y){
         up();
@@ -130,7 +136,7 @@ struct Panel:Canvas {
         hits.push_back({x,y,w,h,[fn](int,int){fn();}});
     }
     void begin(int id){
-        remember();drag=id;initial=io.read(id);io.gesture(id,true);
+        selectTarget(id);remember();drag=id;initial=io.read(id);io.gesture(id,true);
     }
     void knob(int x,int y,int id,std::string label,int r=23){
         const auto& p=io.params[id];
