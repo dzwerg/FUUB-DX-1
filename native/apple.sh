@@ -24,7 +24,7 @@ info=Path(sys.argv[1])
 data=plistlib.loads(info.read_bytes())
 data.update(CFBundlePackageType='BNDL', CFBundleName='Fuub',
             CFBundleIdentifier='io.github.dzwerg.fuubdx1.vst3',
-            CFBundleVersion='0.3.0', CFBundleShortVersionString='0.3.0')
+            CFBundleVersion='0.4.0', CFBundleShortVersionString='0.4.0')
 info.write_bytes(plistlib.dumps(data))
 PY
   printf 'BNDL????' > "$plugin/Contents/PkgInfo"
@@ -34,7 +34,7 @@ verify_vst() {
   local plist="$1/Contents/Info.plist"
   test "$(plutil -extract CFBundlePackageType raw "$plist")" = BNDL
   test "$(plutil -extract CFBundleIdentifier raw "$plist")" = io.github.dzwerg.fuubdx1.vst3
-  test "$(plutil -extract CFBundleVersion raw "$plist")" = 0.3.0
+  test "$(plutil -extract CFBundleVersion raw "$plist")" = 0.4.0
   codesign --verify --deep --strict "$1"
 }
 case "$1" in
@@ -54,6 +54,7 @@ desktop)
   "$build/Release/FuubStandalone" --self-test
   "$build/Release/panelcheck" "$root/test-bank"
   "$build/Release/FuubStandalone" --check-preset "$root/test-bank/Slot-2.fuub" | cmp "$root/test-bank/Slot-2.fuub" -
+  node tests/randomizer.mjs "$build/Release/panelcheck"
   node native/compare.mjs "$build/Release/compare"
   out="$root/FUUB"
   mkdir -p "$out/notices" "$HOME/Library/Audio/Plug-Ins/Components"
@@ -128,6 +129,14 @@ mobile)
   cp -R native "$root/mobile"
   cd "$root/mobile/ios"
   xcodegen generate
+  xcodebuild -quiet -project FuubMobile.xcodeproj -target FuubMobile -sdk iphoneos -configuration Release ARCHS=arm64 SYMROOT="$root/device" CODE_SIGNING_ALLOWED=NO build
+  deviceApp="$root/device/Release-iphoneos/FuubMobile.app"
+  test -x "$deviceApp/PlugIns/FuubInstrument.appex/FuubInstrument"
+  test -x "$deviceApp/FuubMobile"
+  mkdir -p "$root/Payload"
+  ditto "$deviceApp" "$root/Payload/FuubMobile.app"
+  ditto -c -k --keepParent "$root/Payload" "$root/FUUB-0.4.0-unsigned.ipa"
+  unzip -tq "$root/FUUB-0.4.0-unsigned.ipa"
   xcodebuild -quiet -project FuubMobile.xcodeproj -target FuubMobile -sdk iphonesimulator \
     -configuration Release ARCHS=arm64 SYMROOT="$root/ios" CODE_SIGNING_ALLOWED=NO build
   app="$root/ios/Release-iphonesimulator/FuubMobile.app"

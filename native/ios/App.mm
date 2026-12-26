@@ -89,7 +89,7 @@
     _start.enabled = NO;
     AudioComponentDescription desc = {kAudioUnitType_MusicDevice,'Fdx1','Fuub',0,0};
     [AUAudioUnit registerSubclass:FuubUnit.class asComponentDescription:desc
-                            name:@"FUUB: i-DX1" version:768];
+                            name:@"FUUB: i-DX1" version:1024];
     [AVAudioUnit instantiateWithComponentDescription:desc options:0
         completionHandler:^(AVAudioUnit *unit, NSError *failure){
             dispatch_async(dispatch_get_main_queue(), ^{

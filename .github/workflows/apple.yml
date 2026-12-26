@@ -63,3 +63,10 @@ jobs:
           path: ${{ runner.temp }}/*-panel.png
           retention-days: 7
           if-no-files-found: warn
+      - name: Retain unsigned iPhone and iPad build for local signing
+        if: always() && steps.simulator.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iOS-device-unsigned
+          path: ${{ runner.temp }}/*.ipa
+          if-no-files-found: error

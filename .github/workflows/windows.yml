@@ -44,6 +44,7 @@ jobs:
           for test in allocation midicheck mobilecheck portraitcheck hostcheck; do build/Release/$test.exe; done
           build/Release/panelcheck.exe test-bank
           build/Release/wincheck.exe Windows.bmp
+          node tests/randomizer.mjs build/Release/panelcheck.exe
           node native/compare.mjs build/Release/compare.exe
           node tests/desktop.mjs build/Release/FuubStandalone.exe
           node tests/native-sysex.mjs build/Release/FuubStandalone.exe
@@ -54,4 +55,10 @@ jobs:
           name: Win32-panel
           path: Windows.bmp
           retention-days: 7
+          if-no-files-found: error
+      - name: Retain verified Windows package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Windows-x64
+          path: verified/*.zip
           if-no-files-found: error

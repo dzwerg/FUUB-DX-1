@@ -1,4 +1,4 @@
-# FUUB DX-1 · Desktop preview 0.3.0
+# FUUB DX-1 · Desktop preview 0.4.0
 
 Extract the archive into a new folder. Keep the notices. The standalone opens the instrument panel. Use --console for the existing
 terminal controls and preset exchange. The VST3 includes the same editor.

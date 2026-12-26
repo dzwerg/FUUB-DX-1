@@ -38,7 +38,7 @@ if set(files) != expected:
     raise ValueError(f'Unexpected Pages file set {set(files) ^ expected}')
 
 with tempfile.TemporaryDirectory() as work:
-    package = Path(work) / 'FYUB-DX-1-Web-003.zip'
+    package = Path(work) / 'FYUB-DX-1-Web-0.4.0.zip'
     with ZipFile(package, 'w') as archive:
         for name in files:
             blob = git('show', rev + ':' + name)

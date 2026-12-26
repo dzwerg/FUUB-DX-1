@@ -37,7 +37,7 @@ nur die Verschaltung. **Filter** umfasst auch die Filterhüllkurve.
 setzt Chorus und Hall. Mit **Undo** jeweils einen Wurf zurücknehmen.
 Nach der Änderung eine neue Note spielen. Single spielt immer Engine A.
 
-## Desktop 0.3.0 · Testversionen
+## Desktop 0.4.0 · Testversionen
 
 Windows und Linux sind enthalten. Der Mac-Build wurde nicht fertig.
 

@@ -18,7 +18,7 @@
 			<key>type</key>
 			<string>aumu</string>
 			<key>version</key>
-			<integer>768</integer>
+			<integer>1024</integer>
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>
@@ -30,6 +30,6 @@
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleVersion</key>
-	<string>0.3.0</string>
+	<string>0.4.0</string>
 </dict>
 </plist>
