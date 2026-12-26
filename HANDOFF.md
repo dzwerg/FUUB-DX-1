@@ -1,5 +1,9 @@
 # FYUB DX-1 | Release handoff
 
+## WEB follow-up · work/wp01 · PR #2
+
+Owner reports Live II overload with the native plugin, including rapid Single chords. No verified cause for the freeze. Next add the requested live WAV recorder and offline MPC sample instrument export to Studio only. Check PCM, mappings and browser downloads before Pages. Keep 0.4.0 draft and DSP untouched. Remote d374a3d confirmed. No new device tests yet.
+
 ## 0.4.0 delivery · work/wp01 · PR #2
 
 **Complete in the private draft.** [Release list](https://github.com/dzwerg/FUUB-DX-1/releases)
