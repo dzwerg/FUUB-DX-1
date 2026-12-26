@@ -8,8 +8,8 @@ int main(int argc,char** argv){
         PlainPatch patch{};
         patch[6]=5;patch[72]=22;
         std::cout.precision(17);
-        for(int i=0;i<108;i++){
-            roll(patch,Dice(i%9),i/54,(i/9)%6,seed);
+        for(int i=0;i<120;i++){
+            roll(patch,Dice(i%10),i/60,(i/10)%6,seed);
             for(double value:patch)std::cout<<value<<" ";
             std::cout<<"\n";
         }
@@ -35,13 +35,13 @@ int main(int argc,char** argv){
     p.down(45,665);p.up();
     if(notes||gestures)return 4;
     auto click=[&](int x,int y){p.down(x,y);p.up();p.paint();};
-    const int dice[][2]={{140,110},{270,110},{492,110},{651,179},{752,179},
-                         {212,179},{372,448},{633,445},{1023,448}};
+    const int dice[][2]={{140,110},{270,110},{462,110},{651,179},{752,179},
+                         {212,179},{372,448},{633,445},{1023,448},{523,110}};
     for(int part:{0,1}){
         click(part?225:60,110);
         p.op=4;
         std::vector<PlainPatch> states;
-        for(int i=0;i<9;i++){
+        for(int i=0;i<10;i++){
             PlainPatch expected;
             for(int j=0;j<Controls::count;j++)expected[j]=p.get(j);
             states.push_back(expected);

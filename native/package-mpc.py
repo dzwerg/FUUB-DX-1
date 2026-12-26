@@ -24,7 +24,7 @@ def tool(name,*argv):
 # when the SDK would consider that older skin valid.
 def check_dice(path):
     commands=json.loads(params.read_text())['params'][139:]
-    if len(commands)!=25 or any(p['automatable'] for p in commands):
+    if len(commands)!=26 or any(p['automatable'] for p in commands):
         raise RuntimeError('Refresh the MPC parameter dump')
     # Commands are touch targets only. Keep the 139 sound controls on
     # their existing hardware slots, including the paired operator pages.

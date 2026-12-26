@@ -47,8 +47,8 @@ int wmain(int argc,wchar_t** argv){
            controller->getParamNormalized(7)!=4./31)return 11;
         double original[139]{};
         for(int i=1;i<=138;i++)original[i]=controller->getParamNormalized(i);
-        const int dice[][2]={{140,110},{270,110},{492,110},{651,179},{752,179},
-                             {212,179},{372,448},{633,445},{1023,448}};
+        const int dice[][2]={{140,110},{270,110},{462,110},{651,179},{752,179},
+                             {212,179},{372,448},{633,445},{1023,448},{523,110}};
         for(auto& point:dice){
             click(point[0],point[1]);
             bool changed=false;
@@ -62,7 +62,7 @@ int wmain(int argc,wchar_t** argv){
             click(968,40);
             for(int i=1;i<=138;i++)if(controller->getParamNormalized(i)!=original[i])return 18;
         }
-        std::cout<<"PASS nine VST3 dice and Undo"<<std::endl;
+        std::cout<<"PASS ten VST3 dice and Undo"<<std::endl;
         {
             FUnknownPtr<Vst::IMidiLearn> learn(controller);
             FUnknownPtr<Vst::IMidiMapping> mapping(controller);

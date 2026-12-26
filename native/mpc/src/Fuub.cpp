@@ -10,7 +10,8 @@ class Fuub final: public mpc::Plugin {
     // non-automatable and consumed at the next block boundary.
     static constexpr int first=fuub::Controls::count+1;
     struct Action {fuub::Dice scope; int part,op;};
-    std::array<Action,24> actions{};
+    static constexpr int undoId=first+24; // Preserve existing command IDs.
+    std::array<Action,26> actions{}; // Undo slot is handled separately.
     struct Edit {
         std::array<float,fuub::Controls::count> normalized;
         std::bitset<fuub::Controls::count> fields;
@@ -20,7 +21,7 @@ class Fuub final: public mpc::Plugin {
     uint32_t seed=uint32_t(std::chrono::steady_clock::now().time_since_epoch().count());
     static int hostId(int i){return i?i+1:0;}
     void command(int id){
-        if(id==first+int(actions.size())){
+        if(id==undoId){
             if(!depth)return;
             --depth;
             cursor=(cursor+63)%64;
@@ -98,6 +99,7 @@ public:
             for(int i=0;i<6;i++)die(prefix+"OP"+std::to_string(i+1),fuub::dice_op,p,i);
         }
         button("Undo");
+        die("Random Chaos",fuub::dice_chaos);
     }
     void prepare(double sr,int) override { engine.prepare(sr); }
     void reset() override {

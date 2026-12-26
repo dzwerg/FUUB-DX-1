@@ -11,7 +11,7 @@ import gen_ui as ui
 out=project/'build'/'FUUB - VST - FUUB DX-1'/'Plugin Skins'
 params=project/'build'/'params.json'
 actions={p['name']:p['index'] for p in json.loads(params.read_text())['params'][139:]}
-if len(actions)!=25:
+if len(actions)!=26:
     raise RuntimeError('Refresh host_sim dump for the dice build')
 # Leave space below each eight-control operator for its touch actions.
 ui.SLOT_Y=[14,128,325,439]
@@ -22,12 +22,16 @@ def with_dice(page,style,extra=()):
     buttons=list(extra)
     def row(y,items,start=0):
         for i,(name,icon) in enumerate(items,start):
-            x=ui.SLOT_X[i]
+            paired=icon in ('Everything','Chaos')
+            x=ui.SLOT_X[2 if paired else i]
+            if icon=='Chaos':
+                x+=144
+            width=134 if paired else 278
             image='Die'+icon+'.png'
             if not (project/'assets'/image).is_file():
                 raise FileNotFoundError(image)
             data=ui.button_data(image,image,1,1)
-            buttons.append(ui.entry(name,'Button',data,f'{x} {y} 278 60','No','Hide','Always',
+            buttons.append(ui.entry(name,'Button',data,f'{x} {y} {width} 60','No','Hide','Always',
                                     remap=[('Data','Parameter '+str(actions[name]))]))
             used.add(name)
     undo=('Undo','Undo')
@@ -35,6 +39,7 @@ def with_dice(page,style,extra=()):
     if page.name=='MAIN':
         row(151,[('Random FX','FX')],3)
         row(251,[('Random A','A'),('Random B','B'),('Everything','Everything'),undo])
+        row(251,[('Random Chaos','Chaos')],2)
     elif page.name.endswith('SOUND'):
         row(247,[(prefix+'Algo','Algo'),(prefix+'Filter','Filter')])
         row(348,[(prefix+'LFO','LFO'),undo],2)

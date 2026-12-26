@@ -33,9 +33,9 @@ int main(int argc,char** argv){
         click(95+172*(n%4),345+77*(n/4));
         if(p.browsing||p.get(72)!=n+1||p.get(6)!=5)return 3;
     }
-    const int dice[][2]={{159,112},{328,112},{617,112},{220,550},{325,550},
-                         {200,277},{144,826},{610,591},{509,826}};
-    for(int i=0;i<9;i++){
+    const int dice[][2]={{159,112},{328,112},{578,112},{220,550},{325,550},
+                         {200,277},{144,826},{610,591},{509,826},{657,112}};
+    for(int i=0;i<10;i++){
         PlainPatch before;
         for(int j=0;j<Controls::count;j++)before[j]=p.get(j);
         auto expected=before;

@@ -111,17 +111,17 @@ for(const sr of [44100,48000]){
 
 if(process.argv[2] && process.argv[2]!=='--web'){
   const rows=execFileSync(process.argv[2],['--dice'],{encoding:'utf8'}).trim().split(/\r?\n/)
-  assert.equal(rows.length,108)
+  assert.equal(rows.length,120)
   let patch=Array(138).fill(0),seed=123456789
   patch[6]=5
   patch[72]=22
-  for(let i=0;i<108;i++){
+  for(let i=0;i<120;i++){
     const pick=n=>{
       seed=(1664525*seed+1013904223)>>>0
       return Math.floor(seed*n/4294967296)
     }
-    rules(i%9,Math.floor(i/54),Math.floor(i/9)%6,(j,v)=>patch[j]=v,pick,j=>patch[j])
+    rules(i%10,Math.floor(i/60),Math.floor(i/10)%6,(j,v)=>patch[j]=v,pick,j=>patch[j])
     assert.deepEqual(rows[i].trim().split(/\s+/).map(Number),patch)
   }
-  console.log('PASS 108 C++ and JS rolls match')
+  console.log('PASS 120 C++ and JS rolls match')
 }

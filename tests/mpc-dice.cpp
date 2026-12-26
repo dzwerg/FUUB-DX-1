@@ -6,7 +6,7 @@
 
 int main(){
     auto f=std::make_unique<Fuub>();
-    assert(f->numParams()==164);
+    assert(f->numParams()==165);
     f->prepare(48000,128);
     f->reset();
     f->set(1,37);f->set(2,2);f->set(3,77);
@@ -28,7 +28,8 @@ int main(){
     };
     auto initial=f->internalSaveState();
     std::vector<std::array<float,139>> undo;
-    for(int id=139;id<163;id++){
+    for(int id=139;id<165;id++){
+        if(id==163)continue;
         auto before=snapshot();
         undo.push_back(before);
         tap(id);
@@ -40,7 +41,7 @@ int main(){
             if(k==0)assert(i>=7&&i<73);
             if(k==1)assert(i>=73);
             if(k==3)assert(i>=4&&i<=6);
-            if(k>=4){
+            if(k>=4&&k<24){
                 int local=(k-4)%10, offset=i-(k<14?7:73);
                 assert(offset>=0&&offset<66);
                 if(local==0)assert(offset==0);
@@ -95,5 +96,5 @@ int main(){
     before=snapshot();
     tap(163);
     assert(snapshot()==before);
-    std::cout<<"PASS 24 MPC dice, 64 Undo steps, protected controls and 139/164 recall\n";
+    std::cout<<"PASS 25 MPC dice, 64 Undo steps, protected controls and 139/165 recall\n";
 }

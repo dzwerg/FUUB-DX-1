@@ -8,7 +8,15 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WEB pair ready. Original Everything matched cc7def2 for 100 seeds. Red Chaos uses full ranges including weighted attack. Both icon-only. node tests/randomizer.mjs --web and python tests/randomizer.py passed 1000 rolls, 3 widths and 30 Undo steps. Publish Pages then sync native and MPC.
+WEB pair ready. Original Everything matched cc7def2 for 100 seeds. Red Chaos uses full ranges including weighted attack. Both icon-only. node tests/randomizer.mjs --web and python tests/randomizer.py passed 1000 rolls, 3 widths and 30 Undo steps. WEB b8663a8 published via gh-pages 72176d4. Pages run 51947011511
+succeeded and all four changed files matched live. Both icons are unlabeled.
+Then regenerated native/random.hpp and updated Panel and MPC. GCC check
+and portraitcheck passed. node tests/randomizer.mjs /tmp/check passed 120
+JS/C++ comparisons. MPC SDK 1.2 tests/mpc-dice.cpp passed 25 actions and
+64 Undo steps. Undo stays at 163 and Chaos appends at 164. Host dump,
+mpc-dice.py and package mapping check passed for 11 pages and 139 controls.
+No binary packaging, Apple CI or merge. Physical MPC and native host
+verification remain pending. Next check both adjacent targets on hardware.
 
 ## Previous attack checkpoint
 

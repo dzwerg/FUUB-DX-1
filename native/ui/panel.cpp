@@ -14,10 +14,10 @@ void Panel::die(int x,int y,int w,int h,Dice scope,const char* label){
         }
     });
     int cx=x+(*label?17:w/2),cy=y+h/2;
-    box(cx-8,cy-8,17,17,scope==dice_A?ice:scope==dice_B?amber:accent);
+    box(cx-8,cy-8,17,17,scope==dice_A?ice:scope==dice_B?amber:scope==dice_chaos?0xff6262:accent);
     for(int dx:{-4,4})for(int dy:{-4,4})dot(cx+dx,cy+dy,1.7,dark);
     dot(cx,cy,1.7,dark);
-    if(*label)text(x+12+w/2,cy-5,label,scope==dice_everything?9:10,paper,true,0);
+    if(*label)text(x+12+w/2,cy-5,label,10,paper,true,0);
 }
 
 static void positions(int alg,int left,int bottom,int width,int height,int *x,int *y){
@@ -198,7 +198,8 @@ void Panel::paint(){
         die(121+i*130,90,39,47,i?dice_B:dice_A);
     }
     fader(304,94,121,0,"BLEND");
-    die(434,90,117,47,dice_everything,"EVERYTHING");
+    die(434,90,56,47,dice_everything);
+    die(495,90,56,47,dice_chaos);
     const char* modes[]={"SINGLE","DUAL","SPLIT"};
     for(int i=0;i<3;i++) button(572+i*93,93,89,41,modes[i],get(1)==i?accent:0,[=]{step(1,i);});
     text(883,108,"SPLIT KEY",10,gray);
