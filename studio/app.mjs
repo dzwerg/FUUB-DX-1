@@ -5,6 +5,7 @@ import {lessons} from "./lessons.mjs"
 import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
 import {restore} from "./storage.mjs"
 import {midiInput} from "./midi.mjs"
+import {pcm,wavHeader} from './wav.mjs'
 import {editor} from './model.mjs'
 import {route} from '../engine/routes.mjs'
 const $=id=>document.getElementById(id)
@@ -157,6 +158,7 @@ document.onvisibilitychange=()=>{if(document.hidden) panic()}
 window.onpagehide=panic
 function resetAudio(){
   panic()
+  if(take) finishTake(true)
   if(node){
     node.onprocessorerror=null
     node.disconnect()
@@ -190,6 +192,7 @@ $('start').onclick=async()=>{
       await withTimeout(ctx.audioWorklet.addModule('./audio.mjs'))
       node=new AudioWorkletNode(ctx,'fuub',{processorOptions:model.parts,outputChannelCount:[1]})
       node.onprocessorerror=resetAudio
+      node.port.onmessage=audioChunk
       node.connect(ctx.destination)
       sync()
     }
@@ -360,9 +363,79 @@ function download(bank){
 function downloadFile(filename,data){
   const link=document.createElement('a')
   link.download=filename
-  link.href=URL.createObjectURL(new Blob([data]))
+  link.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]))
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+const rec=$('rec'), mpc=$('mpc'), capture=$('capture')
+let take
+function finishTake(interrupted=false){
+  const {rate,chunks,length}=take
+  take=null
+  rec.disabled=mpc.disabled=false
+  rec.setAttribute('aria-pressed','false')
+  rec.textContent='REC WAV'
+  if(!length){
+    capture.textContent='No audio recorded'
+    return
+  }
+  const wav=new Blob([wavHeader(rate,length),...chunks],{type:'audio/wav'})
+  downloadFile('FYUB-'+Date.now()+'.wav',wav)
+  capture.textContent=interrupted?'Interrupted · partial WAV':'WAV · '+(length/2/rate).toFixed(1)+' s'
+}
+function audioChunk({data:{block,count,done}}){
+  if(!take) return
+  if(count){
+    take.chunks.push(pcm(block.subarray(0,count)))
+    take.length+=2*count
+    capture.textContent=(take.length/2/take.rate).toFixed(1)+' s'
+  }
+  if(done) finishTake()
+}
+rec.onclick=async()=>{
+  if(take){
+    rec.disabled=true
+    send('stop')
+    return
+  }
+  if($('start').disabled) return
+  rec.disabled=mpc.disabled=true
+  if(!node || ctx.state!=='running') await $('start').onclick()
+  rec.disabled=false
+  if(!node || ctx.state!=='running'){
+    mpc.disabled=false
+    capture.textContent='Start audio to record'
+    return
+  }
+  take={rate:ctx.sampleRate,chunks:[],length:0}
+  capture.textContent='0.0 s'
+  rec.textContent='Stop WAV'
+  rec.setAttribute('aria-pressed','true')
+  send('record')
+}
+mpc.onclick=()=>{
+  let worker
+  const finish=text=>{
+    worker?.terminate()
+    rec.disabled=mpc.disabled=false
+    capture.textContent=text
+  }
+  try{
+    const patch=performanceState()
+    rec.disabled=mpc.disabled=true
+    capture.textContent='Sampling…'
+    worker=new Worker(new URL('./mpc.mjs',import.meta.url),{type:'module'})
+    worker.onerror=()=>finish('MPC export failed')
+    worker.onmessage=({data})=>{
+      if(data.error) return finish(data.error)
+      if(data.progress) capture.textContent=data.progress
+      else {
+        downloadFile(data.name+'.zip',data.zip)
+        finish('Unzip · load the .xpm')
+      }
+    }
+    worker.postMessage(patch)
+  }catch{finish('Check settings and browser support')}
 }
 $('bank').onclick=()=>download(true)
 $('export').onclick=()=>download(false)

@@ -18,6 +18,11 @@ button:hover,select:hover{border-color:var(--light)}
 button[aria-pressed=true],#start{background:var(--light);color:#091717}
 #start{background:var(--a)}
 #panic{color:var(--b)}
+#rec::before{content:'●';color:#ff7373;margin-right:6px}
+#rec[aria-pressed=true]{background:#ff7373;color:#170b0b}
+#rec[aria-pressed=true]::before{content:'■';color:inherit}
+#capture:empty{display:none}
+#capture{font:13px monospace}
 #status,output,a,#title,#feedback{color:var(--light)}
 #status{font:13px monospace;min-width:64px}
 button:disabled{opacity:.55;cursor:default}
