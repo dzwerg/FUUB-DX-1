@@ -440,3 +440,17 @@ chord. The first seeded 15 s run showed 0/0 at eight Dual notes and
 and settled envelopes the 30 s run recorded 0/409 at 16. The 48 additional
 hybrid cases in tests/equivalence.mjs match the original samples exactly,
 including irregular blocks, both converters, slopes and release.
+
+## Revised Everything load
+
+The steady layer uses its own six operator envelopes for articulation.
+The moving layer can add filter contour and LFO. Both remain fully editable.
+Dedicated LFO rolls always set nonzero depth. All 32 algorithms remain
+available and the voice budget is unchanged. The local 60-roll Chrome 159
+repeat measured 0 underruns at 44100 (62.13 s) and 2 at 48000 (63.09 s)
+with 16 Dual notes. Treat the second result as a residual high-load risk.
+384 renders peaked between 0.01141 and 0.03317. The algorithm-only test
+also cycles six single-audible-operator cases per part. Windows passed
+the native and extracted tests again, including 108 identical seeded rolls.
+MPC passed the 24-action test, 19/19 simulator, both ABI builds, skin
+previews and strict archive checks with the regenerated header.

@@ -17,6 +17,13 @@ The die next to the routing number changes only the algorithm. Filter
 includes the filter envelope. LFO and FX operate separately. Each roll
 takes one Undo. The panel retains up to 64 edits. No new preset fields.
 
+Everything pairs a moving part with a steady supporting part. The latter
+uses operator envelopes for articulation, a static 12 dB low-pass and a
+unity VCA until key-up. Whole-part rolls favor envelopes over continuous
+filter sweeps. The dedicated LFO die always selects a nonzero modulation
+amount. This leaves both filters, both LFOs and the full voice budget
+available for manual editing.
+
 Use CMake 3.25+, C++17 (C++23 for AUv2), Node 22+ and X11 development headers on Linux. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any
 distribution and review submodule notices before shipping. Build outside

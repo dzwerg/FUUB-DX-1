@@ -23,10 +23,29 @@ for(const part of [0,1]) for(const op of range(0,6)){
       const changed=after.flatMap((v,k)=>v===before[k]?[]:[k])
       assert(changed.length&&changed.every(k=>allowed[name].includes(k)),name)
       if(name==='all') for(const j of range(0,6)) assert(changed.includes(base+21+8*j))
-      if(name==='everything') assert(changed.includes(0)&&changed.includes(3)&&changed.includes(6)&&changed.includes(72))
+      if(name==='everything'){
+        assert(changed.includes(0)&&changed.includes(3)&&changed.includes(6)&&changed.includes(72))
+        assert([6,72].some(b=>[2,4,6,7,9,10].every(k=>after[b+k]===0)&&after[b+12]===1))
+      }
+      if(name==='lfo') assert(after[base+9]>0)
       importDesktop(['FUUB1',...after].join(' '))
       before=after
     }
+  }
+}
+
+// Even if five operators are muted, an algorithm-only roll should
+// still route the remaining audible one to the output.
+for(const part of [0,1]) for(const audible of range(0,6)){
+  const base=6+part*66
+  let values=start.slice()
+  values[base]=32
+  for(const i of range(0,6)) values[base+21+8*i]=i===audible ? .8 : 0
+  for(let seed=0;seed<32;seed++){
+    const next=roll(values,'algo',part,0,seed)
+    assert.notEqual(next[base],values[base])
+    assert(masks[next[base]-1]&(1<<audible))
+    values=next
   }
 }
 

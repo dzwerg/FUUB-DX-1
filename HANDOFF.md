@@ -8,17 +8,15 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-Freeze exception. Studio fe984aa live on Pages 86e6fa8. Windows and Linux
-2254b89 passed extracted VST3 47/47 and all embedded dice. MPC c8cba7e
-passed SDK host 19/19, 24 dice, 64 Undo steps, legacy recall and strict
-ARM32/64 ZIP. No Apple CI or merge. Use [skip ci] on work/wp01.
-
-WIP performance follow-up. Unpublished filter state and sustain optimization
-passed node tests/equivalence.mjs ../reference including 48 exact hybrid
-comparisons. DICE=1, NOTES=16, DURATION_MS=30000 on local Chrome measured
-0/409 underruns at 44100/48000. Investigate continuously modulated filters
-in Everything. Keep all controls and polyphony. Recheck full suites,
-deploy only tested changes and refresh final checksums.
+Freeze exception. Revised shared dice now give Everything one steady layer.
+Local Chrome 159 passed six suites. DICE=1, NOTES=16, DURATION_MS=60000
+measured 0/2 underruns at 44100/48000, not a dropout-free guarantee.
+Node scope and 384 renders, DX7, MIDI, classic preview and sample comparison
+passed. Windows extracted VST3 47/47, embedded dice, standalone and
+108 JS/C++ rolls passed. MPC 24 dice, old 139-ID recall, SDK simulation
+19/19, 11 skins and strict ARM32/64 ZIP passed again. Next deploy tested
+Web changes, verify HTTPS, live browsers and ZIP, finish Linux rerun and
+refresh final checksums. No merge or Apple CI. [skip ci] on work/wp01.
 
 ## Evidence
 
