@@ -1,8 +1,26 @@
 #!/bin/bash
-# CI-only checks on an ephemeral Apple Silicon machine.
+# Local desktop packaging is isolated from hosted mobile/validation jobs.
 set -euo pipefail
-[[ "${RUNNER_OS:-}" == macOS && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
-root=$RUNNER_TEMP
+local_build=0
+if [[ ${1:-} == local ]]; then
+  [[ $(uname -s) == Darwin && $(uname -m) == arm64 && -z ${GITHUB_ACTIONS:-} ]] || {
+    echo 'Local macOS build requires a native Apple Silicon terminal.' >&2
+    exit 2
+  }
+  for tool in xcodebuild cmake git curl node python3 codesign ditto shasum; do
+    command -v "$tool" >/dev/null
+  done
+  cd "$(dirname "$0")/.."
+  export MACOSX_DEPLOYMENT_TARGET=15.5
+  root=$(mktemp -d "$PWD/FYUB-Mac.XXXXXXXX")
+  echo "Build directory $root"
+  local_build=1
+  phases=(desktop au)
+else
+  [[ "${RUNNER_OS:-}" == macOS && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+  root=$RUNNER_TEMP
+  phases=("$1")
+fi
 build=$root/build
 vst=$root/vst
 au=$root/ausdk
@@ -37,7 +55,8 @@ verify_vst() {
   test "$(plutil -extract CFBundleVersion raw "$plist")" = 0.5.0
   codesign --verify --deep --strict "$1"
 }
-case "$1" in
+for phase in "${phases[@]}"; do
+case "$phase" in
 desktop)
   uname -m
   xcodebuild -version
@@ -58,7 +77,7 @@ desktop)
   node tests/randomizer.mjs "$build/Release/panelcheck"
   node native/compare.mjs "$build/Release/compare"
   out="$root/FUUB"
-  mkdir -p "$out/notices" "$HOME/Library/Audio/Plug-Ins/Components"
+  mkdir -p "$out/notices"
   ditto "$build/VST3/Release/Fuub.vst3" "$out/Fuub.vst3"
   stage_vst "$out/Fuub.vst3"
   cp "$build/Release/FuubStandalone" "$out/"
@@ -106,14 +125,30 @@ au)
   stage_vst "$contents/Resources/plugin.vst3"
   codesign --force --sign - "$out/FuubAU.component"
   codesign --verify --deep --strict "$out/FuubAU.component"
-  target="$HOME/Library/Audio/Plug-Ins/Components/FuubAU.component"
-  test ! -e "$target"
   ditto -c -k --keepParent "$out" "$root/fuub-mac-preview.zip"
   ditto -x -k "$root/fuub-mac-preview.zip" "$root/check-au"
-  ditto "$root/check-au/FUUB/FuubAU.component" "$target"
+  target="$root/check-au/FUUB/FuubAU.component"
+  if (( ! local_build )); then
+    mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
+    installed="$HOME/Library/Audio/Plug-Ins/Components/FuubAU.component"
+    test ! -e "$installed"
+    ditto "$target" "$installed"
+    target=$installed
+  fi
   verify_vst "$root/check-au/FUUB/Fuub.vst3"
   verify_vst "$target/Contents/Resources/plugin.vst3"
   codesign --verify --deep --strict "$target"
+  if (( local_build )); then
+    test "$(plutil -extract CFBundleVersion raw "$target/Contents/Info.plist")" = 0.5.0
+    test "$(plutil -extract AudioComponents.0.version raw "$target/Contents/Info.plist")" = 1280
+    cmp "$out/FuubStandalone" "$root/check-au/FUUB/FuubStandalone"
+    package=FYUB-DX-1-0.5.0-macOS-arm64.zip
+    mv "$root/fuub-mac-preview.zip" "$root/$package"
+    (cd "$root" && shasum -a 256 "$package" > SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt)
+    echo "Local package $root/$package"
+    echo "AU installation, auval and DAW checks pending."
+    exit 0
+  fi
   # Wait for the ephemeral runner’s registrar after installing the component.
   for attempt in {1..10}; do
     auval -a > "$root/units.log"
@@ -185,3 +220,4 @@ print(next(d["udid"] for runtime in sorted(available,reverse=True) if ".iOS-" in
   ;;
 *) exit 2 ;;
 esac
+done

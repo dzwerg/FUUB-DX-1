@@ -93,15 +93,15 @@ g++ -std=c++17 -O2 /tmp/mpcsdk/tools/host-sim/host_sim.cpp -o /tmp/mpchost
 The build script stages a temporary project and the SDK can install Zig
 in its own environment. Local host simulation passed 19 tests with zero
 warnings. Hardware requires MPC OS 3.10.1+ and External Plugin Support
-according to the pinned SDK. Live II uses ARM32. No device performance
-or installation verified. Start with one note and measure dropouts before
+according to the pinned SDK. Live II uses ARM32. See [the approved 0.4.1 test](mpc/PERFORMANCE.md).
+The 0.5.0 bank still needs a device test. Start with one note and measure dropouts before
 increasing polyphony. The MPC main page starts with Blend, Volume, Mode and Split.
 
 Zig 0.17.1 built ARM EABI5 32-bit and AArch64 64-bit libraries. The SDK
 package validator reported zero errors and zero warnings. The build tool
 prints a conflicting model label for ARM64. Follow docs/supported-devices.md
 and docs/plugin-folder-format.md from the same revision and keep both files
-together. Hardware support and sustained note limits are untested.
+together. Sustained limits for the new bank are untested.
 
 ## Apple Audio Unit · WP13 in progress
 
@@ -111,10 +111,15 @@ It embeds the built VST3 and writes only to the build tree. Leave the
 legacy SDK installation option FUUB_INSTALL_AU off. It would replace
 a user component with one linking to the build tree.
 
-The owner plans the macOS Standalone, VST3 and AUv2 build locally on
-the Mac mini M4 on 27 December 2026, without CI. The runner-specific
-native/apple.sh is a reference for pinned revisions and Xcode commands.
-Do not run the hosted workflow for this build.
+For 0.5.0 on the owner's Mac mini M4, use a native arm64 terminal,
+full Xcode selected, macOS 15.5+, CMake 3.25+, Node 22+, Python 3 and Git.
+From the unpacked source root run `bash native/apple.sh local`. Network
+access is required for the pinned VST3 SDK, AudioUnitSDK and miniaudio.
+The command creates a fresh FYUB-Mac.* directory, runs software checks
+and writes FYUB-DX-1-0.5.0-macOS-arm64.zip plus SHA256SUMS.txt there.
+Use only that final ZIP. The intermediate desktop ZIP lacks AUv2.
+Local packaging uses ad hoc signatures, leaves plug-in folders untouched
+and skips registrar tests. Do not start a hosted Mac desktop build.
 
 For historical context, the earlier CI workflow checked the extracted
 desktop archive separately, signed the AU locally, installed the
