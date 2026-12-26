@@ -27,6 +27,14 @@ with sync_playwright() as pw:
     assert p.locator('#op input').first.input_value()!=before
     p.click('#undo')
     assert p.locator('#op input').first.input_value()==before
+    # Rejected capture must not wedge the control or commit stale drags.
+    p.locator('#op .dial').first.evaluate("""node=>{
+      node.setPointerCapture=()=>{throw new DOMException('Denied','NotFoundError')}
+    }""")
+    drag('#op .dial',0,-70)
+    assert p.locator('#op input').first.input_value()!=before, 'drag failed after capture rejection'
+    p.click('#undo')
+    assert p.locator('#op input').first.input_value()==before
     attack=p.locator('#op [data-key=attack] input')
     old=attack.input_value()
     drag('.point',22,0)
@@ -51,6 +59,9 @@ with sync_playwright() as pw:
     p.select_option('#algo','22')
     for width in [1280,1024,900,768,480,390,375,320]:
         p.set_viewport_size(dict(width=width,height=1000))
+        p.locator('.memory summary').click()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),('memory',width)
+        p.locator('.memory summary').click()
         if width==768:capture('Tablet')
         if width==390:capture('Phone')
         p.click('#browse')
@@ -59,6 +70,14 @@ with sync_playwright() as pw:
         p.click('#dismiss')
         print(width,p.evaluate('document.documentElement.scrollWidth'))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+    for n in range(1,33):
+        p.select_option('#algo',str(n))
+        p.locator('#graph').scroll_into_view_if_needed()
+        assert p.locator('#graph button').evaluate_all("""buttons=>buttons.every(b=>{
+          const rect=b.getBoundingClientRect()
+          return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===b
+        })"""),('operator target at 320px',n)
+    p.select_option('#algo','22')
     p.set_viewport_size(dict(width=1280,height=1000))
     p.click('[data-env=contour]')
     p.click('#lesson')

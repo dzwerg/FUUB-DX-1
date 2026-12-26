@@ -29,3 +29,27 @@ with sync_playwright() as pw:
     p.tap('#start')
     p.wait_for_function("ac.state==='running'")
     print('PASS emulated two-touch chord, cancellation, suspend and resume')
+    # Some virtual keyboards omit code. Two different pitches must still
+    # own independent note IDs, including release after a modifier change.
+    def key(kind,letter):
+        p.evaluate("""([kind,key])=>document.body.dispatchEvent(
+            new KeyboardEvent('key'+kind,{key,bubbles:true}))""",[kind,letter])
+    key('down','a')
+    key('down','d')
+    assert p.locator('#keys .down').count()==2, 'missing key codes collapsed a chord'
+    key('up','A')
+    assert p.locator('#keys .down').count()==1
+    key('up','d')
+    assert p.locator('#keys .down').count()==0
+    # Pointer capture may be refused. A release outside must still stop the note.
+    p.evaluate("""()=>{document.querySelector('#keys button').setPointerCapture=()=>{
+        throw new DOMException('Unavailable','NotFoundError')
+    }}""")
+    for kind in ['up','cancel']:
+        p.evaluate("""()=>document.querySelector('#keys button').dispatchEvent(
+            new PointerEvent('pointerdown',{bubbles:true,pointerId:66,button:0}))""")
+        assert p.locator('#keys .down').count()==1
+        p.evaluate("""kind=>document.body.dispatchEvent(
+            new PointerEvent('pointer'+kind,{bubbles:true,pointerId:66}))""",kind)
+        assert p.locator('#keys .down').count()==0
+    print('PASS missing key codes and rejected pointer capture')
