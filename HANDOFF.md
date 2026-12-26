@@ -1,5 +1,9 @@
 # FYUB DX-1 | Release handoff
 
+## 0.4.0 rollout in progress · work/wp01
+
+Owner approved full CI including Apple and download packages for the frozen 34da569 sound. Next bump package metadata, build and verify artifacts. No main merge.
+
 **work/wp01 · PR #2 to main · feature freeze · no merge.** The commit
 containing this file identifies the checkpoint. Fetch origin and check
 the remote head, issue #1 and PR #2 before continuing. No parallel agents.
