@@ -2,6 +2,13 @@
 
 The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg/FUUB-DX-1/issues/1) defines the first playable preview. The later instrument can evolve independently of that date. Each checkbox needs test evidence. Follow AGENTS.md.
 
+## Approved freeze exception · Randomizer
+
+- [x] Studio and public Pages, scoped Undo, offline signal tests and Web archive.
+- [x] Shared panel, Windows and Linux standalone and VST3 software checks.
+- [ ] MPC touch mapping, host simulation and ARM32/ARM64 package verification.
+- [ ] Local Apple build and host verification by owner. No Apple CI.
+
 ## Playable browser preview
 
 - [x] WP00 · Record the public [BX1 evidence and uncertainties](BX1.md). Preserve the initial eight-note browser experiment.

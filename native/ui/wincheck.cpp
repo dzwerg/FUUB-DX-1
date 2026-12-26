@@ -42,6 +42,9 @@ int main(int argc,char** argv){
         RECT client{};
         if(!GetClientRect(hwnd,&client)||client.right<=0||client.bottom<=0)return 10;
         std::cout<<"Win32 client "<<client.right<<" x "<<client.bottom<<std::endl;
+        click(492,110);
+        if(window->panel.get(6)==5||window->panel.get(72)==22+pass)return 13;
+        click(968,40);
         click(225,110);click(400,179);
         if(window->panel.get(72)!=23+pass||window->panel.get(6)!=5){
             std::cerr<<"Engine A "<<window->panel.get(6)<<" B "<<window->panel.get(72)<<std::endl;

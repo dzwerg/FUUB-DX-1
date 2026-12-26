@@ -1,7 +1,8 @@
+import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {header} from '../native/generate-random.mjs'
-import {dice,roll} from '../engine/random.mjs'
+import {dice,roll,rules,masks} from '../engine/random.mjs'
 import {desktopValues,importDesktop} from '../studio/desktop.mjs'
 import {editor} from '../studio/model.mjs'
 import {instrument} from '../engine/instrument.mjs'
@@ -53,4 +54,21 @@ for(const sr of [44100,48000]){
     }
   }
   console.log('PASS',sr,peaks.length,'renders, peaks',Math.min(...peaks),Math.max(...peaks))
+}
+
+if(process.argv[2]){
+  const rows=execFileSync(process.argv[2],['--dice'],{encoding:'utf8'}).trim().split(/\r?\n/)
+  assert.equal(rows.length,108)
+  let patch=Array(138).fill(0),seed=123456789
+  patch[6]=5
+  patch[72]=22
+  for(let i=0;i<108;i++){
+    const pick=n=>{
+      seed=(1664525*seed+1013904223)>>>0
+      return Math.floor(seed*n/4294967296)
+    }
+    rules(i%9,Math.floor(i/54),Math.floor(i/9)%6,j=>patch[j],(j,v)=>patch[j]=v,pick,n=>masks[n-1])
+    assert.deepEqual(rows[i].trim().split(/\s+/).map(Number),patch)
+  }
+  console.log('PASS 108 C++ and JS rolls match')
 }

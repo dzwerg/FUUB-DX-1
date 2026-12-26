@@ -397,3 +397,14 @@ run `python tests/randomizer.py` with Playwright and CHROME_BIN. Chrome 159
 passed the nine dice at 1280, 768 and 320 px with MIDI links, Split and a
 27-step Undo chain. Offline peak ranges were 0.00986–0.03972 for the tested
 notes. These are sample checks, not a hardware or loudness guarantee.
+
+## Native dice · Windows and Linux
+
+Run panelcheck and portraitcheck, then `node tests/randomizer.mjs path/to/panelcheck`.
+108 consecutive rolls matched exactly on MSVC and GCC. Both panels passed
+nine hit targets, protected controls and Undo. The extracted Windows VST3
+passed tests/winview.cpp at 1140 and 798 px. Linux passed viewhost via X11.
+Each host clicked all nine dice and verified all 138 normalized values after
+each Undo. Both VST3 validators passed 47/47. Win32 GDI passed in two sizes.
+AUv2, iOS and AUv3 share Panel. Portrait mapping and metadata checks alone
+do not establish Apple host or physical touch behavior.

@@ -9,6 +9,14 @@ all four versions. Unmapped sessions still write version 3. Standalone uses a se
 
 See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Teacher remains in Studio. Direct VST3 file import and physical MIDI verification remain open. No DAW or physical listening claim.
 
+The dice in the shared panel run the Studio rules from engine/random.mjs.
+Regenerate the checked-in header with `node native/generate-random.mjs`.
+The engine dice affect one part each. Everything also changes the blend
+and effects. OP targets the selected graph node and All OP targets all six.
+The die next to the routing number changes only the algorithm. Filter
+includes the filter envelope. LFO and FX operate separately. Each roll
+takes one Undo. The panel retains up to 64 edits. No new preset fields.
+
 Use CMake 3.25+, C++17 (C++23 for AUv2), Node 22+ and X11 development headers on Linux. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any
 distribution and review submodule notices before shipping. Build outside

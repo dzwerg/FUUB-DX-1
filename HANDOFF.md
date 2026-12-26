@@ -8,12 +8,15 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-Owner-approved exception to freeze. Nine Studio dice use engine/random.mjs
-with C++ output native/random.hpp. Chrome 159 passed branding, studio, panel,
-touch, retry and randomizer locally. Node passed scope and 384 render checks.
-Next publish this tested tree via scripts/publish.sh and verify live and ZIP.
-Then wire native panel and MPC, rebuild packages. Historical evidence below
-predates dice. No Apple CI, always use [skip ci] on work/wp01. No merge.
+Owner-approved exception to freeze. Studio fe984aa deployed on gh-pages
+86e6fa8 (Pages 51928624359). HTTPS 23/23, extracted ZIP and live Chrome 159
+passed six suites. Native shared Panel now includes the same nine actions
+with scoped Undo. Both Windows and Linux packages passed extracted VST3
+47/47 and real embedded dice clicks. Panel, portrait, MIDI, host, DSP,
+standalone, DX7 and 108 JS/C++ comparisons passed on both. iOS metadata
+passed. No AU/AUv3 runtime or hardware result. Complete MPC command and
+skin integration and test both ABIs next. Older evidence below predates
+dice. Always [skip ci] on work/wp01. No Apple CI or merge.
 
 ## Evidence
 

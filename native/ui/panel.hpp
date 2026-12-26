@@ -1,6 +1,10 @@
 #pragma once
 #include "canvas.hpp"
 #include "../controls.hpp"
+#include "../random.hpp"
+#include <chrono>
+#include <deque>
+#include <bitset>
 #include <cstdio>
 namespace fuub::ui {
 struct Bindings {
@@ -21,8 +25,14 @@ struct Panel:Canvas {
     int part=0,op=0,env=0,drag=-1,ox=0,oy=0,key=-1;
     double initial=0;
     Color accent=ice;
-    std::array<double,Controls::count> prev{};
-    bool undoable=false,browsing=false;
+    struct Edit {
+        PlainPatch prev{};
+        std::bitset<Controls::count> fields;
+    };
+    std::deque<Edit> history;
+    uint32_t seed=uint32_t(std::chrono::steady_clock::now().time_since_epoch().count());
+    bool browsing=false;
+    void die(int x,int y,int w,int h,Dice scope,const char* label="");
     void gallery();
     int slot=1,target=0;
     bool confirm=false,midiPage=false;
@@ -41,9 +51,12 @@ struct Panel:Canvas {
         }
         return s;
     }
-    void remember(){
-        for(int i=0;i<Controls::count;i++) prev[i]=io.read(i);
-        undoable=true;
+    Edit& remember(){
+        if(history.size()==64)history.pop_front();
+        Edit& edit=history.emplace_back();
+        for(int i=0;i<Controls::count;i++)edit.prev[i]=io.read(i);
+        edit.fields.set();
+        return edit;
     }
     void set(int i,double value){
         auto& p=io.params[i];
@@ -128,11 +141,11 @@ struct Panel:Canvas {
         if(key>=0&&!held[key]) io.note(key,false);
         key=drag=-1;move={};
     }
-    void button(int x,int y,int w,int h,std::string label,Color on,std::function<void()> fn){
+    void button(int x,int y,int w,int h,std::string label,Color on,std::function<void()> fn,int track=1){
         box(x,y,w,h,black);
         gradient(x+2,y+2,w-4,h-5,on?on:0x444c54,on?mix(on,black,.13):0x272d33);
         box(x+2,y+2,w-4,1,on?paper:0x606a74);
-        text(x+w/2,y+(h-10)/2,label,10,on?dark:paper,true);
+        text(x+w/2,y+(h-10)/2,label,10,on?dark:paper,true,track);
         hits.push_back({x,y,w,h,[fn](int,int){fn();}});
     }
     void begin(int id){

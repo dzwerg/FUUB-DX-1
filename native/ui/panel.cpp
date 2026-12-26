@@ -1,5 +1,25 @@
 #include "panel.hpp"
 namespace fuub::ui {
+void Panel::die(int x,int y,int w,int h,Dice scope,const char* label){
+    button(x,y,w,h,"",0,[this,scope]{
+        auto& edit=remember();
+        PlainPatch before;
+        for(int i=0;i<Controls::count;i++)before[i]=io.params[i].plain(edit.prev[i]);
+        auto next=before;
+        roll(next,scope,part,op,seed);
+        edit.fields.reset();
+        for(int i=0;i<Controls::count;i++)if(next[i]!=before[i]){
+            edit.fields.set(i);
+            io.gesture(i,true);set(i,next[i]);io.gesture(i,false);
+        }
+    });
+    int cx=x+(*label?17:w/2),cy=y+h/2;
+    box(cx-8,cy-8,17,17,scope==dice_A?ice:scope==dice_B?amber:accent);
+    for(int dx:{-4,4})for(int dy:{-4,4})dot(cx+dx,cy+dy,1.7,dark);
+    dot(cx,cy,1.7,dark);
+    if(*label)text(x+12+w/2,cy-5,label,scope==dice_everything?9:10,paper,true,0);
+}
+
 static void positions(int alg,int left,int bottom,int width,int height,int *x,int *y){
     const auto& graph=routes[alg-1];
     int row[6]{},sizes[6]{},used[6]{},highest=0;
@@ -66,13 +86,16 @@ void Panel::routing(){
         text(x[i],y[i]-6,"OP"+std::to_string(i+1),11,selected?dark:paper,true);
         hits.push_back({x[i]-26,y[i]-16,52,32,[this,i](int,int){op=i;env=0;}});
     }
-    text(214,174,"FB "+std::to_string(graph.from+1)+" > "+std::to_string(graph.to+1),10,accent);
+    die(194,163,36,32,dice_algo);
+    text(237,174,"FB "+std::to_string(graph.from+1)+" > "+std::to_string(graph.to+1),10,accent);
 }
 void Panel::envelope(){
     const int b=base(),o=b+18+op*8;
     const int e=env==0?o+4:env==1?b+10:b+14;
     inset(448,158,666,257);
     text(466,173,"OPERATOR 0"+std::to_string(op+1),12,accent);
+    die(612,163,78,32,dice_op,"OP");
+    die(696,163,110,32,dice_all,"ALL OP");
     const char* tabs[]={"OP ENV","VCA","FILTER"};
     for(int i=0;i<3;i++) button(830+i*90,165,86,28,tabs[i],env==i?accent:0,[=]{env=i;});
     for(int i=0;i<9;i++) box(469+i*47,209,1,125,0x26373e);
@@ -118,7 +141,7 @@ void Panel::presets(){
     button(674,22,67,42,"LOAD",0,[this]{
         std::array<double,Controls::count> next{};
         if(!io.memory(slot,false,next)){message="EMPTY / INVALID";return;}
-        remember();
+        const auto& prev=remember().prev;
         for(int i=0;i<Controls::count;i++) if(next[i]!=prev[i]){
             io.gesture(i,true);io.change(i,next[i]);io.gesture(i,false);
         }
@@ -153,26 +176,29 @@ void Panel::paint(){
     }
     else for(int i=0;i<30;i++) box(541+i*9,28,5,30,0x171c22);
     button(840,22,82,42,part?"B > A":"A > B",0,[this]{
-        remember();
+        const auto& prev=remember().prev;
         for(int i=0;i<66;i++){
             int j=6+66*(1-part)+i;
             io.gesture(j,true);io.change(j,prev[base()+i]);io.gesture(j,false);
         }
     });
     button(928,22,82,42,"UNDO",0,[this]{
-        if(!undoable)return;
-        for(int i=0;i<Controls::count;i++) if(io.read(i)!=prev[i]){
-            io.gesture(i,true);io.change(i,prev[i]);io.gesture(i,false);
+        if(history.empty())return;
+        const auto& edit=history.back();
+        for(int i=0;i<Controls::count;i++) if(edit.fields[i]&&io.read(i)!=edit.prev[i]){
+            io.gesture(i,true);io.change(i,edit.prev[i]);io.gesture(i,false);
         }
-        undoable=false;
+        history.pop_back();
     });
     button(1016,22,98,42,"PANIC",amber,[this]{panic();});
     box(26,79,1088,69,0x20262d);
     for(int i=0;i<2;i++){
-        button(36+i*130,90,125,47,i?"ENGINE B":"ENGINE A",part==i?(i?amber:ice):0,[this,i]{part=i;});
-        box(42+i*130,130,113,2,i?amber:ice);
+        button(36+i*130,90,84,47,i?"ENGINE B":"ENGINE A",part==i?(i?amber:ice):0,[this,i]{part=i;},0);
+        box(42+i*130,130,72,2,i?amber:ice);
+        die(121+i*130,90,39,47,i?dice_B:dice_A);
     }
-    fader(320,94,216,0,"BLEND  A / B");
+    fader(304,94,121,0,"BLEND");
+    die(434,90,117,47,dice_everything,"EVERYTHING");
     const char* modes[]={"SINGLE","DUAL","SPLIT"};
     for(int i=0;i<3;i++) button(572+i*93,93,89,41,modes[i],get(1)==i?accent:0,[=]{step(1,i);});
     text(883,108,"SPLIT KEY",10,gray);
@@ -183,13 +209,17 @@ void Panel::paint(){
     const int b=base();
     box(26,427,1088,122,0x252b32);
     knob(79,491,b+2,"HP HZ");knob(174,491,b+3,"LP HZ");knob(269,491,b+5,"RES");
-    button(321,448,91,36,get(b+4)?"24 DB":"12 DB",0,[=]{step(b+4,1-get(b+4));});
-    button(321,491,91,36,get(b+6)?"VINTAGE":"MODERN",0,[=]{step(b+6,1-get(b+6));});
+    die(321,430,105,36,dice_filter,"FILTER");
+    button(321,469,105,36,get(b+4)?"24 DB":"12 DB",0,[=]{step(b+4,1-get(b+4));});
+    button(321,508,105,36,get(b+6)?"VINTAGE":"MODERN",0,[=]{step(b+6,1-get(b+6));});
     box(435,442,1,92,edge);
-    knob(490,491,b+7,"ENV OCT");knob(586,491,b+8,"LFO HZ");knob(682,491,b+9,"LFO OCT");
+    knob(490,491,b+7,"ENV OCT");
+    die(545,429,177,30,dice_lfo,"LFO");
+    knob(586,501,b+8,"LFO HZ",17);knob(682,501,b+9,"LFO OCT",17);
     box(733,442,1,92,edge);
     knob(790,491,3,"CHORUS");knob(889,491,4,"REVERB");
-    button(953,461,140,51,"FX BYPASS",get(5)?amber:0,[=]{step(5,1-get(5));});
+    die(953,430,140,36,dice_fx,"FX");
+    button(953,469,140,43,"FX BYPASS",get(5)?amber:0,[=]{step(5,1-get(5));});
     if(io.memory&&io.arm)button(953,516,140,31,midiPage?"SHOW SLOTS":"MIDI",midiPage?accent:0,[this]{
         midiPage=!midiPage;io.arm(0);
     });

@@ -3,6 +3,18 @@
 #include <iostream>
 int main(int argc,char** argv){
     using namespace fuub;
+    if(argc==2&&std::string(argv[1])=="--dice"){
+        uint32_t seed=123456789;
+        PlainPatch patch{};
+        patch[6]=5;patch[72]=22;
+        std::cout.precision(17);
+        for(int i=0;i<108;i++){
+            roll(patch,Dice(i%9),i/54,(i/9)%6,seed);
+            for(double value:patch)std::cout<<value<<" ";
+            std::cout<<"\n";
+        }
+        return 0;
+    }
     Controls controls;
     double values[Controls::count];
     int gestures=0,notes=0;
@@ -23,6 +35,30 @@ int main(int argc,char** argv){
     p.down(45,665);p.up();
     if(notes||gestures)return 4;
     auto click=[&](int x,int y){p.down(x,y);p.up();p.paint();};
+    const int dice[][2]={{140,110},{270,110},{492,110},{651,179},{752,179},
+                         {212,179},{372,448},{633,445},{1023,448}};
+    for(int part:{0,1}){
+        click(part?225:60,110);
+        p.op=4;
+        std::vector<PlainPatch> states;
+        for(int i=0;i<9;i++){
+            PlainPatch expected;
+            for(int j=0;j<Controls::count;j++)expected[j]=p.get(j);
+            states.push_back(expected);
+            auto seed=p.seed;
+            roll(expected,Dice(i),part,4,seed);
+            click(dice[i][0],dice[i][1]);
+            if(gestures||notes||p.seed!=seed||expected==states.back())return 32;
+            for(int j=0;j<Controls::count;j++)
+                if(std::abs(p.get(j)-expected[j])>1e-8)return 33;
+        }
+        while(!states.empty()){
+            click(965,40);
+            for(int j=0;j<Controls::count;j++)
+                if(p.get(j)!=states.back()[j])return 34;
+            states.pop_back();
+        }
+    }
     click(225,110);
     for(int n=0;n<32;n++){
         click(85,180);
@@ -93,5 +129,5 @@ int main(int argc,char** argv){
         click(1020,530);
         if(armed||p.midiPage)return 31;
     }
-    std::cout<<"PASS 32 panels, knob, A/B isolation, key and gesture release\n";
+    std::cout<<"PASS all dice, chained Undo, 32 panels, knob, A/B isolation, key and gesture release\n";
 }
