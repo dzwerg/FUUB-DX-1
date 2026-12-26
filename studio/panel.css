@@ -144,3 +144,19 @@ article h2{color:var(--a);margin-top:24px}
 #tiles path{stroke:var(--dim);fill:none;stroke-width:10}
 @media(max-width:980px){#tiles{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:560px){#tiles{grid-template-columns:repeat(3,1fr)}#tiles button{flex-direction:column;align-items:stretch;text-align:left}#gallery h2{font-size:12px}#gallery{padding:0 8px}}
+
+.pair,[data-dice]{display:inline-flex;align-items:center;gap:5px}
+[data-dice]{padding:0 8px;justify-content:center;min-width:40px}
+[data-dice]::before{content:'';width:18px;height:18px;border-radius:4px;background:
+  radial-gradient(circle,#111920 2px,transparent 2.4px) center/100% 100%,
+  radial-gradient(circle,#111920 1.7px,transparent 2.1px) 0 0/50% 50%,var(--light)}
+[data-dice=A]::before{--light:var(--a)}
+[data-dice=B]::before{--light:var(--b)}
+#A,#B{min-width:0;padding:0 10px}
+.transport,.operator h2,.tabs,.routing h2{gap:6px}
+.tabs button{padding:0 8px}
+.tones{min-width:0;flex:1}
+.diceRow{display:grid;grid-template-columns:5fr 2fr;gap:10px;margin-top:8px}
+.fx [data-dice]{grid-area:3/2}
+@media(max-width:1050px){.fx [data-dice]{grid-area:auto}}
+@media(max-width:850px){.diceRow{grid-template-columns:1fr 1fr}}
