@@ -13,7 +13,7 @@ export function editor() {
   function replace(key,patch) {
     if (!Object.hasOwn(parts,key)) throw new RangeError('part')
     const next = snapshot(patch)
-    history.push(parts)
+    history.push({parts})
     if (history.length>64) history.shift()
     parts={...parts,[key]:next}
   }
@@ -26,13 +26,17 @@ export function editor() {
       mutate(draft)
       replace(key,draft)
     },
-    load({A,B}){
+    load({A,B},extra){
       const next={A:snapshot(A),B:snapshot(B)}
-      history.push(parts)
+      history.push({parts,extra})
       if(history.length>64) history.shift()
       parts=next
     },
     copy(key){replace(key==='A'?'B':'A',parts[key])},
-    undo(){parts=history.pop()??parts}
+    undo(){
+      const entry=history.pop()
+      if(entry) parts=entry.parts
+      return entry?.extra
+    }
   }
 }

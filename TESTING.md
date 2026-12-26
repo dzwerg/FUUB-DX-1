@@ -387,3 +387,13 @@ extracted list against all 138 rows. The new Windows archive passed
 payloads were unchanged. All five archives passed integrity and payload
 checks. The local SHA256SUMS.txt covers those archives and INSTALL-DE.md.
 No device installation, hardware verification or merge.
+
+## Randomizer · Studio
+
+Run `node tests/randomizer.mjs` to verify the generated header, scope isolation,
+FUUB1 validation and 384 offline renders across 44.1/48 kHz. Regenerate after
+rule edits with `node native/generate-random.mjs`. Serve the root on 8111 and
+run `python tests/randomizer.py` with Playwright and CHROME_BIN. Chrome 159
+passed the nine dice at 1280, 768 and 320 px with MIDI links, Split and a
+27-step Undo chain. Offline peak ranges were 0.00986–0.03972 for the tested
+notes. These are sample checks, not a hardware or loudness guarantee.

@@ -4,7 +4,10 @@ import {restore} from './storage.mjs'
 const modes=['Single','Dual','Split']
 const envelope=e=>[e.attack,e.decay,e.sustain,e.release]
 export function exportDesktop(state){
-  const s=restore(JSON.stringify(state))
+  return ['FUUB1',...desktopValues(restore(JSON.stringify(state))),''].join('\n')
+}
+
+export function desktopValues(s){
   const fields=[s.mix/100,modes.indexOf(s.mode),s.split,s.chorus/100,s.reverb/100,+s.bypass]
   for(const p of [s.parts.A,s.parts.B]){
     const h=p.hybrid
@@ -15,7 +18,7 @@ export function exportDesktop(state){
       fields.push(+fixed,fixed?1:op.frequency,fixed?op.frequency:440,op.level,...envelope(op))
     }
   }
-  return ['FUUB1',...fields,''].join('\n')
+  return fields
 }
 
 export function importDesktop(text,links={}){

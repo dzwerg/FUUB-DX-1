@@ -8,12 +8,12 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-Owner approved the nine scoped dice as the only exception to feature
-freeze. First implement the shared rules, Studio buttons, full Undo and
-scope/audio tests. Publish the tested Studio changes first. Then integrate
-the same rules in the existing native panel and MPC, test locally and
-update packages. No Apple CI. Use [skip ci] on work/wp01 pushes, including
-changes under native/ui. No merge.
+Owner-approved exception to freeze. Nine Studio dice use engine/random.mjs
+with C++ output native/random.hpp. Chrome 159 passed branding, studio, panel,
+touch, retry and randomizer locally. Node passed scope and 384 render checks.
+Next publish this tested tree via scripts/publish.sh and verify live and ZIP.
+Then wire native panel and MPC, rebuild packages. Historical evidence below
+predates dice. No Apple CI, always use [skip ci] on work/wp01. No merge.
 
 ## Evidence
 

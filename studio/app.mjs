@@ -1,5 +1,6 @@
 import {gallery,graph,contour,dial} from './panel.mjs'
-import {importDesktop,exportDesktop} from './desktop.mjs'
+import {roll} from '../engine/random.mjs'
+import {importDesktop,exportDesktop,desktopValues} from './desktop.mjs'
 import {lessons} from "./lessons.mjs"
 import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
 import {restore} from "./storage.mjs"
@@ -99,7 +100,31 @@ for(let i=1;i<=32;i++) $('algo').add(new Option(i,i))
 gallery(route,n=>update(p=>p.algorithm=n))
 $('algo').onchange=e=>update(p=>p.algorithm=+e.target.value)
 for(const id of ['A','B']) $(id).onclick=()=>{part=id;draw()}
-$('undo').onclick=()=>{model.undo();draw()}
+function applyMix(values){
+  for(const [key,value] of Object.entries(values??{})){
+    if(key==='bypass') $('bypass').setAttribute('aria-pressed',value)
+    else $(key).value=value
+  }
+}
+$('undo').onclick=()=>{applyMix(model.undo());draw()}
+for(const button of document.querySelectorAll('[data-dice]')){
+  button.onclick=()=>{
+    const scope=button.dataset.dice
+    const before=performanceState()
+    const values=roll(desktopValues(before),scope,Number(part==='B'),index,Math.floor(Math.random()*2**32))
+    const after=importDesktop(['FUUB1',...values].join(' '))
+    const parts={}
+    for(const id of ['A','B']){
+      parts[id]={...after.parts[id],legacy:before.parts[id].legacy}
+    }
+    const keys=scope==='everything'?['mix','chorus','reverb','bypass']:
+      scope==='fx'?['chorus','reverb','bypass']:[]
+    const mixOf=s=>Object.fromEntries(keys.map(key=>[key,s[key]]))
+    model.load(parts,mixOf(before))
+    applyMix(mixOf(after))
+    draw()
+  }
+}
 $('copy').onclick=()=>{model.copy(part);draw()}
 $('mode').onchange=sync
 $('split').onchange=()=>{if(!$('split').value||!$('split').checkValidity()) $('split').value=66;sync()}
@@ -380,6 +405,7 @@ $('lesson').onclick=()=>{
   $('lesson').textContent=free?'Return to free play':'Teacher'
   $('steps').hidden=!free
   for(const id of controls) $(id).disabled=!!free
+  for(const button of document.querySelectorAll('[data-dice]')) button.disabled=!!free
 }
 
 $('start').disabled=false
