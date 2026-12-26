@@ -2,6 +2,8 @@
 
 ## 0.4.0 rollout in progress · work/wp01
 
+Move 51950844148 passed AArch64 extraction and emulation. Reproduce Web and MPC on GitHub runners for artifact delivery. Local direct release uploads returned HTTP 401. Release remains a draft pending verified artifacts.
+
 The glibc check rejected Ubuntu 24.04 symbols through 2.38. Build Move with an Ubuntu 20.04 userland for 2.31 compatibility.
 
 Move native passed but Zig AArch64 failed QEMU with SIGSEGV. Rebuild with the GNU cross toolchain used by Schwung and check glibc compatibility. Apple runner 51950664001 active, superseded waiting run cancelled.

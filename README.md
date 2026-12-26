@@ -19,7 +19,14 @@ Give each new session the same prompt after the previous session stops.
 
 > Work on dzwerg/FUUB-DX-1 as the only agent. Read AGENTS.md first. Fetch origin and check open PRs and unmerged work/wp* branches for a newer HANDOFF.md than main, including checkpoints pushed before a PR was opened. Resume the latest active checkpoint, verify its tests, then follow PLAN.md in order. Never restart completed work. Push code, tests and HANDOFF.md together after each small step, aiming for at most 10–15 minutes between pushes. Continue autonomously while capacity permits. Do not start another agent.
 
-## Release candidate · 31 December 2026 target
+## 0.4.0 preview
+
+[Download packages](https://github.com/dzwerg/FUUB-DX-1/releases/tag/v0.4.0-preview) · [Move / Schwung](move/INSTALL.md)
+
+The turquoise die selects one of eight sound families. The red Chaos die
+allows wider variation with attacks up to 0.5 seconds and releases up
+to 3 seconds. Play a new note after rolling. Undo restores the previous
+patch. This release uses the approved rules from 34da569.
 
 [Installation und Geräteprüfungen (Deutsch)](INSTALL-DE.md) · [Test evidence](TESTING.md) · [Desktop](native/INSTALL.md) · [MPC](native/mpc/README.md) · [iOS Simulator](native/ios/INSTALL.md)
 

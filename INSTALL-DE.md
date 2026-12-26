@@ -1,5 +1,7 @@
 # FYUB DX-1 · Installation und Abnahme
 
+[Downloadpakete 0.4.0](https://github.com/dzwerg/FUUB-DX-1/releases/tag/v0.4.0-preview)
+
 ## Web DX-1
 
 [Studio 003 öffnen](https://dzwerg.github.io/FUUB-DX-1/studio/) oder
@@ -29,17 +31,20 @@ DX7-Metadaten gehören nicht zum .fuub-Format.
 ## Würfel in Studio und im nativen Editor
 
 Im freien Spiel ändert der Würfel neben A oder B nur diese Engine.
-**Everything** ändert beide Engines, die Effekte und den A/B-Mix.
+Der türkise Würfel **Everything** wählt eine von acht Klangfamilien.
+Der rote Würfel **Chaos** erlaubt extremere Klänge bei höchstens
+0,5 s Attack und 3 s Release. Beide ändern beide Engines, die Effekte
+und den A/B-Mix.
 **OP** wirkt auf den im Diagramm gewählten Operator, **All OP** auf alle
 sechs der gewählten Engine. Der Würfel an der Algorithmusnummer ändert
 nur die Verschaltung. **Filter** umfasst auch die Filterhüllkurve.
-**LFO** ändert Geschwindigkeit und Tiefe. **FX** schaltet Bypass aus und
-setzt Chorus und Hall. Mit **Undo** jeweils einen Wurf zurücknehmen.
+**LFO** ändert Geschwindigkeit und Tiefe. **FX** würfelt Bypass und
+die Anteile von Chorus und Hall. Mit **Undo** jeweils einen Wurf zurücknehmen.
 Nach der Änderung eine neue Note spielen. Single spielt immer Engine A.
 
 ## Desktop 0.4.0 · Testversionen
 
-Windows und Linux sind enthalten. Der Mac-Build wurde nicht fertig.
+Die Pakete sind Vorschauversionen. Die macOS-Version ist nicht notarisiert.
 
 Jedes Paket in einen neuen Ordner entpacken. Vorhandene Installationen
 und Presets vorher sichern. Für das Plug-in die DAW schließen, das
@@ -50,11 +55,16 @@ als FUUB DX-1 erscheinen. 32-Bit-Audiosamples in der DAW verwenden.
 | Paket | Standalone im entpackten Ordner | Ziel für das Plug-in |
 | --- | --- | --- |
 | Windows x64 | `FuubStandalone.exe` | `C:\Program Files\Common Files\VST3\` oder VST3-Ordner der DAW |
+| macOS Apple Silicon | `./FuubStandalone` | `~/Library/Audio/Plug-Ins/VST3/` |
 | Linux x86-64 | `./FuubStandalone` | `~/.vst3/` |
 
 - Unter Windows kann die Visual-C++-Laufzeit x64 erforderlich sein.
   Linux benötigt X11 und eine kompatible Laufzeit mit GLIBC_2.38 sowie GLIBCXX_3.4.32. Der getestete
-  Linux-Build stammt aus Ubuntu unter WSL.
+  Linux-Build stammt aus Ubuntu 24.04.
+- Unter macOS die vollständige `FuubAU.component` nach
+  `~/Library/Audio/Plug-Ins/Components/` kopieren. Die eingebettete
+  VST3 bleibt darin. Bei einer Sperre durch Gatekeeper auf eine signierte
+  Version warten. Sicherheitseinstellungen unverändert lassen.
 - Im Terminal mit `--self-test` den virtuellen Audiotest aufrufen.
   Für die grafische Oberfläche ohne Argumente starten. `--midi-list`
   listet Geräte auf, `--midi 0` öffnet den ersten Eingang.
@@ -83,10 +93,24 @@ Operator seinen eigenen Würfel. **All OP** betrifft die zugehörige Engine.
 Zum Testen einen Klang speichern, würfeln und Undo drücken. Danach Klang,
 Lautstärke, Splitpunkt und die Anzeige aller Regler vergleichen.
 
-## iOS und AUv3 · ausschließlich Simulator
+## Ableton Move mit Schwung / Move Anything
 
-Das bisherige Simulatorpaket stammt von vor dem Randomizer. Für die
-Würfel muss der aktuelle Quellstand lokal am Mac gebaut werden.
+Das Archiv `fuub-dx-1-module.tar.gz` ist für den Schwung-Modulhost
+mit API v2 bestimmt. Es setzt eine vorhandene kompatible Installation
+voraus. Projekte sichern. Den Ordner `fuub-dx-1` aus dem Archiv unter
+`modules/sound_generators/` ablegen. Schwung neu laden und in einer
+Chain **FUUB DX-1** wählen. Über die Host-Aktionen **Everything**,
+**Chaos** und **Undo** aufrufen. Nach jedem Wurf eine neue Note spielen.
+Details stehen in [move/INSTALL.md](move/INSTALL.md).
+
+## iPhone und iPad mit AUv3
+
+Für echte Geräte ist die IPA **unsigniert**. App und eingebettete
+Erweiterung benötigen jeweils gültige Signaturen und passende Profile.
+Ohne diese lässt sich die IPA nicht direkt installieren. Für einen
+eigenen Xcode-Build unter `native/ios` mit XcodeGen das Projekt erzeugen,
+für beide Targets das eigene Team und eindeutige Bundle-IDs einrichten,
+dann auf ein verbundenes Gerät bauen.
 
 Das ZIP enthält eine arm64-Simulator-App und die eingebettete Erweiterung.
 Es ist keine Geräte-IPA. Auf einem Mac mit Apple Silicon in Xcode einen

@@ -222,12 +222,12 @@ parameter list, file hashes and upstream licenses. The packager extracts
 into a new temporary directory, verifies hashes and runs the extracted
 standalone null-device test and the Steinberg validator before copying the
 archive to its destination. Both passed again with the graphical editor and the updated runtime notes in b29b432. Keep these
-unsigned preview archives outside Git. No release has been tagged.
+unsigned preview archives outside Git. See the 0.4.0 preview release for downloads.
 
 ## MPC install preview
 
 The adapter preserves all 139 original control IDs and Q-Link slots on
-11 pages. It appends 24 non-automatable dice commands and one Undo.
+11 pages. It appends 24 dice commands, Undo and Chaos (all non-automatable).
 The first 139 parameters retain their order. Old states load by stable ID.
 The SDK button actions run at a block boundary. Reset discards pending
 commands and local history. Regenerate the committed graphics with
