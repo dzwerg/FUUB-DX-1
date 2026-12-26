@@ -133,6 +133,10 @@ mobile)
   deviceApp="$root/device/Release-iphoneos/FuubMobile.app"
   test -x "$deviceApp/PlugIns/FuubInstrument.appex/FuubInstrument"
   test -x "$deviceApp/FuubMobile"
+  for bundle in "$deviceApp" "$deviceApp/PlugIns/FuubInstrument.appex"; do
+    test "$(plutil -extract CFBundleShortVersionString raw "$bundle/Info.plist")" = 0.4.0
+    test "$(plutil -extract CFBundleVersion raw "$bundle/Info.plist")" = 2
+  done
   mkdir -p "$root/Payload"
   ditto "$deviceApp" "$root/Payload/FuubMobile.app"
   ditto -c -k --keepParent "$root/Payload" "$root/FUUB-0.4.0-unsigned.ipa"

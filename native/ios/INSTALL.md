@@ -1,4 +1,4 @@
-# FYUB DX-1 · iOS Simulator preview
+# FYUB DX-1 · 0.4.0 iOS Simulator preview
 
 This package is for the arm64 iPhone and iPad simulators in Xcode on
 Apple Silicon. It contains FuubMobile.app and an embedded FuubInstrument
@@ -18,7 +18,7 @@ Audio Unit extension. It cannot be installed on a physical iPhone or iPad.
 
 For a physical device the developer must build and sign the application
 and extension with a valid team, bundle identifiers and provisioning.
-This preview does not include signing credentials or a device IPA.
+The separate unsigned device IPA needs signing for both targets before installation. No credentials are included.
 The automated smoke test exercises the shared AU implementation, its
 factory and view in the containing app. External host discovery, hardware
 MIDI and audio, real multitouch and background recovery still need testing.
