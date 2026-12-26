@@ -2,7 +2,7 @@
 
 ## 0.4.0 rollout in progress · work/wp01
 
-Owner approved full CI including Apple and download packages for the frozen 34da569 sound. Windows and Apple builds started on 03341ef. Linux CI now builds and validates the extracted package. No main merge.
+Owner approved full CI including Apple and download packages for the frozen 34da569 sound. Windows and Apple builds started on 03341ef. Linux CI 51949853552 lacked Xlib.h. Install libx11-dev and Xvfb before configuration. No main merge.
 
 **work/wp01 · PR #2 to main · feature freeze · no merge.** The commit
 containing this file identifies the checkpoint. Fetch origin and check
