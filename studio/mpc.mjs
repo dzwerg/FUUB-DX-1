@@ -103,11 +103,14 @@ function archive(){
       position+=30+filename.length+length
       size+=46+filename.length
     },
+    async flush(writer){
+      if(writer)await writer.write(new Blob(files.splice(0)))
+    },
     finish(){
       const end=new DataView(new ArrayBuffer(22))
       end.setUint32(0,0x06054b50,true)
-      end.setUint16(8,files.length,true)
-      end.setUint16(10,files.length,true)
+      end.setUint16(8,directory.length/2,true)
+      end.setUint16(10,directory.length/2,true)
       end.setUint32(12,size,true)
       end.setUint32(16,position,true)
       return new Blob([...files,...directory,end],{type:'application/zip'})
@@ -115,17 +118,16 @@ function archive(){
   }
 }
 
-function exportMPC(patch){
-  const name='FYUB-'+Date.now().toString(36).toUpperCase()
-  const groups=zones(patch), zip=archive()
+function appendSound(zip,patch,name,prefix,report){
+  const groups=zones(patch)
   let peak=0
   for(const [index,group] of groups.entries()){
-    postMessage({progress:`Sampling ${index+1}/${groups.length}`})
+    report({progress:`${prefix}Sampling ${index+1}/${groups.length}`})
     group.file=name+'-'+String(group.root).padStart(3,'0')
     group.data=sample(patch,group.root)
     for(const x of group.data) peak=Math.max(peak,Math.abs(x))
   }
-  if(!Number.isFinite(peak)||peak<1/65536) return postMessage({error:'No audible samples · check patch'})
+  if(!Number.isFinite(peak)||peak<1/65536) throw Error('No audible samples · '+name)
   // One common gain preserves the relative levels of split parts and keys.
   const gain=Math.min(32,.35/peak)
   for(const group of groups){
@@ -134,8 +136,27 @@ function exportMPC(patch){
     zip.add(name+'/'+group.file+'.wav',wavHeader(rate,bytes.length),bytes)
   }
   zip.add(name+'/'+name+'.xpm',text.encode(program(name,groups)))
-  postMessage({name,zip:zip.finish()})
+}
+
+export async function exportMPC({items,handle},progress=postMessage){
+  const name='FYUB-'+Date.now().toString(36).toUpperCase()
+  const zip=archive(), writer=await handle?.createWritable()
+  try{
+    for(const [i,item] of items.entries()){
+      appendSound(zip,item.state,item.name||name,items.length===1?'':(i+1)+'/'+items.length+' · ',progress)
+      await zip.flush(writer)
+    }
+    const blob=zip.finish()
+    if(!writer)return {name,zip:blob}
+    await writer.write(blob)
+    await writer.close()
+    return {name}
+  }catch(e){
+    await writer?.abort()
+    throw e
+  }
 }
 if(typeof self!=='undefined' && typeof document==='undefined'){
-  self.onmessage=({data})=>exportMPC(data)
+  self.onmessage=({data})=>exportMPC(data).then(result=>postMessage(result),
+    e=>postMessage({error:e.message}))
 }

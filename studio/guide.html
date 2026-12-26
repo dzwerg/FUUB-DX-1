@@ -9,21 +9,25 @@
 <div class="brand"><i></i><h1>FYUB DX-1</h1><strong>DATENZWERGS<br>EDELSCHROTT</strong></div>
 <p>Studio 003 · Browser release candidate</p>
 <h2>Play your first chord</h2>
-<p>Start at low volume. Tap Start audio and hold A, D and G together.
+<p>Start at low volume. Tap Audio and hold A, D and G together.
 On a touch screen use the white keys. W, E, T, Y and U play the black keys.
 When editing a number, leave the input before playing computer keys.
 Escape or Panic clears all voices and effects. After a call or tab change,
 tap Resume audio. If the worklet fails, reload or try the
 <a href="../">classic preview</a> with live FM depth.</p>
 <h2>Record WAV</h2>
-<p>Above the keyboard choose REC WAV, play and let the last note fade.
+<p>In the header choose REC WAV, play and let the last note fade.
 Stop WAV downloads a 16-bit mono WAV at the browser audio rate, including
 effects. Only the instrument is recorded. Keep the tab open. Recording
 stops automatically after ten minutes or 32 Mi samples, whichever comes first.</p>
-<h2>Export to MPC</h2>
-<p>Choose Export to MPC above the keyboard. Studio samples the current
+<h2>Make MPC Pack</h2>
+<p>Open Patch memory and choose a source for Make MPC Pack. Current samples the current
 patch locally, including mode, split, blend and enabled effects. You can
-keep editing while the export runs. Extract the ZIP and copy the whole
+keep editing while the export runs. Category uses the selected factory category.
+User exports occupied local slots. The complete factory bank needs about
+3 GB of free space and can take several minutes. Use a desktop browser
+with a file picker to stream to disk. On memory-limited browsers export
+one category at a time. Extract the ZIP and copy the whole
 folder to your MPC storage. Open the .xpm Keygroup in the MPC Browser.
 Keep all WAV files beside it. The DX-1 plug-in is not required.</p>
 <p>Each mono 44.1 kHz PCM16 sample covers up to three adjacent notes
@@ -32,8 +36,17 @@ of hold and two seconds of release including a short fade. Levels are
 scaled together. Long envelopes and echoes can end early. Playback uses
 finite samples without sustain loops. Save a separate preset for editing.
 Loading on physical MPC hardware still needs confirmation.</p>
-<h2>Learn FM in six steps</h2>
-<p>Choose Teacher. The gold outline marks the control changed by each step. Start with one sine carrier and play the same key after each change. Previous and Next reset the lesson sound so you can compare. Try changing a value yourself. Return to free play restores your parts, selection, effects and part edit history.</p>
+<h2>Factory and User</h2>
+<p>Choose one of 128 sounds by category or step through the bank with the arrows.
+Choose User for the 16 local slots. Store edits in Patch memory before switching.
+Factory sounds leave your MIDI assignments in place.</p>
+<h2>FM Academy</h2>
+<p>Choose Teacher and a language. Play Before and After at the same pitch or use
+the keyboard. The scope scales each waveform to its own peak. The spectrum
+shows frequency from left to right. Change the highlighted setting and play again.
+Mark each lesson understood to save progress on this browser. Exit restores
+your sounds, effects, routing and edit history. The 123 lessons cover all
+32 diagrams. Two satirical extras unlock after the last learning goal.</p>
 <h2>Roll a sound</h2>
 <p>In free play, tap the die beside Engine A or B to change just that part.
 Everything also changes the blend and both effects. OP changes the selected
@@ -62,7 +75,7 @@ a room tail. Bypass clears both delay buffers.</p>
 <h2>Keep and exchange patches</h2>
 <p>Save replaces the chosen browser slot with both parts, mode, split,
 blend, effects and learned controls. Clearing site data removes these slots.
-Enable MIDI after starting audio. Select a Learn target, tap Learn CC and
+Choose MIDI in the header to select one input, all inputs or Off. Select a Learn target, tap Learn CC and
 move a controller. CC64 sustains. Pitch bend spans two semitones each way.
 All input channels share the pedal and bend.</p>
 <p>Use Export .fuub to move both parts and effects into the desktop

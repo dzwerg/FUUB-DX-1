@@ -1,3 +1,4 @@
+import {factory} from './factory.mjs'
 import {gallery,graph,contour,dial} from './panel.mjs'
 import {roll} from '../engine/random.mjs'
 import {importDesktop,exportDesktop,desktopValues} from './desktop.mjs'
@@ -90,10 +91,15 @@ function draw(){
       label.hidden=!targets.includes(label.querySelector('input'))
   }
   $('env').hidden=envType==='op'
-  if(free && index===lessons[lesson].index){
-    const focus=lessons[lesson].focus
-    $('op').querySelector('[data-key="'+focus+'"]').classList.add('cue')
-    if(envType==='op') $('plot').querySelector('[title="'+focus[0].toUpperCase()+focus.slice(1)+'"]')?.classList.add('cue')
+  document.querySelectorAll('.cue').forEach(el=>el.classList.remove('cue'))
+  if(free){
+    const step=lessons[lesson],focus=step.focus
+    if(index===step.index&&part==='A'){
+      $('op').querySelector('[data-key="'+focus+'"]')?.classList.add('cue')
+      if(envType==='op') $('plot').querySelector('[title="'+focus[0].toUpperCase()+focus.slice(1)+'"]')?.classList.add('cue')
+    }
+    $('filter').querySelector('[data-key="'+focus+'"]')?.classList.add('cue')
+    $(focus==='algorithm'?'algo':focus==='velocity'?'listenB':focus)?.classList.add('cue')
   }
   sync()
 }
@@ -157,6 +163,8 @@ window.addEventListener('blur',panic)
 document.onvisibilitychange=()=>{if(document.hidden) panic()}
 window.onpagehide=panic
 function resetAudio(){
+  cancelAnimationFrame(frame)
+  analyser=null
   panic()
   if(take) finishTake(true)
   if(node){
@@ -194,6 +202,7 @@ $('start').onclick=async()=>{
       node.onprocessorerror=resetAudio
       node.port.onmessage=audioChunk
       node.connect(ctx.destination)
+      if(free)visualize()
       sync()
     }
     ctx.onstatechange=()=>{
@@ -266,13 +275,46 @@ function performanceState(){
 }
 function applyState(state){
   panic()
-  model.load(state.parts)
+  const {parts,links:oldLinks,version,...before}=performanceState()
+  model.load(state.parts,before)
   links=state.links
   learning=null
   for(const id of ['mode','split','mix','chorus','reverb']) $(id).value=state[id]
   $('bypass').setAttribute('aria-pressed',state.bypass)
   draw()
 }
+const category=$('category'), sound=$('sound')
+for(const group of ['Factory',...new Set(factory.map(x=>x.category)),'User'])
+  category.add(new Option(group,group))
+function listSounds(){
+  sound.replaceChildren(new Option('Choose preset',''))
+  if(category.value==='User'){
+    for(let i=1;i<=16;i++) sound.add(new Option('User '+String(i).padStart(2,'0'),i))
+  }else for(const item of factory){
+    if(category.value==='Factory'||item.category===category.value)
+      sound.add(new Option(String(item.number).padStart(3,'0')+' · '+item.name,item.number))
+  }
+}
+function selectSound(){
+  if(!sound.value||free)return
+  if(category.value==='User'){
+    $('slot').value=sound.value
+    $('load').click()
+    $('soundInfo').textContent=$('message').textContent
+  }else{
+    const voice=factory[+sound.value-1]
+    applyState({...voice.state,links})
+    $('soundInfo').textContent=voice.category+' · '+voice.state.mode
+  }
+}
+category.onchange=listSounds
+sound.onchange=selectSound
+for(const [id,d] of [['prevSound',-1],['nextSound',1]]) $(id).onclick=()=>{
+  const n=sound.length-1
+  sound.selectedIndex=sound.selectedIndex?1+(sound.selectedIndex-1+d+n)%n:d>0?1:n
+  selectSound()
+}
+listSounds()
 $('save').onclick=()=>{
   try{
     localStorage.setItem(slot(),JSON.stringify(performanceState()))
@@ -313,21 +355,37 @@ const midi=midiInput(send,(cc,value)=>{
     $(id).dispatchEvent(new Event('input'))
   }
 })
+const midiIn=$('midiIn')
+let access
+function closePorts(){
+  $('ports').hidden=true
+  $('midi').setAttribute('aria-expanded','false')
+}
+function bindPorts(){
+  for(const port of access.inputs.values())
+    port.onmidimessage=midiIn.value==='*'||midiIn.value===port.id?
+      e=>midi.receive(port.id,e.data):null
+  $('midiInfo').textContent=access.inputs.size+' MIDI inputs'
+}
+function refreshPorts(){
+  const choice=midiIn.value||'*'
+  midiIn.replaceChildren(new Option('All inputs','*'),new Option('Off','-'))
+  for(const port of access.inputs.values()) midiIn.add(new Option(port.name||port.id,port.id))
+  midiIn.value=choice
+  if(!midiIn.value)midiIn.value='-'
+  bindPorts()
+}
+midiIn.onchange=()=>{panic();bindPorts();closePorts()}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ports'))closePorts()})
 $('midi').onclick=async()=>{
+  if(!$('ports').hidden)return closePorts()
+  $('ports').hidden=false
+  $('midi').setAttribute('aria-expanded','true')
   try{
-    const access=await navigator.requestMIDIAccess()
-    const bind=()=>{
-      for(const port of access.inputs.values())
-        port.onmidimessage=e=>midi.receive(port.id,e.data)
-      message(access.inputs.size+' MIDI inputs')
-    }
-    access.onstatechange=e=>{
-      if(e.port.state==='disconnected') panic()
-      bind()
-    }
-    bind()
-    $('midi').disabled=true
-  }catch{message('MIDI unavailable or permission denied')}
+    access??=await navigator.requestMIDIAccess()
+    access.onstatechange=()=>{panic();refreshPorts()}
+    refreshPorts()
+  }catch{ $('midiInfo').textContent='MIDI unavailable or permission denied' }
 }
 $('learn').onclick=()=>{
   learning=$('target').value
@@ -413,16 +471,36 @@ rec.onclick=async()=>{
   rec.setAttribute('aria-pressed','true')
   send('record')
 }
-mpc.onclick=()=>{
+function packItems(){
+  const source=$('packSource').value
+  if(source==='current')return [{state:performanceState()}]
+  if(source==='user'){
+    const items=[]
+    for(let i=1;i<=16;i++){
+      const json=localStorage.getItem('fuub.studio.v1.'+i)
+      if(json)items.push({name:'User-'+i,state:restore(json)})
+    }
+    return items
+  }
+  return factory.filter(x=>source==='all'||category.value===x.category)
+    .map(x=>({name:String(x.number).padStart(3,'0')+'-'+x.name.replaceAll(' ','-'),state:x.state}))
+}
+mpc.onclick=async()=>{
   let worker
   const finish=text=>{
     worker?.terminate()
+    $('cancelPack').hidden=true
     rec.disabled=mpc.disabled=false
     capture.textContent=text
   }
   try{
-    const patch=performanceState()
+    const items=packItems()
+    if(!items.length)return finish('Choose a category or save a user sound first')
     rec.disabled=mpc.disabled=true
+    const handle=items.length>1&&window.showSaveFilePicker?
+      await showSaveFilePicker({suggestedName:'FYUB-MPC.zip'}):null
+    $('cancelPack').hidden=false
+    $('cancelPack').onclick=()=>finish('Export cancelled')
     capture.textContent='Sampling…'
     worker=new Worker(new URL('./mpc.mjs',import.meta.url),{type:'module'})
     worker.onerror=()=>finish('MPC export failed')
@@ -430,52 +508,168 @@ mpc.onclick=()=>{
       if(data.error) return finish(data.error)
       if(data.progress) capture.textContent=data.progress
       else {
-        downloadFile(data.name+'.zip',data.zip)
+        if(data.zip)downloadFile(data.name+'.zip',data.zip)
         finish('Unzip · load the .xpm')
       }
     }
-    worker.postMessage(patch)
+    worker.postMessage({items,handle})
   }catch{finish('Check settings and browser support')}
 }
 $('bank').onclick=()=>download(true)
 $('export').onclick=()=>download(false)
 
-function showLesson(){
+const local=(key,fallback)=>{try{return localStorage.getItem('fyub.academy.'+key)??fallback}catch{return fallback}}
+const persist=(key,value)=>{try{localStorage.setItem('fyub.academy.'+key,value)}catch{}}
+const completed=new Set(local('done','').split(',').map(Number).filter(x=>Number.isInteger(x)&&x>=1&&x<=lessons.length))
+let language=Number(local('lang','0'))||0, variant=1, analyser,frame,preview
+if(![0,1,2].includes(language))language=0
+$('language').selectedIndex=language
+const tr=(...labels)=>labels[language]
+const chapters=[
+  [1,'Schwingungen','Waves','Mga alon',
+   'Spiele beide Beispiele. Links siehst du die Welle, rechts die Frequenzen von tief nach hoch.',
+   'Play both examples. See the wave on the left and frequencies from low to high on the right.',
+   'Pakinggan ang dalawa. Nasa kaliwa ang alon at nasa kanan ang dalas mula mababa hanggang mataas.'],
+  [13,'Signalweg','Signal path','Ruta ng tunog',
+   'Lies von oben nach unten. Träger gehen zum Ausgang. Modulatoren verschieben die Phase und erzeugen zusätzliche Töne, die Seitenbänder.',
+   'Read down the diagram. Carriers reach the output. Modulators shift phase, producing extra tones called sidebands.',
+   'Basahin pababa. Carrier ang papunta sa labasan. Binabago ng modulator ang phase kaya may dagdag na tonong tinatawag na sideband.'],
+  [25,'Verhältnisse','Ratios','Mga proporsiyon',
+   'Ratio multipliziert die Tastenfrequenz. Erste Seitenbänder liegen bei Summe und absoluter Differenz von Träger und Modulator.',
+   'Ratio multiplies the key frequency. First sidebands occur at the sum and absolute difference of carrier and modulator frequencies.',
+   'Minumultiplika ng ratio ang dalas ng tecla. Ang unang sideband ay nasa suma at laki ng diperensya ng dalawang dalas.'],
+  [34,'Hüllkurven','Envelopes','Hugis ng lakas',
+   'ADSR beschreibt Anstieg, Abfall, Haltepegel und Ausklang. Am DX7 setzt du vier Zielpegel und vier Raten. Höhere Rate bedeutet schneller.',
+   'ADSR means rise, decay, held level and release. On a DX7 set four target levels and four rates. Higher rates move faster.',
+   'Ang ADSR ay pagtaas, pagbaba, antas habang hawak at paghina sa pagbitaw. Sa DX7 may apat na antas at apat na bilis. Mas mataas ang rate, mas mabilis.'],
+  [49,'Algorithmen','Algorithms','Mga algoritmo',
+   'Verfolge die Pfeile. OUT nennt die Träger. Schalte zum Nachbauen zuerst alle Modulatoren leise und öffne dann einen nach dem anderen.',
+   'Trace the arrows. OUT lists carriers. To recreate a patch, mute all modulators first and raise them one by one.',
+   'Sundan ang mga palaso. Carrier ang nasa OUT. Patahimikin ang mga modulator at isa-isang palakasin para buuin muli ang tunog.'],
+  [81,'Instrumente','Instruments','Mga instrumento',
+   'Baue den Klang selbst nach. Wähle den Algorithmus, stimme die Träger, forme zuerst den Anschlag und dann den gehaltenen Klang.',
+   'Rebuild the voice. Choose its algorithm, tune the carriers, then shape the attack and the held tone separately.',
+   'Buuin muli ang tunog. Piliin ang algoritmo, itono ang carrier, saka hubugin ang simula at ang mahabang tono nang hiwalay.'],
+  [100,'Anschlag und Effekte','Velocity and effects','Diin at epekto',
+   'Hier wirkt Anschlag auf die Lautstärke. Am DX7 kann er einzelne Operatoren steuern. Die Filter und Audioeffekte sind Erweiterungen dieses Instruments.',
+   'Velocity here controls volume. A DX7 can apply it per operator. These filters and audio effects are extensions specific to this instrument.',
+   'Dito, lakas ang epekto ng diin. Sa DX7 puwede ito sa bawat operator. Dagdag dito ang mga filter at epekto.'],
+  [113,'Zwei Engines','Two engines','Dalawang makina',
+   'Ein DX7 spielt einen Klang. Hier kannst du zwei kombinieren. Teste Split auch mit einer externen Tastatur unter MIDI 60.',
+   'A DX7 plays one patch. Here you can combine two. Try Split below MIDI 60 on an external keyboard too.',
+   'Iisang patch ang DX7. Dito puwedeng pagsamahin ang dalawa. Subukan din ang Split sa ibaba ng MIDI 60 gamit ang panlabas na teklado.']
+]
+function describe(){
+  const chapter=chapters.filter(c=>c[0]<=lesson+1).at(-1)
+  $('chapter').textContent=chapter[1+language]+' · '+chapter[4+language]
+  $('bonus').hidden=completed.size!==lessons.length
+  const item=lessons[lesson]
+  $('step').textContent=item.title
+  $('hint').textContent=item.text[language]
+  $('back').textContent=tr('Zurück','Back','Balik')
+  $('next').textContent=tr('Weiter','Next','Sunod')
+  $('done').textContent=(completed.has(lesson+1)?'✓ ':'')+tr('Verstanden','Understood','Nauunawaan')+' · '+completed.size+'/'+lessons.length
+  $('lesson').textContent=tr('Beenden','Exit','Lumabas')
+  $('listenA').textContent='▶ '+tr('Vorher','Before','Bago')
+  $('listenB').textContent='▶ '+tr('Nachher','After','Pagkatapos')
+  $('listenA').setAttribute('aria-pressed',variant===0)
+  $('listenB').setAttribute('aria-pressed',variant===1)
+  $('next').disabled=lesson===lessons.length-1
+  $('back').disabled=lesson===0
+  $('lessonList').selectedIndex=lesson
+  $('axes').textContent=tr('Zeit · Frequenz','Time · Frequency','Oras · Dalas')+' · '+(ctx?(780000/ctx.sampleRate).toFixed(1)+' ms / 0–'+(390*ctx.sampleRate/4096000).toFixed(1)+' kHz':'')
+}
+lessons.forEach((s,i)=>$('lessonList').add(new Option(String(i+1).padStart(3,'0')+' · '+s.title,i)))
+function showLesson(which=1){
+  clearTimeout(preview)
   panic()
-  const step=lessons[lesson]
+  variant=which
+  const step=lessons[lesson],s=step.variants[variant].state
   model=editor()
-  model.replace('A',step.patch)
+  model.load(s.parts)
   part='A'
   index=step.index
   envType='op'
-  $('mode').value='Single'
-  $('bypass').setAttribute('aria-pressed','true')
-  $('step').textContent=(lesson+1)+' / '+lessons.length+' · '+step.title
-  $('hint').textContent=step.text
-  $('next').disabled=lesson===lessons.length-1
-  $('back').disabled=lesson===0
+  applyMix({mode:s.mode,split:s.split,mix:s.mix,chorus:s.chorus,reverb:s.reverb,bypass:s.bypass})
+  describe()
   draw()
+  persist('position',lesson)
 }
+function visualize(){
+  if(!free||!node)return
+  describe()
+  if(!analyser){
+    analyser=ctx.createAnalyser()
+    analyser.fftSize=4096
+    analyser.smoothingTimeConstant=.48
+    node.connect(analyser)
+  }
+  const time=new Float32Array(analyser.fftSize),bins=new Uint8Array(analyser.frequencyBinCount)
+  const canvas=$('wave'),g=canvas.getContext('2d')
+  function plot(){
+    if(!free||!analyser)return
+    analyser.getFloatTimeDomainData(time)
+    analyser.getByteFrequencyData(bins)
+    g.fillStyle='#10171d'
+    g.fillRect(0,0,800,126)
+    g.strokeStyle='#70efda'
+    g.beginPath()
+    let peak=.001
+    for(let i=0;i<780;i++)peak=Math.max(peak,Math.abs(time[i]))
+    for(let i=0;i<390;i++)g.lineTo(i,63-55*time[i*2]/peak)
+    g.stroke()
+    g.fillStyle='#ff9157'
+    for(let i=0;i<390;i++){
+      const h=bins[i]*.42
+      g.fillRect(410+i,117-h,1,h)
+    }
+    frame=requestAnimationFrame(plot)
+  }
+  cancelAnimationFrame(frame)
+  plot()
+}
+async function listen(which){
+  if(!node||ctx.state!=='running')await $('start').onclick()
+  if(!free||!node)return
+  showLesson(which)
+  send('on','example',60,lessons[lesson].variants[which].velocity)
+  preview=setTimeout(()=>send('off','example'),1300)
+}
+$('listenA').onclick=()=>listen(0)
+$('listenB').onclick=()=>listen(1)
+$('language').onchange=e=>{language=e.target.selectedIndex;persist('lang',language);describe()}
+$('lessonList').onchange=e=>{lesson=e.target.selectedIndex;showLesson()}
 $('back').onclick=()=>{lesson--;showLesson()}
 $('next').onclick=()=>{lesson++;showLesson()}
+$('done').onclick=()=>{
+  completed.add(lesson+1)
+  persist('done',[...completed].join(','))
+  describe()
+}
 $('lesson').onclick=()=>{
-  const controls=['A','B','mode','split','mix','copy','save','load','openDesktop','saveDesktop','learn','import','chorus','reverb','bypass']
+  const controls=['copy','save','load','openDesktop','saveDesktop','learn','import']
   if(!free){
-    free={model,part,index,envType,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
-    lesson=0
+    free={model,part,index,envType,settings:performanceState()}
+    lesson=Math.max(0,Math.min(lessons.length-1,parseInt(local('position','0'),10)||0))
     showLesson()
+    visualize()
   }else{
+    clearTimeout(preview)
+    cancelAnimationFrame(frame)
+    if(analyser&&node)node.disconnect(analyser)
+    analyser=null
     panic()
     model=free.model
     part=free.part
     index=free.index
     envType=free.envType
-    $('mode').value=free.mode
-    $('bypass').setAttribute('aria-pressed',free.bypass)
+    const {parts,links,version,...settings}=free.settings
+    applyMix(settings)
     free=null
+    $('lesson').textContent='Teacher'
     draw()
   }
-  $('lesson').textContent=free?'Return to free play':'Teacher'
+  $('sounds').hidden=!!free
   $('steps').hidden=!free
   for(const id of controls) $(id).disabled=!!free
   for(const button of document.querySelectorAll('[data-dice]')) button.disabled=!!free

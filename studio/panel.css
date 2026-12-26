@@ -10,7 +10,6 @@ header{margin-bottom:18px;flex-wrap:wrap}
 h1{font-size:clamp(25px,3.2vw,40px);margin:0;letter-spacing:-1px;line-height:1}
 .brand strong{letter-spacing:1.6px;font-size:12px;line-height:1.3}
 .brand strong::first-line{color:var(--dim)}
-.vent{flex:1;background:repeating-linear-gradient(90deg,#14191f 0 4px,transparent 5px 9px);height:27px}
 button,input,select{min-width:0;color:inherit;font:inherit;accent-color:var(--light)}
 button,select,summary,label,small,h2{font:bold 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.8px}
 button,select{background:linear-gradient(#454e57,#252b31);border:1px solid #090e11;border-radius:4px;padding:0 14px;min-height:40px;box-shadow:inset 0 1px #ffffff38,0 2px 2px #0008;cursor:pointer}
@@ -106,7 +105,6 @@ article h2{color:var(--a);margin-top:24px}
   .rack{display:block}
   .operator{margin-top:12px}
   #graph{height:202px}
-  .vent{display:none}
   .brand{width:100%}
   #filter{grid-template-columns:repeat(4,minmax(0,1fr))}
   #filter label{grid-row:auto}
@@ -172,3 +170,28 @@ article h2{color:var(--a);margin-top:24px}
   .fx button{grid-area:auto}
 }
 [data-dice=chaos]{--light:#ff6262;color:var(--light);border-color:currentColor}
+.brand{margin-right:auto}
+.ports{position:relative}
+#ports{position:absolute;top:calc(100% + 6px);left:0;z-index:8;width:min(264px,82vw);padding:12px;background:#141a20;border:1px solid var(--a);border-radius:6px;box-shadow:0 6px 16px #0009}
+#midiIn{display:block;width:100%;margin:6px 0}
+#sounds{gap:7px;margin-bottom:8px}
+#sound{color:var(--a);min-width:min(235px,100%)}
+.pack{margin-top:12px}
+@media(max-width:680px){
+  header button,header #start,#sounds button{padding:0 8px;min-height:44px}
+  #sounds{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
+  #category,#soundInfo{grid-column:1/-1}
+  #sound{min-width:0;width:100%;padding:0 4px}
+  #ports{position:fixed;left:5vw;top:20vh;width:90vw}
+}
+.experiment{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin-top:12px}
+#step{color:var(--a)}
+#hint{line-height:1.45;margin:6px 0}
+#wave{width:100%;display:block;background:var(--ink)}
+#axes{color:var(--dim)}
+#lessonList{width:min(310px,100%)}
+.cue{outline:2px solid #ffc06d;outline-offset:2px}
+@media(max-width:720px){.experiment{grid-template-columns:minmax(0,1fr)}}
+#bonus{margin-top:16px;border:1px dashed var(--b);padding:16px;line-height:1.55}
+#bonus strong{color:var(--b)}
+#bonus div{color:var(--a);font:bold 15px/1.6 monospace;text-align:center}
