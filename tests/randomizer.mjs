@@ -45,8 +45,8 @@ for(const ratio of [1,1.375]){
 // Force both endpoints, including silent patches and identical layers.
 for(const high of [false,true]){
   const values=start.slice()
-  rules(9,0,0,(k,v)=>values[k]=v,n=>high?n-1:0)
-  const env=high?[60,60,1,60]:[0,0,0,0]
+  rules(9,0,0,(k,v)=>values[k]=v,n=>high||n===8?n-1:0)
+  const env=high?[.5,60,1,3]:[0,0,0,0]
   const op=high?[1,64,20000,1]:[0,.001,.001,0]
   const part=high?[32,1,20000,20000,1,1,1,8,40,8]:[1,0,0,0,0,0,0,-8,0,0]
   part.push(...env,...env)

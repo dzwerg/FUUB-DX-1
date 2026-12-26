@@ -476,9 +476,9 @@ seeded rolls and a per-roll playbackStats read reported zero events
 over 62.08 s. No individual trigger could be isolated. The two events
 in each combined-rate run remain a known high-load limitation.
 
-## Musical Everything · comparison with 9c6f160
+## Historical musical Everything · comparison with 9c6f160
 
-Run `node tests/musical-random.mjs`. For 1,000 seeded rolls the test
+At 89ad6da, for 1,000 seeded rolls the test
 cycles Single A, Split B and Dual at C4 and renders the first 200 ms
 at 48 kHz through the effects. It checks finite output, peaks between
 0.001 and 1, OP1 tuning, ratio diversity and the spread of brightness.
@@ -499,3 +499,58 @@ The latter permits deeper filter sweeps and more frequent LFO motion.
 Longer secondary envelopes, chorus up to 48% and reverb up to 55%
 add space. The static supporting filter and unity VCA remain intact.
 The measurements describe the sampled notes and do not rate musical taste.
+
+## Balanced dice · audio comparison against 89ad6da
+
+Run from the root with Node and NumPy on a little-endian host.
+
+```sh
+node tests/musical-random.mjs
+node scripts/render-dice.mjs > /tmp/dice.f32
+python tests/analyze-dice.py < /tmp/dice.f32
+```
+
+For a reference run pass the absolute path of the old engine/random.mjs
+from a checkout to the renderer and --reference to the analyzer. The
+reference uses the same DSP. Each stream contains 1,000 Everything and
+1,000 Chaos patches with identical seed schedules. For each patch the
+48 kHz Dual render includes the actual effects and bypass, a fresh C3
+for 128 ms, then a fresh C4 for 256 ms plus 128 ms after key-up.
+The separate JS test also covers Single A and Split B plus all 16
+Chaos envelopes. The other eight dice retain their old ranges.
+
+| Audio metric | Everything before → after | Chaos before → after |
+| --- | ---: | ---: |
+| C4 peak above −60 dBFS | 100 → 100% | 88.5 → 99.4% |
+| Median power centroid | 1548 → 361 Hz | 13654 → 1174 Hz |
+| Centroid above 4 kHz | 3.8 → 0.3% | 98.7 → 8.3% |
+| Majority of power outside harmonic grid | 13.6 → 8.2% | 96 → 44.5% |
+| Persistent narrow high peak | 0.1 → 0% | 4.9 → 0.5% |
+| Dominant FFT bin changes on octave jump | 98.5 → 99.1% | 64.7 → 92.4% |
+| Median late vs early RMS | +1.44 → −0.93 dB | +2.42 → +4.89 dB |
+| Median tail vs late RMS | −4.13 → −3.77 dB | −0.04 → −2.22 dB |
+
+The Hann FFT grid allows ±18 Hz around multiples of C3, including
+octave-down bass. The narrow peak test looks for a dominant bin above
+2 kHz carrying over 25% of power in both halves of the held C4 within
+one bin. RMS compares the first and last 2048 held samples and the final
+2048 release samples. No clipping or non-finite samples occurred.
+These are indicators of brightness, pitch response and whistling.
+They cannot classify perceived timbre or establish accurate tuning.
+
+| Shared family | Count | Median centroid Hz | Median late/early dB |
+| --- | ---: | ---: | ---: |
+| Warm | 123 | 343 | +1.8 |
+| Analog | 121 | 315 | −4.7 |
+| Bass | 127 | 209 | −0.7 |
+| Pad | 125 | 272 | +6.0 |
+| Lead/pluck | 126 | 415 | −3.3 |
+| Percussion | 126 | 363 | −52.7 |
+| Bell | 126 | 1005 | −1.1 |
+| Texture | 126 | 1019 | +2.5 |
+
+Everything chooses one family uniformly per patch. Chaos leaves a 1/8
+chance per layer for extreme synthesis settings. All Chaos operator,
+VCA and filter attacks are at most 500 ms and releases at most 3 s.
+Effects can continue ringing after envelope release. Manual controls
+and preset import retain the original ranges.

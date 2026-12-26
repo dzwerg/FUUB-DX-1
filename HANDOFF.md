@@ -8,7 +8,9 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WIP work/wp01. Compare rendered patches with 89ad6da, balance eight musical families and tame Chaos attack, release and feedback. No DSP or UI edits.
+WEB work/wp01. Balanced eight Everything families and bounded Chaos envelopes. Compared 1000 renders per die to 89ad6da using scripts/render-dice.mjs and tests/analyze-dice.py. See TESTING.md. Scope, endpoint, musical and Chromium UI tests passed. Publish Pages then sync generated native and MPC rules.
+
+## Previous musical tuning checkpoint
 
 WEB Everything tuning ready. 1000 renders passed and 1000 seeded Chaos patches matched 9c6f160 exactly. See TESTING.md. WEB a165eab deployed first on gh-pages 4383357, run 51948254318.
 Verified live random.mjs byte for byte. Regenerated native/random.hpp
