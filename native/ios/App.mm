@@ -170,7 +170,11 @@
     self.window.rootViewController = [Keyboard new];
     [self.window makeKeyAndVisible];
 #if TARGET_OS_SIMULATOR
-    if ([NSProcessInfo.processInfo.arguments containsObject:@"--probe"]) probeSimulator();
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--probe"]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            probeSimulator(self.window.rootViewController.view);
+        });
+    }
 #endif
     return YES;
 }

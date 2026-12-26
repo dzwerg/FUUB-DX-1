@@ -231,3 +231,21 @@ undo, edit one level and reject bad checksums and out-of-range data.
 
 ## Native routing browser
 Press ALGORITHM on the active engine to see all 32 diagrams. Colored squares feed the output. The square with a dark center is the feedback source. Pick a tile to apply it or Close to cancel. The keyboard and engine selector remain active.
+
+## Extracted Windows editor smoke test
+
+From an x64 Visual Studio developer prompt at the repo root, set SDK
+to the pinned SDK path, BUILD to the Release build directory and PLUGIN
+to the absolute path of the **inner** extracted
+Fuub.vst3/Contents/x86_64-win/Fuub.vst3 file.
+
+```bat
+cl /std:c++17 /EHsc /MD /O2 /DNDEBUG /I"%SDK%" tests\winview.cpp /Fo"%BUILD%\winview.obj" /Fe"%BUILD%\winview.exe" /link /LIBPATH:"%BUILD%\lib\Release" sdk.lib sdk_hosting.lib sdk_common.lib base.lib pluginterfaces.lib user32.lib ole32.lib
+"%BUILD%\winview.exe" "%PLUGIN%"
+```
+
+This loads the built module in a disposable Win32 parent, checks both
+1140 and 798 pixel editor widths, edits B independently, maps and
+unlinks CC74 on channel 3, then closes the child and unloads the DLL.
+Use the complete bundle when installing. No DAW registration is needed
+for this smoke test.

@@ -341,3 +341,7 @@ Windows 51877053278 passed at 1028×710 and 844×511. Windows MSVC and WSL GCC e
 ## Studio input regression
 
 New Chrome tests reproduced collapsed chords when KeyboardEvent.code was empty and a dial gesture that failed to commit after rejected capture. Fixed note IDs and release, plus drag tracking outside the handle. Chrome 159 passed the new tests, touch cancel, restart, Classic, Studio file and MIDI tests, Teacher, open memory widths and operator hit tests for all 32 diagrams at 320 px. Full Node suite except the separate benchmark passed including exact c9eedba sample comparisons. Regenerated routing and native definitions matched. No changes to the DSP or preset format.
+
+## Verified Pages 2a155b9 and extracted VST3 and Simulator binaries
+
+Pages deploy 51878092717 succeeded. HTTPS responses for all 22 assets matched the published Git blobs and 485be95. Both the extracted Web ZIP and public site passed all five Python checks in Chrome 159 including the new keyboard and pointer cases. Extracted Windows VST3 passed tests/winview.cpp at widths 1140 and 798. Standalone --gui-test in a temporary profile verified actual slot confirmation, load and undo. Apple 51877572012 passed AU validation and both Simulator launches from the ZIP, AUv3 factory, resize, 138 controls, events and audio at 44100/48000. No physical tests.

@@ -4,6 +4,18 @@
 #include <algorithm>
 #import <CoreAudioKit/CoreAudioKit.h>
 
+// Render the parent layer so a scroll view's bounds origin and insets
+// participate in the composition, just as they do in a host.
+static bool captureScreen(UIView *view, NSString *name) {
+    [view layoutIfNeeded];
+    UIGraphicsImageRenderer *renderer=[[UIGraphicsImageRenderer alloc] initWithBounds:view.bounds];
+    NSData *png=[renderer PNGDataWithActions:^(UIGraphicsImageRendererContext *ctx) {
+        [view.layer renderInContext:ctx.CGContext];
+    }];
+    NSString *folder=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents"];
+    return [png writeToFile:[folder stringByAppendingPathComponent:name] atomically:YES];
+}
+
 static NSString *checkUnit(double rate) {
     NSError *error = nil;
     AudioComponentDescription desc = {kAudioUnitType_MusicDevice,'Fdx1','Fuub',0,0};
@@ -13,23 +25,26 @@ static NSString *checkUnit(double rate) {
     if (rate==44100) {
         CGRect bounds=UIScreen.mainScreen.bounds;
         DXViewport *panel=[[DXViewport alloc] initWithUnit:unit];
-        panel.frame=bounds;
+        UIView *host=[[UIView alloc] initWithFrame:bounds];
+        host.backgroundColor=UIColor.blackColor;
+        panel.frame=host.bounds;
+        [host addSubview:panel];
         [panel layoutIfNeeded];
         UIView *surface=[panel.delegate viewForZoomingInScrollView:panel];
         if (!surface || std::abs(CGRectGetMidX(surface.frame)-CGRectGetMidX(panel.bounds))>1 ||
             std::abs(CGRectGetMidY(surface.frame)-CGRectGetMidY(panel.bounds))>1 ||
             surface.frame.size.width>bounds.size.width+1 || surface.frame.size.height>bounds.size.height+1)
             return @"panel fit";
-        UIGraphicsImageRenderer *renderer=[[UIGraphicsImageRenderer alloc] initWithBounds:bounds];
-        NSData *png=[renderer PNGDataWithActions:^(UIGraphicsImageRendererContext *ctx) {
-            [panel.layer renderInContext:ctx.CGContext];
-        }];
-        NSString *file=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/panel.png"];
-        if (![png writeToFile:file atomically:YES]) return @"panel capture";
+        if (!captureScreen(host,@"panel.png")) return @"panel capture";
     }
     PatchEditor *editor = [[PatchEditor alloc] initWithStyle:UITableViewStyleInsetGrouped];
     editor.unit = unit;
     [editor loadViewIfNeeded];
+    if (rate==44100) {
+        UINavigationController *page=[[UINavigationController alloc] initWithRootViewController:editor];
+        page.view.frame=UIScreen.mainScreen.bounds;
+        if (!captureScreen(page.view,@"values.png")) return @"values capture";
+    }
     NSInteger address = 0;
     for (NSInteger page=0;page<3;page++) {
         editor.section.selectedSegmentIndex = page;
@@ -94,7 +109,8 @@ static void reportProbe(NSString *result) {
     [result writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
 
-static void probeSimulator() {
+static void probeSimulator(UIView *keyboard) {
+    if (!captureScreen(keyboard,@"keyboard.png")) { reportProbe(@"keyboard capture"); return; }
     NSString *failure = checkUnit(44100) ?: checkUnit(48000);
     if (failure) { reportProbe(failure); return; }
     // Exercise the extension principal class in-process, without the
