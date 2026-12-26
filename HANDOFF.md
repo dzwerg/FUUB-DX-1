@@ -1,6 +1,6 @@
 # FYUB DX-1 | Release handoff
 
-## MPC 0.4.1 performance test build · work/wp01 · PR #2
+## MPC 0.4.1 owner approval · work/wp01 · PR #2
 
 Baseline cc3c2ff. Only the MPC wrapper and its private renderer changed.
 See [measurements and reproduction](native/mpc/PERFORMANCE.md). SDK 1.2
@@ -10,9 +10,11 @@ renders byte-identical across desktop and emulated ARM. 96 stress cases,
 ASan/UBSan, dice, Undo and preset tests passed. SDK host had zero failures
 and one ARM64 QEMU timing warning. Test archive fuub-dx-1-0.4.1-mpc.zip
 in /workspace/MPC-Tests, SHA-256 e34e1ba34b317ea26368ca3b18a62b826c92d5182feb72f4b01718fe44d59e66.
-No hardware installation, release replacement or merge. Next owner check
-on Live II with identical presets at 16 Single and 8 Dual, held and
-overlapping releases, target below 70% without dropouts. Keep full rate.
+Owner approved the tested 0.4.1 ZIP on MPC Live II. Previously 2–3 Single
+notes used 80–90% CPU. Now 6–8 Dual notes play, with brief peaks above
+90% during overlapping releases. The 70% target was exceeded and no new
+Single limit was reported. Next update documentation and checksums, then
+verify this exact archive in draft 498417122. No rebuild or merge.
 
 
 ## Win32 standalone input follow-up · work/wp01 · PR #2
