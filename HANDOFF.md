@@ -170,3 +170,6 @@ predates these changes and is excluded from the randomizer delivery.
   and [native build instructions](native/README.md). Local Windows workspace
   dependencies live outside Git under ../vst, ../ma and ../mpcsdk.
   Do not apply the superseded local stash from before 21abb01.
+
+## MPC performance · work/wp01 · baseline cc3c2ff
+Next: benchmark Single 16 and Dual 8 with releases against the unchanged shared renderer, then isolate MPC optimizations. Hardware verification remains with owner.
