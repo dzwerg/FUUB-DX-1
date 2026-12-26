@@ -57,6 +57,27 @@ for(let i=0;i<32;i++){
   })
 }
 
+// Silence is valid for individual patches. A whole series of inaudible
+// attacks on short notes was a regression even though all samples were finite.
+let audible=0
+for(let i=0;i<16;i++){
+  const values=roll(start,'everything',0,0,(i*2654435761)>>>0)
+  const {parts:{A,B}}=importDesktop(['FUUB1',...values].join(' '))
+  const synth=instrument(A,B,48000)
+  synth.configure('Single',30)
+  synth.on(60)
+  const out=new Float32Array(128)
+  let peak=0
+  for(let block=0;block<75;block++){
+    synth.render(out)
+    for(const sample of out) peak=Math.max(peak,Math.abs(sample))
+  }
+  assert(Number.isFinite(peak))
+  if(peak>.001) audible++
+}
+assert(audible>=12, audible+' of 16 short notes above -60 dBFS')
+console.log('PASS',audible,'of 16 short notes above -60 dBFS')
+
 for(const sr of [44100,48000]){
   const peaks=[]
   for(let i=0;i<2;i++){

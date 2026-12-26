@@ -8,7 +8,7 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WIP work/wp01. Reproduced near silence on 16 short notes. Next adjust the attack draw for operators and amp, retain all endpoints and check short-note peaks before publishing WEB.
+WEB short-note fix. Weighted operator and amp attack scales retain 0–60 s. node tests/randomizer.mjs --web passed. 14 of 16 C4 notes above -60 dBFS in 200 ms at 48 kHz, previously zero. Publish WEB then regenerate native and MPC.
 
 Full-range rules complete on work/wp01. WEB 182a05a published first to
 [Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) via gh-pages 80b67be.
