@@ -4,7 +4,7 @@ Extract the archive into a new folder. Keep the notices. The standalone opens th
 terminal controls and preset exchange. The VST3 includes the same editor.
 On Linux the graphical build requires X11 and the host's IRunLoop.
 The console and batch modes do not open a window.
-Windows and Linux builds target x86-64. macOS targets Apple Silicon. Keep existing versions backed up.
+Windows and Linux builds target x86-64. macOS targets Apple Silicon on macOS 15.5 or later. Keep existing versions backed up.
 
 ## Windows
 
@@ -33,8 +33,8 @@ wait for a signed distribution. Do not disable system security.
 Use `tar -xzf` to extract the archive. From the extracted folder run
 `./FuubStandalone --self-test`, then `./FuubStandalone` for playback.
 Copy the whole Fuub.vst3 directory to `~/.vst3/` and rescan your host.
-Built on Ubuntu with GCC 13.3. Other distributions need compatible libc
-and libstdc++ versions. Test the actual audio route independently.
+Built on Ubuntu with GCC 13.3. The binaries reference GLIBC_2.38 and
+the standalone also references GLIBCXX_3.4.32. Test the actual audio route independently.
 
 ## First play
 

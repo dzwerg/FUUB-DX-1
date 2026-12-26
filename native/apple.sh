@@ -13,6 +13,30 @@ checkout() {
   git -C "$2" checkout -q --detach FETCH_HEAD
   test "$(git -C "$2" rev-parse HEAD)" = "$3"
 }
+# CMake's generic MODULE plist can say APPL and omit the bundle ID.
+# Keep the SDK and OS fields, correct the package identity before signing.
+stage_vst() {
+  local plugin="$1"
+  python3 - "$plugin/Contents/Info.plist" <<'PY'
+from pathlib import Path
+import plistlib, sys
+info=Path(sys.argv[1])
+data=plistlib.loads(info.read_bytes())
+data.update(CFBundlePackageType='BNDL', CFBundleName='Fuub',
+            CFBundleIdentifier='io.github.dzwerg.fuubdx1.vst3',
+            CFBundleVersion='0.3.0', CFBundleShortVersionString='0.3.0')
+info.write_bytes(plistlib.dumps(data))
+PY
+  printf 'BNDL????' > "$plugin/Contents/PkgInfo"
+  codesign --force --sign - "$plugin"
+}
+verify_vst() {
+  local plist="$1/Contents/Info.plist"
+  test "$(plutil -extract CFBundlePackageType raw "$plist")" = BNDL
+  test "$(plutil -extract CFBundleIdentifier raw "$plist")" = io.github.dzwerg.fuubdx1.vst3
+  test "$(plutil -extract CFBundleVersion raw "$plist")" = 0.3.0
+  codesign --verify --deep --strict "$1"
+}
 case "$1" in
 desktop)
   uname -m
@@ -34,6 +58,7 @@ desktop)
   out="$root/FUUB"
   mkdir -p "$out/notices" "$HOME/Library/Audio/Plug-Ins/Components"
   ditto "$build/VST3/Release/Fuub.vst3" "$out/Fuub.vst3"
+  stage_vst "$out/Fuub.vst3"
   cp "$build/Release/FuubStandalone" "$out/"
   cp "$root/ma/LICENSE" "$out/notices/miniaudio.txt"
   cp "$vst/LICENSE.txt" "$out/notices/vst3sdk.txt"
@@ -46,6 +71,7 @@ desktop)
   ditto -c -k --keepParent "$out" "$root/fuub-mac-desktop.zip"
   ditto -x -k "$root/fuub-mac-desktop.zip" "$root/verify"
   staging="$root/verify/FUUB"
+  verify_vst "$staging/Fuub.vst3"
   "$staging/FuubStandalone" --self-test
   node tests/desktop.mjs "$staging/FuubStandalone"
   node tests/native-sysex.mjs "$staging/FuubStandalone"
@@ -74,6 +100,7 @@ au)
   plutil -p "$contents/Info.plist"
   nm -gU "$contents/MacOS/FuubAU" > "$root/au-symbols"
   grep _AUWrapperFactory "$root/au-symbols"
+  stage_vst "$contents/Resources/plugin.vst3"
   codesign --force --sign - "$out/FuubAU.component"
   codesign --verify --deep --strict "$out/FuubAU.component"
   target="$HOME/Library/Audio/Plug-Ins/Components/FuubAU.component"
@@ -81,6 +108,8 @@ au)
   ditto -c -k --keepParent "$out" "$root/fuub-mac-preview.zip"
   ditto -x -k "$root/fuub-mac-preview.zip" "$root/check-au"
   ditto "$root/check-au/FUUB/FuubAU.component" "$target"
+  verify_vst "$root/check-au/FUUB/Fuub.vst3"
+  verify_vst "$target/Contents/Resources/plugin.vst3"
   codesign --verify --deep --strict "$target"
   # Wait for the ephemeral runner’s registrar after installing the component.
   for attempt in {1..10}; do
@@ -91,6 +120,8 @@ au)
   auval -v aumu Fdx1 Fuub
   xcrun clang++ -std=c++17 -fobjc-arc native/ui/auhost.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -o "$root/auhost"
   "$root/auhost" "$root/AU-panel.png"
+  xcrun clang++ -std=c++17 -fobjc-arc -Inative/ui tests/macwindow.mm native/ui/mac.mm native/ui/panel.cpp -framework Cocoa -o "$root/macwindow"
+  "$root/macwindow" "$root/Standalone-panel.png"
   ;;
 mobile)
   command -v xcodegen || brew install xcodegen

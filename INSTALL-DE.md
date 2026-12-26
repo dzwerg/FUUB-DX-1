@@ -1,0 +1,108 @@
+# FYUB DX-1 · Installation und Abnahme
+
+## Web DX-1
+
+[Studio 003 öffnen](https://dzwerg.github.io/FUUB-DX-1/studio/) oder
+[Classic 002 spielen](https://dzwerg.github.io/FUUB-DX-1/). Es ist keine
+Installation erforderlich. Bei niedriger Lautstärke **Start audio** wählen,
+A D G halten und loslassen. **Esc** und **Panic** beenden alle Stimmen.
+Der [Spielerleitfaden](https://dzwerg.github.io/FUUB-DX-1/studio/guide.html)
+erklärt die Klangerzeugung, Teacher, MIDI und den Dateiaustausch.
+
+Für den lokalen Betrieb das Web-ZIP entpacken und im Ordner
+`FYUB-Web` mit vorhandenem Python 3 einen lokalen Server starten.
+
+- Windows — `py -3 -m http.server 8111 --bind 127.0.0.1`
+- macOS oder Linux — `python3 -m http.server 8111 --bind 127.0.0.1`
+
+Dann [lokales Studio](http://127.0.0.1:8111/studio/) öffnen. Strg+C
+im Terminal beendet den Server. Studio benötigt eine sichere Webadresse
+oder localhost. Ein Doppelklick auf die HTML-Datei reicht dafür nicht.
+
+**Eigene Klänge sichern.** Lokale Browser-Speicherplätze gehören zum
+Browserprofil und zur Webadresse. Vor dem Wechsel .fuub exportieren und
+ursprüngliche .syx-Dateien aufheben. Das Desktop-Format speichert beide
+Klänge mit Syntheseparametern. Studio rundet Blend und Effekte auf ganze
+Prozentwerte und übernimmt die aktive Stimmung. MIDI-Zuordnungen und
+DX7-Metadaten gehören nicht zum .fuub-Format.
+
+## Desktop 0.3.0 · Testversionen
+
+Jedes Paket in einen neuen Ordner entpacken. Vorhandene Installationen
+und Presets vorher sichern. Für das Plug-in die DAW schließen, das
+**gesamte Verzeichnis Fuub.vst3** kopieren und den Suchlauf in der DAW
+wiederholen. Der Instrumentenname kann wegen der bestehenden Kennungen
+als FUUB DX-1 erscheinen. 32-Bit-Audiosamples in der DAW verwenden.
+
+| Paket | Standalone im entpackten Ordner | Ziel für das Plug-in |
+| --- | --- | --- |
+| Windows x64 | `FuubStandalone.exe` | `C:\Program Files\Common Files\VST3\` oder VST3-Ordner der DAW |
+| Linux x86-64 | `./FuubStandalone` | `~/.vst3/` |
+| macOS ab 15.5, Apple Silicon | `./FuubStandalone` im Ordner FUUB | `~/Library/Audio/Plug-Ins/VST3/` |
+| macOS AUv2 | Im Mac-Paket enthalten | `FuubAU.component` nach `~/Library/Audio/Plug-Ins/Components/` |
+
+- Unter Windows kann die Visual-C++-Laufzeit x64 erforderlich sein.
+  Linux benötigt X11 und eine kompatible Laufzeit mit GLIBC_2.38 sowie GLIBCXX_3.4.32. Der getestete
+  Linux-Build stammt aus Ubuntu unter WSL.
+- Die macOS-Komponente enthält ein eigenes VST3. Dieses darin belassen.
+  Das Paket ist lokal für Tests signiert. Developer-ID-Signierung und
+  Notarisierung stehen aus. Bei einer Sperre durch Gatekeeper auf eine
+  signierte Ausgabe warten. Schutzfunktionen eingeschaltet lassen.
+- Im Terminal mit `--self-test` den virtuellen Audiotest aufrufen.
+  Für die grafische Oberfläche ohne Argumente starten. `--midi-list`
+  listet Geräte auf, `--midi 0` öffnet den ersten Eingang.
+  `--console` öffnet die Befehlsoberfläche mit DX7-Dateiaustausch.
+  Weitere Beispiele stehen in INSTALL.md im Paket.
+- Die 16 Standalone-Speicherplätze liegen im persönlichen Ordner unter
+  `FYUB DX-1/Slot-1.fuub` bis `Slot-16.fuub`. Die DAW verwaltet
+  Plug-in-Zustände. Zum Entfernen DAW schließen, nur die kopierten
+  Plug-ins und den Programmordner entfernen und neu scannen.
+
+## MPC ARM32 und ARM64
+
+MPC OS ab 3.10.1 verwenden. Unter **Preferences → Enhancements (Beta)**
+die Optionen **Enable Enhancements** und **External Plugin Support**
+aktivieren. Das ZIP entpacken. Den vollständigen Ordner
+`FUUB - VST - FUUB DX-1` in `VST2 Plugins` im Stammverzeichnis
+einer SD-Karte oder eines USB-Laufwerks kopieren. Beide ARM-Bibliotheken,
+Skins und Manifest zusammenlassen. Unter **External Plugins** laden.
+MPC Sample unterstützt dieses Instrument nicht. Auf einem echten Gerät
+die Erreichbarkeit aller elf Seiten prüfen, besonders der Seiten 7–11.
+Zum Entfernen das Projekt schließen und nur diesen Plug-in-Ordner entfernen.
+
+## iOS und AUv3 · ausschließlich Simulator
+
+Das ZIP enthält eine arm64-Simulator-App und die eingebettete Erweiterung.
+Es ist keine Geräte-IPA. Auf einem Mac mit Apple Silicon in Xcode einen
+iPhone- oder iPad-Simulator ab iOS 16 starten. Im entpackten Verzeichnis
+`FYUB-Simulator` die folgenden Befehle verwenden.
+
+```sh
+xcrun simctl install booted FuubMobile.app
+xcrun simctl launch booted io.github.dzwerg.fuubmobile
+```
+
+Die App heißt i-DX1. **Start audio** und **Edit sound** öffnen den
+Spielbetrieb und den Editor. **Presets / values** führt zu den Zahlenwerten.
+Ein Gerätebuild erfordert gültige Apple-Signierung und Provisioning für
+App und Erweiterung. Der Test der AUv3-Factory innerhalb der App deckt
+die Erkennung durch eine externe Host-App nicht ab.
+
+## Noch durch den Eigentümer zu prüfen
+
+1. Web auf einem echten iPad in Chrome und mit echtem Audioausgang testen.
+   Mehrfingerakkord, Abbruch, Tabwechsel, Sperren, Rückkehr und Neustart prüfen.
+2. Physische MIDI-Geräte, Sustain, Pitch Bend, Druck, MIDI Learn und
+   Panic testen. Bei 44,1 und 48 kHz mit wenigen Noten beginnen, die
+   Last steigern und hörbare Aussetzer mit Puffergröße dokumentieren.
+3. Standalone und Plug-ins in den gewünschten DAWs prüfen. Projekt
+   speichern, erneut öffnen und Klang, Automation, Offline-Export,
+   Sample-Rate-Wechsel und Notenende vergleichen.
+4. MPC Live II mit echten Pads und Q-Links prüfen. Polyphoniegrenze,
+   Speicherabruf und Wechsel der Touch-Seiten festhalten.
+5. Signierte iPhone- und iPad-App, AUv3 in externer Host-App, Zoom,
+   Multitouch, Unterbrechungen und Zustandsabruf prüfen.
+
+Die automatisierten Prüfungen belegen Softwareverhalten unter den
+beschriebenen Testbedingungen. Die maximale aussetzerfreie Stimmenzahl
+hängt vom Gerät und seiner Auslastung ab.

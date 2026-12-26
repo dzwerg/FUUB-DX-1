@@ -3,15 +3,15 @@
 
 *An independent synthesizer project by datenZWERG.*
 
-We nearly wrote “We got tired of waiting, so we built it.” Then we came back from the future. **We still have to build it.**
+[Play FYUB DX-1 in the browser](https://dzwerg.github.io/FUUB-DX-1/studio/).
 
 The idea came from seeing the Behringer BX1 prototype and thinking about the Yamaha DX1. What if we could put two six-operator FM engines under our fingers, see both signal paths, and play them together on the instruments we already own?
 
-We want to build it in public, starting with the smallest experiment you can actually play.
+Studio now runs two six-operator FM engines. The original eight-note experiment remains available below.
 
 ## Development · one agent at a time
 
-[Work queue](PLAN.md) · [Latest handoff on main](HANDOFF.md) · [Agent instructions](AGENTS.md) · [BX1 research](BX1.md)
+[Work queue](PLAN.md) · [Current branch handoff](HANDOFF.md) · [Agent instructions](AGENTS.md) · [BX1 research](BX1.md)
 
 ### Start or resume
 
@@ -19,7 +19,14 @@ Give each new session the same prompt after the previous session stops.
 
 > Work on dzwerg/FUUB-DX-1 as the only agent. Read AGENTS.md first. Fetch origin and check open PRs and unmerged work/wp* branches for a newer HANDOFF.md than main, including checkpoints pushed before a PR was opened. Resume the latest active checkpoint, verify its tests, then follow PLAN.md in order. Never restart completed work. Push code, tests and HANDOFF.md together after each small step, aiming for at most 10–15 minutes between pushes. Continue autonomously while capacity permits. Do not start another agent.
 
-## Browser preview · Target date 31 December 2026
+## Release candidate · 31 December 2026 target
+
+[Installation und Geräteprüfungen (Deutsch)](INSTALL-DE.md) · [Test evidence](TESTING.md) · [Desktop](native/INSTALL.md) · [MPC](native/mpc/README.md) · [iOS Simulator](native/ios/INSTALL.md)
+
+Studio is the primary browser build. Hardware listening and DAW checks
+remain pending. Native builds are test packages. The existing FUUB file
+and plug-in names are retained for compatibility with the FYUB DX-1 panel.
+
 [Play Studio 003](https://dzwerg.github.io/FUUB-DX-1/studio/) · Six operators, 32 algorithms, Dual and Split. Start audio, then use A W S E D F T G Y H U J K. Esc stops all sound. Use the classic preview below for live FM depth.
 
 [Play FUUB DX-1 online](https://dzwerg.github.io/FUUB-DX-1/). Open the page, tap to start audio, play a chord and blend the two FM engines. No download or installation required.
@@ -46,7 +53,7 @@ Open [preview/index.html](preview/index.html) in a local checkout, or run
 3. Move **Blend** right. Adjust **Brass** and compare the two timbres. Try a chord with **A D G**.
 4. Press **Esc** to silence all notes.
 
-The prototype uses eight playable notes and two layers. Each layer has three parallel modulator/carrier pairs. It uses native Web Audio oscillators with one fixed routing. DX7 patch compatibility and plugin builds are future work.
+The prototype uses eight playable notes and two layers. Each layer has three parallel modulator/carrier pairs. It uses native Web Audio oscillators with one fixed routing. Studio supports DX7 file exchange. The original experiment is unchanged.
 
 ## Where we want to take it
 
