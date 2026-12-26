@@ -349,3 +349,29 @@ Pages deploy 51878092717 succeeded. HTTPS responses for all 22 assets matched th
 ## Final public load test and package checks
 
 Pages 2a155b9 passed all five public tests in Edge 159.0.4402.78 and Chrome 159.0.8154.113. Chrome playback.py with NOTES=16 and DURATION_MS=60000 reported 0 underruns per rate, 46.6 ms mean latency at 44100 and 46.2 ms at 48000. Node load.mjs at 16 Dual measured 0.732 and 0.760 ms p99, 0/3446 and 0/3750 over budget. Run python scripts/package-web.py DESTINATION from the repository root with Git, curl, Playwright and CHROME_BIN set. It matches all 22 assets to live HTTPS and tests a temporary extraction. Run python tests/standalone-win.py PATH_TO_TRUSTED_WINDOWS_ZIP for isolated save and recall. Both passed. Mac archive inspection found CMake default APPL type without a VST3 bundle ID. Locally verified the plist correction for both copies and confirmed macOS 15.5 deployment target. Apple runner verification pending.
+
+## Final extracted desktop and mobile checks
+
+The b29b432 instructions document the macOS 15.5 deployment target and
+Linux symbol requirements. Windows MSVC and Ubuntu WSL GCC binaries
+with these instructions passed extraction, manifest, null playback,
+47/47 VST3, desktop.mjs and native-sysex.mjs again. Both loaded VST3
+views passed editing B without changing A and CC74 Learn and unlink.
+The Windows harness also destroys and recreates the view at 798 px.
+
+To repeat the standalone GUI test on either system, set USERPROFILE
+(Windows) or HOME (Linux) for just the test process to an empty temporary
+directory. Start the extracted FuubStandalone with --gui-test. Select B,
+advance to algorithm 23 and save slot 1 with confirmation. Advance again,
+load slot 1 and save slot 2. Undo and save slot 3. A must remain 5 and B
+must read 23, 23 and 24 in the three FUUB1 files. Both Win32 and X11
+passed with the final binaries, including clean window closure.
+
+Apple run 51878519156 booted the extracted app in iPhone and iPad
+simulators. The direct scroll-layer capture omitted the bounds origin.
+Rendering the containing view confirmed symmetric margins with a
+complete keyboard and controls. Reviewed all six mobile captures.
+The numerical table capture shows the preset and performance controls
+without navigation chrome. All 138 editor addresses and the in-process
+AUv3 view factory passed. This does not verify physical taps, external
+host discovery, or the real output and interruption path.

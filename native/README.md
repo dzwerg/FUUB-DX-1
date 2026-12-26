@@ -9,7 +9,7 @@ all four versions. Unmapped sessions still write version 3. Standalone uses a se
 
 See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Teacher remains in Studio. Direct VST3 file import and physical MIDI verification remain open. No DAW or physical listening claim.
 
-Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
+Use CMake 3.25+, C++17 (C++23 for AUv2), Node 22+ and X11 development headers on Linux. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any
 distribution and review submodule notices before shipping. Build outside
 the checkout. No SDK code or binaries vendored.
@@ -38,8 +38,14 @@ header hash. Keep the upstream license with packaging materials.
 mkdir -p /tmp/ma
 curl -fsSL https://raw.githubusercontent.com/mackron/miniaudio/0.11.23/miniaudio.h -o /tmp/ma/miniaudio.h
 cmake -S native -B /tmp/fbuild -DMINIAUDIO_DIR=/tmp/ma
-cmake --build /tmp/fbuild --target hostcheck FuubStandalone
+cmake --build /tmp/fbuild --target hostcheck FuubStandalone allocation panelcheck portraitcheck mobilecheck midicheck viewhost
 /tmp/fbuild/hostcheck
+/tmp/fbuild/allocation
+/tmp/fbuild/panelcheck "/tmp/fuub-test-bank-$$"
+/tmp/fbuild/portraitcheck
+/tmp/fbuild/midicheck
+/tmp/fbuild/mobilecheck
+/tmp/fbuild/viewhost /tmp/fbuild/VST3/Release/Fuub.vst3/Contents/x86_64-linux/Fuub.so
 /tmp/fbuild/FuubStandalone --self-test
 ```
 
@@ -152,7 +158,11 @@ each configuration. Single-config Ninja misplaced the DLL outside the bundle.
 
 ```bat
 cmake -S native -B ..\win64 -G "Ninja Multi-Config" -DCMAKE_CONFIGURATION_TYPES=Release -DVST3_SDK=C:/build/vst -DMINIAUDIO_DIR=C:/build/ma -DSMTG_CREATE_PLUGIN_LINK=OFF
-cmake --build ..\win64 --config Release --target Fuub compare allocation mobilecheck hostcheck FuubStandalone
+cmake --build ..\win64 --config Release --target Fuub compare allocation mobilecheck hostcheck FuubStandalone midicheck panelcheck portraitcheck wincheck
+..\win64\Release\midicheck.exe
+..\win64\Release\panelcheck.exe ..\temporary-bank-%RANDOM%
+..\win64\Release\portraitcheck.exe
+..\win64\Release\wincheck.exe ..\Windows.bmp
 node native/compare.mjs ../win64/Release/compare.exe
 ..\win64\Release\allocation.exe
 ..\win64\Release\mobilecheck.exe
@@ -191,7 +201,7 @@ contains the complete plug-in payload, standalone, installation guide,
 parameter list, file hashes and upstream licenses. The packager extracts
 into a new temporary directory, verifies hashes and runs the extracted
 standalone null-device test and the Steinberg validator before copying the
-archive to its destination. Both passed again with the DX7 console in 6d05d49. Keep these
+archive to its destination. Both passed again with the graphical editor and the updated runtime notes in b29b432. Keep these
 unsigned preview archives outside Git. No release has been tagged.
 
 ## MPC install preview

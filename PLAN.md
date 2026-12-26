@@ -25,7 +25,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [ ] WP12 · Windows x64, Linux x86-64 on WSL and macOS Apple Silicon graphical VST3 and standalone previews passed extraction and 47/47 SDK checks. MIDI Learn, automation and v1–4 recall passed simulated host checks. Owner DAW and physical output pending.
 - [ ] WP13 · Mac AUv2 passed auval and Cocoa view capture on Apple Silicon. Distribution signing, notarization and DAW confirmation pending.
 - [ ] WP14 · Both MPC ARM builds verified with the 11-page layout, 139 controls and strict ZIP checks. Live II installation, tab access and polyphony still pending.
-- [ ] WP15 · iPhone and iPad Simulator passed state, editor mapping and render tests. AUv3 in-process factory and extracted app passed at two rates. Review parent-layer screenshots. A signed device build, external host and hardware checks remain pending.
+- [ ] WP15 · iPhone and iPad Simulator passed state, editor mapping and render tests. AUv3 in-process factory and extracted app passed at two rates. Reviewed parent-layer captures from run 51878519156. A signed device build, external host and hardware checks remain pending.
 - [x] WP16 · Studio Teacher covers one carrier and five transitions, restoring free play.
 
 ## Release follow-up
@@ -35,5 +35,5 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] Exercise the real Windows panel at constrained sizes. Verify graphical [desktop archives](native/INSTALL.md), MIDI and preset exchange.
 - [x] Review all 11 MPC SDK renders and validate unpacked payload and both binaries.
 - [x] Verify the [Simulator archive](native/ios/INSTALL.md) in CI 51877572012.
-- [ ] Review parent-layer captures including keyboard and preset screens.
+- [x] Review parent-layer captures including keyboard and preset screens. Offscreen numeric captures exclude navigation chrome.
 - [ ] Record physical hardware, iPad Chrome and DAW evidence from the owner. No merge or public binary release.
