@@ -2,7 +2,7 @@
 
 ## First public release · work/wp01 · PR #2
 
-WP1 next: author original performance definitions and measure rendered notes before UI integration. Baseline 7e25745, live Studio matches, draft 498417122 retained. Preserve DSP, dice and MPC 0.4.1.
+WP1 complete. 128 original performances, 99 Single, 19 Dual and 10 Split. node tests/factory.mjs passed. Next WP2 integrate generated native/factory.hpp and Studio library in selectors, MPC preset files and Schwung. Original DSP and draft retained.
 
 ## MPC 0.4.1 owner approval · work/wp01 · PR #2
 

@@ -66,7 +66,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [ ] Record physical hardware, iPad Chrome and DAW evidence from the owner. No merge or public binary release.
 
 ## First public release · owner request
-- [ ] WP1 Original 128-voice factory library and rendered audio checks
+- [x] WP1 Original 128-voice factory library and rendered audio checks
 - [ ] WP2 Factory and user navigation across platforms
 - [ ] WP3 Studio header, MIDI selection, WAV and MPC pack exports
 - [ ] WP4 Trilingual interactive FM Academy 001–200

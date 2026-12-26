@@ -662,3 +662,10 @@ pushed CPU above 90%, exceeding the original 70% target. The owner
 approved this exact build. The new Single limit was not measured in
 this report. Different modes prevent inferring a hardware speedup factor.
 See [MPC measurements](native/mpc/PERFORMANCE.md).
+
+## WP1 · original bank
+Run node tests/factory.mjs and node native/generate-factory.mjs. 128 unique
+FUUB1 round trips, ten categories. 384 renders at 44.1 kHz, MIDI 40/60/79,
+velocity 112, one second held and one released, including effects. After
+individual carrier trims, peak −46.9…−30.6 dBFS and strongest 50 ms RMS
+−50.1…−40.9 dBFS. Automated measurements only. No human listening sign-off.
