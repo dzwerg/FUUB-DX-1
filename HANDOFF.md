@@ -9,15 +9,16 @@ Do not install on the owner's devices or publish binary releases.
 ## Current task · Randomizer
 
 Freeze exception. Studio fe984aa live on Pages 86e6fa8. Windows and Linux
-2254b89 passed extracted VST3 47/47 and all embedded dice, UI, MIDI and
-108 JS/C++ comparisons. MPC 24 dice, old 139-ID recall and undo passed,
-SDK simulation 19/19, 11 skins and strict ARM32/64 ZIP passed. Mac local
-only, no Apple runtime test or device claim. No merge or Apple CI.
-Current WIP: investigate 16-note Dual stress with a fresh Everything roll
-and a note retrigger each second. Initial 60 s unseeded run on live Studio
-saw 11/1382 Chrome underruns at 44100/48000. Reproduce with DICE=1, NOTES=16,
-DURATION_MS=60000 via tests/playback.py (now seeded). Preserve DSP and voice
-budget, verify results before updating packages. [skip ci] on work/wp01.
+2254b89 passed extracted VST3 47/47 and all embedded dice. MPC c8cba7e
+passed SDK host 19/19, 24 dice, 64 Undo steps, legacy recall and strict
+ARM32/64 ZIP. No Apple CI or merge. Use [skip ci] on work/wp01.
+
+WIP performance follow-up. Unpublished filter state and sustain optimization
+passed node tests/equivalence.mjs ../reference including 48 exact hybrid
+comparisons. DICE=1, NOTES=16, DURATION_MS=30000 on local Chrome measured
+0/409 underruns at 44100/48000. Investigate continuously modulated filters
+in Everything. Keep all controls and polyphony. Recheck full suites,
+deploy only tested changes and refresh final checksums.
 
 ## Evidence
 

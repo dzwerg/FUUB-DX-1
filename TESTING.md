@@ -429,3 +429,14 @@ The extracted Win32 application saved identical FUUB1 values before and after
 Everything and Undo. An exploratory 16-note Dual workload rolling Everything
 and retriggering one note per second showed 11/1382 Chrome underruns at
 44.1/48 kHz over 60 rolls each. DICE=1 now pins the random sequence for repeats.
+
+## Randomizer load investigation
+
+Use `DICE=1 NOTES=16 DURATION_MS=30000 python tests/playback.py` against
+the local server on port 8111. Deterministic Everything changes and note
+retriggers once per second are a heavier workload than holding a factory
+chord. The first seeded 15 s run showed 0/0 at eight Dual notes and
+0/485 at 16 Dual notes (44.1/48 kHz). With typed filter state, tuning reuse
+and settled envelopes the 30 s run recorded 0/409 at 16. The 48 additional
+hybrid cases in tests/equivalence.mjs match the original samples exactly,
+including irregular blocks, both converters, slopes and release.
