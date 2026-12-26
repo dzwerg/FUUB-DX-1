@@ -64,3 +64,11 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] Verify the [Simulator archive](native/ios/INSTALL.md) in CI 51877572012.
 - [x] Review parent-layer captures including keyboard and preset screens. Offscreen numeric captures exclude navigation chrome.
 - [ ] Record physical hardware, iPad Chrome and DAW evidence from the owner. No merge or public binary release.
+
+## First public release · owner request
+- [ ] WP1 Original 128-voice factory library and rendered audio checks
+- [ ] WP2 Factory and user navigation across platforms
+- [ ] WP3 Studio header, MIDI selection, WAV and MPC pack exports
+- [ ] WP4 Trilingual interactive FM Academy 001–200
+- [ ] WP5 Completion-only satire 399–400
+- [ ] WP6 Platform verification, Web publication and unpublished draft refresh

@@ -1,5 +1,9 @@
 # FYUB DX-1 | Release handoff
 
+## First public release · work/wp01 · PR #2
+
+WP1 next: author original performance definitions and measure rendered notes before UI integration. Baseline 7e25745, live Studio matches, draft 498417122 retained. Preserve DSP, dice and MPC 0.4.1.
+
 ## MPC 0.4.1 owner approval · work/wp01 · PR #2
 
 Baseline cc3c2ff. Only the MPC wrapper and its private renderer changed.
