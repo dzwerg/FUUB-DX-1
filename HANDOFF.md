@@ -8,6 +8,8 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
+WIP work/wp01. Measure 1000 musical patches, widen FM, envelopes and effects for Everything only, compare Chaos against 9c6f160.
+
 WEB pair ready. Original Everything matched cc7def2 for 100 seeds. Red Chaos uses full ranges including weighted attack. Both icon-only. node tests/randomizer.mjs --web and python tests/randomizer.py passed 1000 rolls, 3 widths and 30 Undo steps. WEB b8663a8 published via gh-pages 72176d4. Pages run 51947011511
 succeeded and all four changed files matched live. Both icons are unlabeled.
 Then regenerated native/random.hpp and updated Panel and MPC. GCC check
