@@ -8,6 +8,8 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
+WIP work/wp01. Compare rendered patches with 89ad6da, balance eight musical families and tame Chaos attack, release and feedback. No DSP or UI edits.
+
 WEB Everything tuning ready. 1000 renders passed and 1000 seeded Chaos patches matched 9c6f160 exactly. See TESTING.md. WEB a165eab deployed first on gh-pages 4383357, run 51948254318.
 Verified live random.mjs byte for byte. Regenerated native/random.hpp
 for all Panel and MPC hosts via node native/generate-random.mjs.
