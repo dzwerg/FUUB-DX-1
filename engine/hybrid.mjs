@@ -33,6 +33,12 @@ export function hybrid(config,sr) {
   const amp = config.amp && curve(config.amp,sr)
   const contour = curve(config.contour,sr)
   const speed = 2*Math.PI*config.rate/sr
+  const settle = e => e ? Math.round(e.attack*sr)+Math.round(e.decay*sr) : 0
+  const sustainedAt = Math.max(settle(config.amp),settle(config.contour))
+  const gain = config.amp?.sustain ?? 1
+  const depth = config.depth ? config.depth*config.contour.sustain : 0
+  const vintage = config.converter==='Vintage'
+  const amount = config.amount
   // A static modern filter with unity VCA needs neither per-sample
   // modulation nor envelope evaluation before key-up.
   const steady = !config.amount && !config.depth && config.converter === 'Modern' &&
@@ -45,6 +51,17 @@ export function hybrid(config,sr) {
         age += length
         if (config.highPass || config.lowPass)
           for (let i=0; i<length; ++i) out[i] = process(out[i])
+        return
+      }
+      // When both envelopes have settled, use their exact sustain values
+      // for this block. Keep the LFO sample clock and filter state continuous.
+      if (off<0 && age>=sustainedAt) {
+        for (let i=0;i<length;i++) {
+          const octaves = amount ? depth+amount*Math.sin(speed*(age+i)) : depth
+          const x = vintage ? Math.round(out[i]*2047)/2047 : out[i]
+          out[i] = process(x,octaves)*gain
+        }
+        age += length
         return
       }
       for (let i=0;i<length;i++,age++) {
