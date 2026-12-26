@@ -8,6 +8,8 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
+WIP work/wp01. Reproduced near silence on 16 short notes. Next adjust the attack draw for operators and amp, retain all endpoints and check short-note peaks before publishing WEB.
+
 Full-range rules complete on work/wp01. WEB 182a05a published first to
 [Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) via gh-pages 80b67be.
 Pages run 51943954046 succeeded. HTTPS random.mjs matched byte for byte.
