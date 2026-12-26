@@ -15,8 +15,10 @@ flags=(-std=c++17 -O2 -I"$work")
 g++ "${flags[@]}" -fPIC -shared move/module.cpp -o "$work/local.so"
 g++ "${flags[@]}" move/check.cpp -ldl -o "$work/check"
 "$work/check" "$work/local.so"
-python3 -m ziglang c++ "${flags[@]}" -target aarch64-linux-gnu.2.28 -fvisibility=hidden -fPIC -shared -s move/module.cpp -o "$module/dsp.so"
+aarch64-linux-gnu-g++ "${flags[@]}" -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL -Wl,--no-undefined -fvisibility=hidden -fPIC -shared -s move/module.cpp -o "$module/dsp.so"
 readelf -h "$module/dsp.so" | grep AArch64
+readelf -V "$module/dsp.so" | grep "Name: GLIBC_"
+if readelf -V "$module/dsp.so" | grep -E "Name: GLIBC_2\.(3[5-9]|[4-9][0-9])"; then exit 1; fi
 readelf --dyn-syms -W "$module/dsp.so" | grep ' move_plugin_init_v2$'
 cp move/{module.json,INSTALL.md} "$module/"
 file=fuub-dx-1-module.tar.gz

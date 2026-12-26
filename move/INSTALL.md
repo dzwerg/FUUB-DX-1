@@ -15,7 +15,7 @@ The adapter supports four simultaneous instances. Check load on your device
 before using dense chords. Hardware performance is unverified.
 To remove, first unload the module and then remove its directory.
 
-Build from the repository root with Zig 0.17.1, g++, Python 3, curl,
+Build from the repository root with g++, Python 3, curl,
 binutils and an AArch64 Linux cross-toolchain with QEMU user emulation.
 Run `bash move/build.sh /tmp/packages`. The SDK header and license come
 from the pinned public charlesvestal/schwung revision in the script.

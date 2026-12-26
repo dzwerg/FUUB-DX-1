@@ -2,6 +2,8 @@
 
 ## 0.4.0 rollout in progress · work/wp01
 
+Move native passed but Zig AArch64 failed QEMU with SIGSEGV. Rebuild with the GNU cross toolchain used by Schwung and check glibc compatibility. Apple runner 51950664001 active, superseded waiting run cancelled.
+
 Windows 51950046528, Linux 51949938830, extracted Web and both MPC ABIs passed. Next verify the new Schwung adapter in AArch64 emulation. macos-15 still queued after eight minutes. Also target macos-26 with explicit mobile bundle versions and validation.
 
 Win32 test 51949767939 clicked the gap between the two dice. Correct only the test coordinate. Move target confirmed as Schwung ABI v2.
