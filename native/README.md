@@ -95,10 +95,14 @@ It embeds the built VST3 and writes only to the build tree. Leave the
 legacy SDK installation option FUUB_INSTALL_AU off. It would replace
 a user component with one linking to the build tree.
 
-See native/apple.sh for pinned revisions and Xcode commands. Run the
-workflow on a disposable GitHub-hosted Mac. It checks the extracted
-desktop archive separately, then signs the AU locally, installs the
-extracted component into the empty runner account and runs
+The owner plans the macOS Standalone, VST3 and AUv2 build locally on
+the Mac mini M4 on 27 December 2026, without CI. The runner-specific
+native/apple.sh is a reference for pinned revisions and Xcode commands.
+Do not run the hosted workflow for this build.
+
+For historical context, the earlier CI workflow checked the extracted
+desktop archive separately, signed the AU locally, installed the
+extracted component into the empty runner account and ran
 `auval -v aumu Fdx1 Fuub`. Distribution signing, notarization and
 a clean DAW session are still required for release.
 

@@ -34,8 +34,11 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Release scope
 
-The owner deferred the unfinished Mac build. No further Mac work or
-monitoring. Deliver Web, Windows, Linux, MPC and iOS Simulator only.
+The owner plans to complete the unfinished macOS Standalone, VST3 and
+AUv2 build locally on their **Mac mini M4 on 27 December 2026**.
+No CI or monitoring for the Mac build. No automatic start. Record the
+local results when available. Web, Windows, Linux, MPC and iOS Simulator
+delivery remains independent.
 
 Owner tests remain open for physical output, MIDI, iPad Chrome, DAW
 sessions, Live II, iPhone/iPad touch and external AUv3 host. Distribution

@@ -23,7 +23,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 ## Platform ports · feature freeze
 
 - [ ] WP12 · Windows x64 and Linux x86-64 on WSL passed graphical VST3 and standalone extraction, 47/47 SDK checks, MIDI Learn and state v1–4. Physical DAW and output pending. Mac build unfinished.
-- [ ] WP13 · Mac build unfinished. No macOS package in this delivery.
+- [ ] WP13 · Mac build unfinished. The owner plans the WP12 macOS Standalone and VST3 builds and WP13 AUv2 locally on the Mac mini M4 on 27 December 2026, without CI. Other packages proceed independently.
 - [ ] WP14 · Both MPC ARM builds verified with the 11-page layout, 139 controls and strict ZIP checks. Live II installation, tab access and polyphony still pending.
 - [ ] WP15 · iPhone and iPad Simulator passed state, editor mapping and render tests. AUv3 in-process factory and extracted app passed at two rates. Reviewed parent-layer captures from run 51878519156. A signed device build, external host and hardware checks remain pending.
 - [x] WP16 · Studio Teacher covers one carrier and five transitions, restoring free play.
