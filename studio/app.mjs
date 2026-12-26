@@ -195,22 +195,27 @@ for(const [i,key] of [...letters].entries()){
   }else white++
   b.onpointerdown=e=>{
     if(e.button!==0) return
-    b.setPointerCapture(e.pointerId)
+    // As in Classic, document-level release also works if capture fails.
+    try { b.setPointerCapture(e.pointerId) } catch {}
     on(e.pointerId,i)
   }
-  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>off(e.pointerId)
+  b.onlostpointercapture=e=>off(e.pointerId)
   b.onkeydown=e=>{if([' ','Enter'].includes(e.key)&&!e.repeat) on('focus'+i,i)}
   b.onkeyup=b.onblur=()=>off('focus'+i)
   buttons.push(b)
   $('keys').append(b)
 }
+for(const event of ['pointerup','pointercancel']){
+  document.addEventListener(event,e=>off(e.pointerId),true)
+}
+const keyID=e=>e.code||e.key.toLowerCase()
 window.onkeydown=e=>{
   if(e.key==='Escape') return panic()
-  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,select')) return
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches?.('input,select')) return
   const i=letters.indexOf(e.key.toLowerCase())
-  if(i>=0) on(e.code,i)
+  if(i>=0) on(keyID(e),i)
 }
-window.onkeyup=e=>off(e.code)
+window.onkeyup=e=>off(keyID(e))
 function syncFX(){
   const wet=$('bypass').getAttribute('aria-pressed')==='true'?0:.01
   send('fx',wet*$('chorus').value,wet*$('reverb').value)

@@ -1,19 +1,30 @@
 const $=id=>document.getElementById(id)
 const clamp=v=>Math.max(0,Math.min(1,v))
 function drag(node,start,track,finish){
-  let active=null
+  let active=null, fallback=null
   node.onpointerdown=e=>{
     if(active!==null||e.button!==0)return
     e.preventDefault()
     active=e.pointerId
-    node.setPointerCapture(active)
+    try { node.setPointerCapture(active) } catch {
+      // Continue this gesture outside the handle if capture is unavailable.
+      fallback=new AbortController()
+      const options={signal:fallback.signal,capture:true}
+      document.addEventListener('pointermove',ev=>{
+        if(ev.pointerId===active && ev.target!==node && node.isConnected) track(ev)
+      },options)
+      for(const type of ['pointerup','pointercancel'])
+        document.addEventListener(type,node.onpointerup,options)
+    }
     start(e)
   }
   node.onpointermove=e=>{if(e.pointerId===active) track(e)}
   node.onlostpointercapture=node.onpointerup=node.onpointercancel=e=>{
     if(e.pointerId!==active)return
     active=null
-    finish(e)
+    fallback?.abort()
+    fallback=null
+    if(node.isConnected) finish(e)
   }
 }
 
