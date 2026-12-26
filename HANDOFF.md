@@ -1,5 +1,9 @@
 # FYUB DX-1 | Release handoff
 
+## WP6 · 0.5.0 delivery · work/wp01 · PR #2
+
+Resumed ee40630. Pages a165f51 already deployed by 52016611486 and matches studio/engine. No newer development branch. Windows, Linux and Move runs succeeded at ab86ee7. Next verify HTTPS and archive, locate MPC and mobile artifacts, verify versions and checksums, then refresh draft 498417122 only. Desktop Mac stays local. No merge or publication of binaries.
+
 ## First public release · work/wp01 · PR #2
 WP6 software checks passed for Linux 52016260080, Windows 52016260113, Move 52016260097, SDK strict archive and emulated MPC (one timing warning each). Nine local Chromium suites passed. Next publish Studio, verify live bytes, collect mobile, update draft. Desktop Mac remains local.
 
