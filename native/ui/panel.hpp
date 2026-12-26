@@ -10,6 +10,7 @@ struct Bindings {
     std::function<void(int,bool)> gesture;
     std::function<void(int,bool)> note;
     std::function<void()> panic;
+    std::function<bool(int,bool,std::array<double,Controls::count>&)> memory{};
 };
 struct Panel:Canvas {
     Bindings io;
@@ -21,6 +22,10 @@ struct Panel:Canvas {
     std::array<double,Controls::count> prev{};
     bool undoable=false,browsing=false;
     void gallery();
+    int slot=1;
+    bool confirm=false;
+    std::string message;
+    void presets();
     std::function<void(int,int)> move;
     explicit Panel(Bindings bindings):io(std::move(bindings)){ hits.reserve(92); }
     int base() const { return 6+66*part; }
@@ -48,6 +53,8 @@ struct Panel:Canvas {
     }
     void down(int x,int y){
         up();
+        if(x<747||x>=829||y<22||y>=64)confirm=false;
+        message.clear();
         for(auto it=hits.rbegin();it!=hits.rend();++it)
             if(x>=it->x&&x<it->x+it->w&&y>=it->y&&y<it->y+it->h){
                 ox=x;oy=y;auto action=it->action;action(x,y);break;

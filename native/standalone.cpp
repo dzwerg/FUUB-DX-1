@@ -1,6 +1,7 @@
 #include "controls.hpp"
 #ifdef FUUB_GUI
 #include "ui/window.hpp"
+#include "ui/memory.hpp"
 #endif
 #include "sysex.hpp"
 #define MA_NO_DECODING
@@ -233,12 +234,14 @@ int main(int argc,char** argv){
         std::array<double,fuub::Controls::count> values{};
         auto& params=player.controls.params;
         for(int i=0;i<fuub::Controls::count;++i)values[i]=params[i].normalized(params[i].initial);
+        fuub::ui::Bank bank{fuub::ui::userBank(),params};
         auto window=fuub::ui::openWindow(nullptr,{params,
             [&](int i){return values[i];},
             [&](int i,double n){values[i]=n;player.push({'=',i,n});},
             [](int,bool){},
             [&](int pitch,bool on){player.push({on?'+':'-',pitch});},
-            [&]{player.push({'!',0});}});
+            [&]{player.push({'!',0});},
+            [&](int slot,bool save,auto& snapshot){return bank.access(slot,save,snapshot);}});
         status=window?window->run():10;
     }
 #endif

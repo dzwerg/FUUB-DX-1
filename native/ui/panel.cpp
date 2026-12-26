@@ -111,6 +111,28 @@ void Panel::envelope(){
     knob(1041,300,o+3,"LEVEL");
     fader(885,359,203,b+1,"FEEDBACK");
 }
+void Panel::presets(){
+    button(536,22,32,42,"<",0,[this]{slot=slot==1?16:slot-1;});
+    text(604,36,"S"+std::to_string(slot),12,paper,true);
+    button(636,22,32,42,">",0,[this]{slot=slot%16+1;});
+    button(674,22,67,42,"LOAD",0,[this]{
+        std::array<double,Controls::count> next{};
+        if(!io.memory(slot,false,next)){message="EMPTY / INVALID";return;}
+        remember();
+        for(int i=0;i<Controls::count;i++) if(next[i]!=prev[i]){
+            io.gesture(i,true);io.change(i,next[i]);io.gesture(i,false);
+        }
+        message="LOADED";
+    });
+    button(747,22,82,42,confirm?"SURE?":"SAVE",confirm?amber:0,[this]{
+        if(!confirm){confirm=true;return;}
+        confirm=false;
+        std::array<double,Controls::count> values{};
+        for(int i=0;i<Controls::count;i++)values[i]=io.read(i);
+        message=io.memory(slot,true,values)?"SAVED":"SAVE ERROR";
+    });
+    text(704,66,message,10,accent,true);
+}
 void Panel::paint(){
     hits.clear();
     accent=part?amber:ice;
@@ -120,7 +142,8 @@ void Panel::paint(){
     text(90,22,"FYUB DX-1",32,paper);
     text(359,28,"DATENZWERGS",11,gray);
     text(359,45,"EDELSCHROTT",11,paper, false,2);
-    for(int i=0;i<30;i++) box(541+i*9,28,5,30,0x171c22);
+    if(io.memory)presets();
+    else for(int i=0;i<30;i++) box(541+i*9,28,5,30,0x171c22);
     button(840,22,82,42,part?"B > A":"A > B",0,[this]{
         remember();
         for(int i=0;i<66;i++){

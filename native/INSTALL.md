@@ -92,3 +92,11 @@ effects and performance controls. Tuning and envelope mapping are approximate.
 The startup flag `--batch` reads one editor command per line from standard
 input and prints the final FUUB1 state without opening an audio device.
 It accepts set, copy, undo, import, export, bank, save and load.
+
+### Standalone memory
+Use the arrows beside S1 to select one of 16 disk slots. Press Save and
+then Sure? to replace that slot. Press Load to recall it and Undo to
+restore the previous settings. Files live under `FYUB DX-1` in your home
+folder as `Slot-1.fuub` through `Slot-16.fuub`. Copy a Studio desktop
+preset there to load it on the panel. Back up existing files first.
+In plug-ins use host state storage.

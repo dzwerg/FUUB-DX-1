@@ -66,3 +66,6 @@ Teacher highlights the changed parameter and ADSR handle and restores free-play 
 
 ## Routing browser checkpoint
 Linux native gallery implemented and photographed from built VST3, 32 selections checked. See TESTING.md. Pages 430f2bb deployed successfully and live app.mjs matches Teacher update. Apple fix run 51867618844 queued when checked. Inspect this and subsequent Apple runs, then test graphical preset workflow and mobile host behavior. No release or merge.
+
+## Standalone memory
+16 slots under home/FYUB DX-1, compatible with Studio desktop export. See native/INSTALL.md. New screenshot in docs/screenshots. Apple pre-GUI run 51865804017 fully passed, GUI link fixes pending in 51867618844 and later builds. Check those runs before claiming Apple GUI compatibility. Desktop plug-in state remains managed by host.

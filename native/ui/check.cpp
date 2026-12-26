@@ -1,6 +1,7 @@
 #include "panel.hpp"
+#include "memory.hpp"
 #include <iostream>
-int main(){
+int main(int argc,char** argv){
     using namespace fuub;
     Controls controls;
     double values[Controls::count];
@@ -33,5 +34,29 @@ int main(){
     if(p.get(72)!=31||gestures||notes)return 7;
     click(85,180);click(1050,176);
     if(p.browsing||p.get(72)!=31)return 8;
+    if(argc==2){
+        if(!std::filesystem::create_directory(argv[1]))return 16;
+        ui::Bank bank{argv[1],controls.params};
+        p.io.memory=[&](int slot,bool save,auto& snapshot){return bank.access(slot,save,snapshot);};
+        p.paint();
+        click(780,38);
+        if(!p.confirm)return 9;
+        click(655,40);
+        if(p.slot!=2||p.confirm)return 10;
+        click(780,38);click(780,38);
+        if(p.message!="SAVED")return 11;
+        click(400,179);click(700,37);
+        if(p.message!="LOADED"||p.get(72)!=31||gestures)return 12;
+        click(965,40);
+        if(p.get(72)!=32)return 13;
+        click(780,38);click(780,38);
+        if(p.message!="SAVED")return 14;
+        click(655,40);click(700,37);
+        if(p.message!="EMPTY / INVALID"||p.get(72)!=32)return 15;
+        std::ofstream(bank.root/"Slot-3.fuub")<<"FUUB1\n0.1\n";
+        double before=values[0];
+        click(700,37);
+        if(p.message!="EMPTY / INVALID"||values[0]!=before)return 17;
+    }
     std::cout<<"PASS 32 panels, knob, A/B isolation, key and gesture release\n";
 }

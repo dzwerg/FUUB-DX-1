@@ -45,7 +45,7 @@ cmake --build /tmp/fbuild --target hostcheck FuubStandalone
 /tmp/fbuild/FuubStandalone --self-test
 ```
 
-With a real audio output start FuubStandalone without options. Type
+With a real audio output use `FuubStandalone --console` for text input. Type
 `+60 +64 +67` then Enter to hold a chord, `b75` to change blend,
 `-60 -64 -67` to release, `!` for Panic and `q` to quit. The Linux
 null-device callback test verified nonzero output, continuing frames and
