@@ -21,7 +21,7 @@ Give each new session the same prompt after the previous session stops.
 
 ## 0.4.0 preview
 
-[Download packages](https://github.com/dzwerg/FUUB-DX-1/releases/tag/v0.4.0-preview) · [Move / Schwung](move/INSTALL.md)
+[Draft packages · repository write access required](https://github.com/dzwerg/FUUB-DX-1/releases) · [Installation](INSTALL-DE.md) · [Move / Schwung](move/INSTALL.md)
 
 The turquoise die selects one of eight sound families. The red Chaos die
 allows wider variation with attacks up to 0.5 seconds and releases up

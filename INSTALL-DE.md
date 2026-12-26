@@ -1,6 +1,26 @@
 # FYUB DX-1 · Installation und Abnahme
 
-[Downloadpakete 0.4.0](https://github.com/dzwerg/FUUB-DX-1/releases/tag/v0.4.0-preview)
+**0.4.0 Preview** · [GitHub-Releases · Entwurf v0.4.0-preview mit Zugriffsberechtigung](https://github.com/dzwerg/FUUB-DX-1/releases)
+
+Die Binärpakete sind unveröffentlicht. Das [Web-Studio](https://dzwerg.github.io/FUUB-DX-1/studio/)
+ist öffentlich spielbar. Die Nummern 003 und 002 bezeichnen die beiden Web-Oberflächen.
+
+| Plattform | Datei |
+| --- | --- |
+| Web | `FYUB-DX-1-Web-0.4.0.zip` |
+| Windows x64 | `FUUB-DX-1-0.4.0-preview-windows-x64.zip` |
+| Linux x64 | `FUUB-DX-1-0.4.0-preview-linux-x64.tar.gz` |
+| macOS ab 15.5 auf Apple Silicon | `FUUB-DX-1-0.4.0-preview-macOS.zip` |
+| iOS und iPadOS ab 16 inkl. AUv3, unsigniert | `FUUB-0.4.0-unsigned.ipa` |
+| iPhone- und iPad-Simulator auf Apple Silicon | `FYUB-DX-1-0.4.0-iOS-Simulator.zip` |
+| MPC ARM32 und ARM64 | `fuub-dx-1-0.4.0-mpc.zip` |
+| Ableton Move mit Schwung | `fuub-dx-1-0.4.0-move-schwung.tar.gz` |
+
+Vor dem Entpacken den SHA-256-Wert der jeweiligen Datei mit der Zeile
+in `SHA256SUMS.txt` vergleichen. Bei Abweichung die Datei erneut laden.
+Im Downloadordner unter Windows mit PowerShell `Get-FileHash -Algorithm SHA256 -LiteralPath .\FUUB-DX-1-0.4.0-preview-windows-x64.zip`
+ausführen. Unter Linux `sha256sum DATEINAME` und auf dem Mac
+`shasum -a 256 DATEINAME` verwenden. Den Platzhalter durch den Paketnamen ersetzen.
 
 ## Web DX-1
 
@@ -44,7 +64,9 @@ Nach der Änderung eine neue Note spielen. Single spielt immer Engine A.
 
 ## Desktop 0.4.0 · Testversionen
 
-Die Pakete sind Vorschauversionen. Die macOS-Version ist nicht notarisiert.
+Die macOS-Version ist nicht notarisiert. Der Ordner `FUUB` im Mac-ZIP
+enthält Standalone, VST3 und AUv2. Standalone und AUv2 benötigen Apple
+Silicon. Die VST3 enthält arm64 und x86_64. Die CI prüfte Apple Silicon.
 
 Jedes Paket in einen neuen Ordner entpacken. Vorhandene Installationen
 und Presets vorher sichern. Für das Plug-in die DAW schließen, das
@@ -95,24 +117,26 @@ Lautstärke, Splitpunkt und die Anzeige aller Regler vergleichen.
 
 ## Ableton Move mit Schwung / Move Anything
 
-Das Archiv `fuub-dx-1-module.tar.gz` ist für den Schwung-Modulhost
+Das Archiv `fuub-dx-1-0.4.0-move-schwung.tar.gz` ist für den Schwung-Modulhost
 mit API v2 bestimmt. Es setzt eine vorhandene kompatible Installation
 voraus. Projekte sichern. Den Ordner `fuub-dx-1` aus dem Archiv unter
 `modules/sound_generators/` ablegen. Schwung neu laden und in einer
 Chain **FUUB DX-1** wählen. Über die Host-Aktionen **Everything**,
 **Chaos** und **Undo** aufrufen. Nach jedem Wurf eine neue Note spielen.
-Details stehen in [move/INSTALL.md](move/INSTALL.md).
+Die Datei `fuub-dx-1/INSTALL.md` im Paket beschreibt auch die Deinstallation.
 
 ## iPhone und iPad mit AUv3
 
-Für echte Geräte ist die IPA **unsigniert**. App und eingebettete
+App und Erweiterung tragen Version 0.4.0, Build 2. Die IPA enthält
+`Payload/FuubMobile.app` mit `PlugIns/FuubInstrument.appex`.
+Die Geräte-IPA ist **unsigniert**. App und eingebettete
 Erweiterung benötigen jeweils gültige Signaturen und passende Profile.
 Ohne diese lässt sich die IPA nicht direkt installieren. Für einen
 eigenen Xcode-Build unter `native/ios` mit XcodeGen das Projekt erzeugen,
 für beide Targets das eigene Team und eindeutige Bundle-IDs einrichten,
 dann auf ein verbundenes Gerät bauen.
 
-Das ZIP enthält eine arm64-Simulator-App und die eingebettete Erweiterung.
+Das separate Simulator-ZIP enthält eine arm64-Simulator-App und die eingebettete Erweiterung.
 Es ist keine Geräte-IPA. Auf einem Mac mit Apple Silicon in Xcode einen
 iPhone- oder iPad-Simulator ab iOS 16 starten. Im entpackten Verzeichnis
 `FYUB-Simulator` die folgenden Befehle verwenden.
@@ -128,6 +152,14 @@ Ein Gerätebuild erfordert gültige Apple-Signierung und Provisioning für
 App und Erweiterung. Der Test der AUv3-Factory innerhalb der App deckt
 die Erkennung durch eine externe Host-App nicht ab.
 
+## Softwareprüfung
+
+Die Paketprüfungen umfassen Web im Browser, Desktop-Hosttests, VST3-Validator,
+macOS auval, iPhone- und iPad-Simulator, MPC-Simulation und das Move-Modul
+in AArch64-Emulation. An der Geräte-IPA wurden Paketstruktur, Zielplattform,
+App und Erweiterung geprüft. Die iOS-Laufzeittests liefen im Simulator.
+[Prüfnachweise](https://github.com/dzwerg/FUUB-DX-1/blob/work/wp01/TESTING.md)
+
 ## Noch durch den Eigentümer zu prüfen
 
 1. Web auf einem echten iPad in Chrome und mit echtem Audioausgang testen.
@@ -142,6 +174,8 @@ die Erkennung durch eine externe Host-App nicht ab.
    Speicherabruf und Wechsel der Touch-Seiten festhalten.
 5. Signierte iPhone- und iPad-App, AUv3 in externer Host-App, Zoom,
    Multitouch, Unterbrechungen und Zustandsabruf prüfen.
+6. Auf Ableton Move unter Schwung das Modul laden, MIDI, Stereoausgang,
+   beide Würfel, Undo, Projektabruf und Last bei Akkorden prüfen.
 
 Die automatisierten Prüfungen belegen Softwareverhalten unter den
 beschriebenen Testbedingungen. Die maximale aussetzerfreie Stimmenzahl

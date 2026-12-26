@@ -1,3 +1,56 @@
+# FUUB DX-1 0.4.0 · release verification
+
+## Software evidence
+
+The release uses existing successful jobs. No build or functional test was
+rerun during assembly. Changes since the listed jobs do not alter their
+respective build inputs. The engine, Studio, generated randomizer and
+native panel match the approved 34da569 tree. The release work after
+d202e90 changed documentation only.
+
+| Package | Source and CI run | Artifact ID | Recorded result |
+| --- | --- | --- | --- |
+| Web | 647dbc7 · [51951356656](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51951356656) | 17913541094 | 23 assets match Pages ce2c587. Extracted ZIP passed Chromium including ten dice and 30 Undo steps. |
+| Windows x64 | 5d8b8c8 · [51950046528](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51950046528) | 17912199614 | Standalone, GDI, preset and MIDI checks, extracted VST3 47/47 and embedded editor at two sizes. |
+| Linux x64 | d202e90 · [51952026938](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51952026938) | 17912904999 | Standalone, presets, MIDI, embedded X11 view and extracted VST3 47/47. |
+| macOS | d202e90 · [51952027001](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51952027001) | 17913891214 | Full macOS-validation archive. Cocoa, VST3 47/47, embedded VST3 and AUv2 auval passed. |
+| iOS and iPadOS device | d202e90 · [51952027001](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51952027001) | 17912904880 | Unsigned IPA, arm64 app and embedded AUv3, both version 0.4.0 build 2 and device families 1 and 2. Package checks only. |
+| iOS and iPadOS Simulator | d202e90 · [51952027001](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51952027001) | 17914151646 | Extracted arm64 app passed iPhone and iPad Simulator AU state, events and audio probes at 44100 and 48000 Hz. |
+| MPC | 647dbc7 · [51951356656](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51951356656) | 17913611254 | ARM32 and ARM64, strict ZIP validation, 19/19 simulated host checks, 25 actions, 64 undo steps and 139/165 recall. |
+| Move | f172594 · [51950844148](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51950844148) | 17912872323 | Schwung v2 native and emulated AArch64 load, two slots, both dice, MIDI, stereo, recall, Undo and Panic. |
+
+## Download verification
+
+Draft 498417122 contains eight packages, INSTALL-DE.md and SHA256SUMS.txt.
+The outer Actions ZIP digests matched GitHub. All inner packages were
+copied byte for byte. Only the macOS, Simulator and Move filenames were
+expanded to include 0.4.0. Checked archive paths and integrity, manifests,
+Apple executable permissions and target platforms, binary architectures,
+desktop checksums where present and all Web files against the Pages tree.
+The macOS VST3 contains arm64 and x86_64 slices. The standalone and AUv2
+are arm64. Both MPC libraries are present. The Move module references
+GLIBC through 2.29, within the 2.31 ceiling.
+
+After upload, all ten GitHub digests matched. A fresh download of each
+asset was byte-identical to the local original and all nine entries in the
+manifest matched. SHA-256 of SHA256SUMS.txt is
+`028efee2cf49a5a8c07ef53bcd957200a3a8428e1a281a31f9ac700a162a5f36`.
+
+With repository write access and an empty destination directory, download
+using `gh release download v0.4.0-preview -R dzwerg/FUUB-DX-1 --pattern '*'`.
+Verify with `sha256sum -c SHA256SUMS.txt` or `shasum -a 256 -c SHA256SUMS.txt`.
+For a single file or PowerShell see [INSTALL-DE.md](INSTALL-DE.md).
+
+## Outstanding physical verification and signing
+
+No physical installation or listening test was performed. Owner checks
+cover audio and MIDI devices, iPad Chrome, external DAWs and AUv3 hosts,
+iPhone/iPad hardware, MPC pages and polyphony and Move under Schwung.
+The IPA requires signing and provisioning of the extension and containing
+app. The Mac preview has no distribution notarization. Simulator results
+do not establish device behavior. Earlier load measurements below refer
+to their recorded revisions and are not new 0.4.0 measurements.
+
 # Browser checks
 
 Run **`node tests/run.mjs`** at the repository root with Node 22+ and Chrome.

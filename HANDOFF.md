@@ -2,13 +2,27 @@
 
 ## 0.4.0 delivery · work/wp01 · PR #2
 
-Resumed from d202e90. Existing draft 498417122 for v0.4.0-preview is
-empty. Apple 51952027001 passed both jobs including iPhone and iPad
-Simulator probes at 44100/48000, Cocoa and auval. Use the complete
-macOS-validation archive, not the pre-AU desktop artifact. Downloaded
-CI artifacts and checked their GitHub SHA-256 digests. Next verify
-the individual eight payloads, upload only to that draft and verify
-the remote files. Do not rebuild, merge or publish.
+**Complete in the private draft.** [Release list](https://github.com/dzwerg/FUUB-DX-1/releases)
+· draft 498417122 · `v0.4.0-preview` · work/wp01. Keep the draft unpublished
+and PR #2 open. No merge, installation or new CI run. The commit containing
+this file identifies the final delivery record.
+
+The approved sound is 34da569. Reused the successful jobs through d202e90.
+The current Apple run 51952027001 supersedes the earlier cancelled attempt.
+The macOS-validation download includes Standalone, VST3 and AUv2. Both
+Simulator probes passed. App and AUv3 in the separate device IPA are
+unsigned. The verified download set contains eight packages plus the
+German guide and SHA256SUMS.txt. All ten downloaded files matched
+the staged files and GitHub digests. See [verification](TESTING.md)
+and [installation](INSTALL-DE.md). Local copies are in ../../outputs/0.4.0
+relative to this checkout. Older archives in the parent directory are
+outside this release.
+
+Next record owner hardware results separately, including the Mac mini,
+external DAWs, physical MIDI/audio, iPad Chrome, MPC and Ableton Move.
+iPhone/iPad installation requires signing and provisioning both targets.
+No Apple credentials were used. Preserve issue #1 and the feature freeze.
+The entries below are historical and superseded for this delivery.
 
 ## Previous rollout notes
 
@@ -32,7 +46,7 @@ the remote head, issue #1 and PR #2 before continuing. No parallel agents.
 Keep the original first-sound.html, DSP, preset and MIDI contracts intact.
 Do not install on the owner's devices or publish binary releases.
 
-## Current task · Randomizer
+## Previous task · Randomizer
 
 WEB work/wp01. Balanced eight Everything families and bounded Chaos envelopes. Compared 1000 renders per die to 89ad6da using scripts/render-dice.mjs and tests/analyze-dice.py. See TESTING.md. Scope, endpoint, musical and Chromium UI tests passed. Published WEB 41a0366 via gh-pages ce2c587. Pages run 51949234825 passed
 and live random.mjs matched byte for byte. Regenerated native/random.hpp
@@ -148,20 +162,3 @@ predates these changes and is excluded from the randomizer delivery.
   and [native build instructions](native/README.md). Local Windows workspace
   dependencies live outside Git under ../vst, ../ma and ../mpcsdk.
   Do not apply the superseded local stash from before 21abb01.
-
-## Release scope
-
-The owner plans to complete the unfinished macOS Standalone, VST3 and
-AUv2 build locally on their **Mac mini M4 on 27 December 2026**.
-No CI or monitoring for the Mac build. No automatic start. Record the
-local results when available. Web, Windows, Linux, MPC and iOS Simulator
-delivery remains independent.
-
-Owner tests remain open for physical output, MIDI, iPad Chrome, DAW
-sessions, Live II, iPhone/iPad touch and external AUv3 host. Distribution
-signing and notarization require the owner's Apple credentials. Keep issue
-#1 open. No new platforms, design work or features.
-
-The current Web, Windows, Linux and MPC archives in the local outputs
-folder and INSTALL-DE.md passed SHA-256 verification. The checksum list
-also records the historical simulator ZIP. Keep binaries outside Git.

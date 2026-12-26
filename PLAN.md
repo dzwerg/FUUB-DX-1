@@ -7,7 +7,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] Studio and public Pages, scoped Undo, offline signal tests and Web archive.
 - [x] Shared panel, Windows and Linux standalone and VST3 software checks.
 - [x] MPC touch mapping, host simulation and ARM32/ARM64 package verification.
-- [ ] Local Apple build and host verification by owner. No Apple CI.
+- [x] Verify existing Apple 0.4.0 CI results. Local hardware checks remain separate.
 
 ## Playable browser preview
 
@@ -29,13 +29,22 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 
 ## Platform ports · feature freeze
 
-- [ ] WP12 · Windows x64 and Linux x86-64 on WSL passed graphical VST3 and standalone extraction, 47/47 SDK checks, MIDI Learn and state v1–4. Physical DAW and output pending. Mac build unfinished.
-- [ ] WP13 · Mac build unfinished. The owner plans the WP12 macOS Standalone and VST3 builds and WP13 AUv2 locally on the Mac mini M4 on 27 December 2026, without CI. Other packages proceed independently.
-- [ ] WP14 · Both MPC ARM builds verified with the 11-page layout, 139 controls and strict ZIP checks. Live II installation, tab access and polyphony still pending.
-- [ ] WP15 · iPhone and iPad Simulator passed state, editor mapping and render tests. AUv3 in-process factory and extracted app passed at two rates. Reviewed parent-layer captures from run 51878519156. A signed device build, external host and hardware checks remain pending.
+- [x] WP12 · 0.4.0 Windows and Linux x64 and macOS desktop packages verified. Each includes Standalone and VST3. All three validators passed 47/47.
+- [x] WP13 · macOS AUv2 bundled with the embedded VST3. Extracted component passed auval. Distribution signing and notarization pending.
+- [x] WP14 · ARM32/ARM64 MPC ZIP verified. Simulator passed 19/19 and the extracted ZIP passed strict SDK checks.
+- [x] WP15 · iPhone and iPad Simulator probes passed at 44.1/48 kHz with AUv3. Unsigned arm64 IPA verified separately. Provisioning and device tests pending.
+- [x] Move · Schwung v2 sound generator verified natively and under AArch64 emulation.
+
 - [x] WP16 · Studio Teacher covers one carrier and five transitions, restoring free play.
 
-## Release follow-up
+## 0.4.0 draft delivery
+
+- [x] Match the eight CI payloads to their artifact digests and version 0.4.0. Preserve 34da569 sound and randomizers.
+- [x] Collect the tested downloads in draft 498417122. Keep the device IPA and Simulator ZIP distinct.
+- [x] Download all ten draft assets and verify byte equality, GitHub digests and all nine entries of SHA256SUMS.txt. See [0.4.0 evidence](TESTING.md).
+- [ ] Owner verification on physical audio, MIDI, DAWs, Apple devices, MPC and Move. Sign both iOS targets before hardware use.
+
+## Earlier release follow-up
 
 - [x] Verify public Pages 2a155b9 over HTTPS, including Classic, Studio, guide, all 32 diagrams, Teacher, touch, retry, presets and DX7 metadata.
 - [x] Repeat full 16-note Dual stress at both rates, preserving DSP samples. See [measurements](TESTING.md).
