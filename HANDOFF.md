@@ -1,6 +1,16 @@
 # FYUB DX-1 | Release handoff
 
-## 0.4.0 rollout in progress · work/wp01
+## 0.4.0 delivery · work/wp01 · PR #2
+
+Resumed from d202e90. Existing draft 498417122 for v0.4.0-preview is
+empty. Apple 51952027001 passed both jobs including iPhone and iPad
+Simulator probes at 44100/48000, Cocoa and auval. Use the complete
+macOS-validation archive, not the pre-AU desktop artifact. Downloaded
+CI artifacts and checked their GitHub SHA-256 digests. Next verify
+the individual eight payloads, upload only to that draft and verify
+the remote files. Do not rebuild, merge or publish.
+
+## Previous rollout notes
 
 Apple 51950664001 passed auval, AU editor and iPhone. The Cocoa click test failed and the outdated combined run was stopped during the iPad step. Use scaled test coordinates, explicit macOS 15.5 deployment and separate Mac and mobile jobs. Web and MPC CI 51951356656 passed.
 
