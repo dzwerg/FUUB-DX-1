@@ -6,7 +6,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 
 - [x] Studio and public Pages, scoped Undo, offline signal tests and Web archive.
 - [x] Shared panel, Windows and Linux standalone and VST3 software checks.
-- [ ] MPC touch mapping, host simulation and ARM32/ARM64 package verification.
+- [x] MPC touch mapping, host simulation and ARM32/ARM64 package verification.
 - [ ] Local Apple build and host verification by owner. No Apple CI.
 
 ## Playable browser preview

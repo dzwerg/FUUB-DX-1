@@ -408,3 +408,24 @@ Each host clicked all nine dice and verified all 138 normalized values after
 each Undo. Both VST3 validators passed 47/47. Win32 GDI passed in two sizes.
 AUv2, iOS and AUv3 share Panel. Portrait mapping and metadata checks alone
 do not establish Apple host or physical touch behavior.
+
+## MPC randomizer · SDK 1.2
+
+The Ubuntu host test in tests/mpc-dice.cpp exercised all 24 targets, all
+139 prior IDs, old and new state sizes, pending actions on recall, protected
+Volume/Mode/Split, 64-step undo and overflow. SDK host_sim passed 19/19.
+The initial sweep found a re-save mismatch because reset zeroed fractional
+values of inactive command parameters. Reset now clears only active commands.
+All 164 parameters restored with identical bytes. GCC retained the upstream
+pin-label truncation warning. Zig 0.17.1 built ARM32 and ARM64 on Windows.
+Use the Ubuntu dump as documented in native/README.md. Windows host_sim
+still fails to build. SDK preview reported zero problems across 11 pages.
+Strict validation passed before and after ZIP extraction, including the
+bindings for all 25 commands. Physical controls, tab access beyond six and
+device performance remain unverified.
+
+Live Studio 86e6fa8 additionally retained DX7 bytes after Everything and Undo.
+The extracted Win32 application saved identical FUUB1 values before and after
+Everything and Undo. An exploratory 16-note Dual workload rolling Everything
+and retriggering one note per second showed 11/1382 Chrome underruns at
+44.1/48 kHz over 60 rolls each. DICE=1 now pins the random sequence for repeats.

@@ -17,6 +17,14 @@ feedback, filters, converter and modulation. ENV sets amplitude and filter
 ADSR. The remaining pages edit pairs of operators. Switch on Fixed to
 use Hz instead of Ratio. Play a new note after editing a part.
 
+Tap Random A or B on MAIN for one part, Everything for both parts,
+effects and blend, or FX for effects only. On SOUND use Algo, Filter or
+LFO. Filter includes its envelope. On paired operator pages use the die
+below the desired operator or All OP for all six in that part. Undo
+restores one roll at a time (up to 64 until reset). Commands run on the
+next processing block and do not change Volume, Mode, Split or Q-Links.
+Use the supplied skins together with these two binaries.
+
 Validated with the SDK and desktop host simulation only. Test note release,
 Panic, state recall and increasing chord sizes on the actual device before
 relying on a project. No Live II performance limit has been measured.

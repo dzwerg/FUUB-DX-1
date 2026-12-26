@@ -8,15 +8,16 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-Owner-approved exception to freeze. Studio fe984aa deployed on gh-pages
-86e6fa8 (Pages 51928624359). HTTPS 23/23, extracted ZIP and live Chrome 159
-passed six suites. Native shared Panel now includes the same nine actions
-with scoped Undo. Both Windows and Linux packages passed extracted VST3
-47/47 and real embedded dice clicks. Panel, portrait, MIDI, host, DSP,
-standalone, DX7 and 108 JS/C++ comparisons passed on both. iOS metadata
-passed. No AU/AUv3 runtime or hardware result. Complete MPC command and
-skin integration and test both ABIs next. Older evidence below predates
-dice. Always [skip ci] on work/wp01. No Apple CI or merge.
+Freeze exception. Studio fe984aa live on Pages 86e6fa8. Windows and Linux
+2254b89 passed extracted VST3 47/47 and all embedded dice, UI, MIDI and
+108 JS/C++ comparisons. MPC 24 dice, old 139-ID recall and undo passed,
+SDK simulation 19/19, 11 skins and strict ARM32/64 ZIP passed. Mac local
+only, no Apple runtime test or device claim. No merge or Apple CI.
+Current WIP: investigate 16-note Dual stress with a fresh Everything roll
+and a note retrigger each second. Initial 60 s unseeded run on live Studio
+saw 11/1382 Chrome underruns at 44100/48000. Reproduce with DICE=1, NOTES=16,
+DURATION_MS=60000 via tests/playback.py (now seeded). Preserve DSP and voice
+budget, verify results before updating packages. [skip ci] on work/wp01.
 
 ## Evidence
 

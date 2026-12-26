@@ -218,19 +218,23 @@ unsigned preview archives outside Git. No release has been tagged.
 
 ## MPC install preview
 
-The latest adapter preserves the first four IDs and adds the rest of the
-shared controls for 139 total across 11 pages. Zig 0.17.1 on Windows built
+The adapter preserves all 139 original control IDs and Q-Link slots on
+11 pages. It appends 24 non-automatable dice commands and one Undo.
+The first 139 parameters retain their order. Old states load by stable ID.
+The SDK button actions run at a block boundary. Reset discards pending
+commands and local history. Regenerate the committed graphics with
+`python3 native/mpc-art.py` using Pillow and DejaVu Sans Bold. Zig 0.17.1 on Windows built
 both ARM libraries. SDK 1.2 host_sim requires getline and did not compile
 on this Windows setup. Using the Ubuntu WSL g++ commands above, the native
-test passed 19/19 including a byte-identical recall of all 139 parameters.
+test passed 19/19 including a byte-identical recall of all 164 parameters.
 GCC warned about possible SDK pin-label truncation for very large indices.
 Use the same simulator for the parameter dump if the build host lacks it.
 
 ```sh
 /tmp/mpchost /tmp/fuub.so dump > "$project/build/params.json"
-skins="$project/build/FUUB - VST - FUUB DX-1/Plugin Skins"
-python3 "$sdk/tools/gen_ui.py" --params "$project/build/params.json" --ui "$project/ui.json" --assets-dir "$project/assets" --out "$skins"
-cp "$project"/assets/*.png "$skins/"
+g++ -std=c++17 -O2 -I"$sdk/framework" -Inative tests/mpc-dice.cpp -o /tmp/mpc-dice
+/tmp/mpc-dice
+python3 native/mpc-dice.py "$sdk" "$project"
 python3 "$sdk/tools/preview_ui.py" "$project" --file TUI.json
 python3 native/package-mpc.py "$sdk" "$project" ../dist
 ```

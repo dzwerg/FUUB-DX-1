@@ -1,8 +1,56 @@
 #include "mpc_plugin.h"
 #include "controls.hpp"
+#include "random.hpp"
+#include <chrono>
+#include <bitset>
 class Fuub final: public mpc::Plugin {
     fuub::Controls controls;
     fuub::Synth& engine=controls.synth;
+    // 0..138 keep their original meaning. Touch commands are appended,
+    // non-automatable and consumed at the next block boundary.
+    static constexpr int first=fuub::Controls::count+1;
+    struct Action {fuub::Dice scope; int part,op;};
+    std::array<Action,24> actions{};
+    struct Edit {
+        std::array<float,fuub::Controls::count> normalized;
+        std::bitset<fuub::Controls::count> fields;
+    };
+    std::array<Edit,64> history{};
+    int cursor=0,depth=0;
+    uint32_t seed=uint32_t(std::chrono::steady_clock::now().time_since_epoch().count());
+    static int hostId(int i){return i?i+1:0;}
+    void command(int id){
+        if(id==first+int(actions.size())){
+            if(!depth)return;
+            --depth;
+            cursor=(cursor+63)%64;
+            const auto& edit=history[cursor];
+            for(int i=0;i<fuub::Controls::count;i++)if(edit.fields[i]){
+                setNormalised(hostId(i),edit.normalized[i]);
+                notifyHostParameterChanged(hostId(i));
+            }
+        }else{
+            const auto action=actions[id-first];
+            auto& edit=history[cursor];
+            edit.fields.reset();
+            fuub::PlainPatch before;
+            for(int i=0;i<fuub::Controls::count;i++){
+                int k=hostId(i);
+                edit.normalized[i]=getNormalised(k);
+                before[i]=param(k).toPlain(edit.normalized[i]);
+            }
+            before[0]*=.01;
+            auto next=before;
+            fuub::roll(next,action.scope,action.part,action.op,seed);
+            for(int i=0;i<fuub::Controls::count;i++)if(next[i]!=before[i]){
+                edit.fields.set(i);
+                set(hostId(i),float(i?next[i]:100*next[i]));
+                notifyHostParameterChanged(hostId(i));
+            }
+            cursor=(cursor+1)%64;
+            if(depth<64)++depth;
+        }
+    }
 public:
     static mpc::PluginInfo infoForHost(){
         mpc::PluginInfo info;
@@ -28,10 +76,44 @@ public:
             else if(p.steps) addParam(mpc::intParam(id.c_str(),p.name.c_str(),int(p.min),int(p.max),int(p.initial)));
             else addParam(mpc::floatParam(id.c_str(),p.name.c_str(),float(p.min),float(p.max),float(p.initial),"",3));
         }
+        auto button=[this](const std::string& name){
+            const auto id="action"+std::to_string(numParams()-first);
+            auto param=mpc::boolParam(id.c_str(),name.c_str(),false);
+            param.automatable=false;
+            return addParam(param);
+        };
+        auto die=[&](const std::string& name,fuub::Dice scope,int part=0,int op=0){
+            actions[button(name)-first]={scope,part,op};
+        };
+        die("Random A",fuub::dice_A);
+        die("Random B",fuub::dice_B);
+        die("Everything",fuub::dice_everything);
+        die("Random FX",fuub::dice_fx);
+        for(int p=0;p<2;++p){
+            std::string prefix=p?"Roll B ":"Roll A ";
+            die(prefix+"Algo",fuub::dice_algo,p);
+            die(prefix+"Filter",fuub::dice_filter,p);
+            die(prefix+"LFO",fuub::dice_lfo,p);
+            die(prefix+"All OP",fuub::dice_all,p);
+            for(int i=0;i<6;i++)die(prefix+"OP"+std::to_string(i+1),fuub::dice_op,p,i);
+        }
+        button("Undo");
     }
     void prepare(double sr,int) override { engine.prepare(sr); }
-    void reset() override { engine.panic(); }
+    void reset() override {
+        engine.panic();
+        cursor=depth=0;
+        // A saved command must never fire on restore, including old chunks.
+        for(int i=first;i<numParams();i++)if(getBool(i))set(i,0);
+    }
     void process(mpc::ProcessContext& ctx) override {
+        for(int i=first;i<numParams();i++)if(getBool(i)){
+            set(i,0);
+            notifyHostParameterChanged(i);
+            command(i);
+            requestDisplayUpdate();
+            break;
+        }
         engine.blend=get(0)*.01;
         engine.mode=static_cast<fuub::Mode>(getInt(2));
         engine.split=getInt(3);

@@ -58,7 +58,16 @@ with tempfile.TemporaryDirectory() as work:
         assert save(2)==first
         click(965,40)
         click(655,40)
-        assert save(3)[72]==24
+        before=save(3)
+        assert before[72]==24
+        click(492,110)
+        click(655,40)
+        after=save(4)
+        assert before[6]!=after[6] and before[72]!=after[72]
+        assert before[1:3]==after[1:3] and before[0]!=after[0]
+        click(965,40)
+        click(655,40)
+        assert save(5)==before
         print('PASS extracted Win32 standalone panel, changes, save confirmation, recall and undo')
     finally:
         if window: ui.SendMessageW(window,0x10,0,0)

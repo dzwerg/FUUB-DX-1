@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 out = Path(__file__).parent / 'mpc' / 'assets'
-font = 'LiberationSans-Bold.ttf'
+font = 'DejaVuSans-Bold.ttf'
 import json
 for page in json.loads((out.parent/'ui.json').read_text())['pages']:
     name = page['name']
@@ -15,9 +15,9 @@ for page in json.loads((out.parent/'ui.json').read_text())['pages']:
     for row in range(4):
         for col in range(4):
             if row*4+col>=len(page['controls']): continue
-            x,y = col*320,row*157
-            draw.rounded_rectangle((x+6,y+4,x+313,y+152),8,'#252c32',outline='#414951')
-            draw.rectangle((x+8,y+14,x+11,y+142),accent)
+            x,y = col*320,[8,122,319,433][row]
+            draw.rounded_rectangle((x+6,y+4,x+313,y+111),8,'#252c32',outline='#414951')
+            draw.rectangle((x+8,y+14,x+11,y+103),accent)
     if name=='MAIN':
         for i in range(5):
             x = 68+i*22
@@ -26,7 +26,23 @@ for page in json.loads((out.parent/'ui.json').read_text())['pages']:
         draw.text((218,507),'DATENZWERGS EDELSCHROTT',font=ImageFont.truetype(font,25),fill=accent)
         for x in range(740,1210,16):
             draw.rectangle((x,407,x+7,535),'#30363c')
-    elif len(page['controls'])<16:
+    elif name.endswith('ENV'):
         draw.text((64,503),'ENGINE '+name[0],font=ImageFont.truetype(font,56),fill=accent)
         draw.text((430,525),'FYUB DX-1    /    '+name[2:],font=ImageFont.truetype(font,28),fill='#f4efe2')
     image.save(out/page['background'])
+
+# Fixed-size touch targets. Paint the caption inside the button so it
+# never intercepts touches as a separate layer.
+for key in ['A','B','Everything','FX','Algo','Filter','LFO','All','Undo']+['OP'+str(i) for i in range(1,7)]:
+    button=Image.new('RGBA',(278,60),(0,0,0,0))
+    draw=ImageDraw.Draw(button)
+    accent='#ff884e' if key=='B' else '#67ebd3'
+    draw.rounded_rectangle((1,1,276,58),9,'#303a43',outline='#606a74',width=2)
+    if key!='Undo':
+        draw.rounded_rectangle((16,12,52,48),6,accent)
+        for x,y in [(25,21),(43,21),(34,30),(25,39),(43,39)]:
+            draw.ellipse((x-3,y-3,x+3,y+3),'#101419')
+    label={'All':'ALL OP','A':'RANDOM A','B':'RANDOM B'}.get(key,key.upper())
+    draw.text((139 if key=='Undo' else 162,30),label,font=ImageFont.truetype(font,24),
+              fill='#f4efe2',anchor='mm')
+    button.save(out/('Die'+key+'.png'))

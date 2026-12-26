@@ -26,6 +26,17 @@ Klänge mit Syntheseparametern. Studio rundet Blend und Effekte auf ganze
 Prozentwerte und übernimmt die aktive Stimmung. MIDI-Zuordnungen und
 DX7-Metadaten gehören nicht zum .fuub-Format.
 
+## Würfel in Studio und im nativen Editor
+
+Im freien Spiel ändert der Würfel neben A oder B nur diese Engine.
+**Everything** ändert beide Engines, die Effekte und den A/B-Mix.
+**OP** wirkt auf den im Diagramm gewählten Operator, **All OP** auf alle
+sechs der gewählten Engine. Der Würfel an der Algorithmusnummer ändert
+nur die Verschaltung. **Filter** umfasst auch die Filterhüllkurve.
+**LFO** ändert Geschwindigkeit und Tiefe. **FX** schaltet Bypass aus und
+setzt Chorus und Hall. Mit **Undo** jeweils einen Wurf zurücknehmen.
+Nach der Änderung eine neue Note spielen. Single spielt immer Engine A.
+
 ## Desktop 0.3.0 · Testversionen
 
 Windows und Linux sind enthalten. Der Mac-Build wurde nicht fertig.
@@ -66,7 +77,16 @@ MPC Sample unterstützt dieses Instrument nicht. Auf einem echten Gerät
 die Erreichbarkeit aller elf Seiten prüfen, besonders der Seiten 7–11.
 Zum Entfernen das Projekt schließen und nur diesen Plug-in-Ordner entfernen.
 
+Auf **MAIN** liegen die globalen Würfel, FX und Undo. Auf **SOUND** sind
+Algo, Filter und LFO direkt erreichbar. Auf den Operatorseiten hat jeder
+Operator seinen eigenen Würfel. **All OP** betrifft die zugehörige Engine.
+Zum Testen einen Klang speichern, würfeln und Undo drücken. Danach Klang,
+Lautstärke, Splitpunkt und die Anzeige aller Regler vergleichen.
+
 ## iOS und AUv3 · ausschließlich Simulator
+
+Das bisherige Simulatorpaket stammt von vor dem Randomizer. Für die
+Würfel muss der aktuelle Quellstand lokal am Mac gebaut werden.
 
 Das ZIP enthält eine arm64-Simulator-App und die eingebettete Erweiterung.
 Es ist keine Geräte-IPA. Auf einem Mac mit Apple Silicon in Xcode einen

@@ -89,6 +89,8 @@ with sync_playwright() as pw:
         page.wait_for_function("document.querySelector('#message').textContent.startsWith('Validated')")
         page.click('#import')
         assert page.input_value('#algo')=='32'
+        page.click('[data-dice=everything]')
+        page.click('#undo')
         page.click('#save')
         page.click('#load')
         with page.expect_download() as exported:

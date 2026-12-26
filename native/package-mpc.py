@@ -1,6 +1,7 @@
 """Require both ABIs and validate the final extracted SDK archive."""
 from pathlib import Path
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,24 @@ if not params.is_file():
 def tool(name,*argv):
     subprocess.run([sys.executable,args.sdk/'tools'/(name+'.py'),*argv],check=True)
 
+# Stock gen_ui alone omits the direct dice actions. Fail closed even
+# when the SDK would consider that older skin valid.
+def check_dice(path):
+    commands=json.loads(params.read_text())['params'][139:]
+    if len(commands)!=25 or any(p['automatable'] for p in commands):
+        raise RuntimeError('Refresh the MPC parameter dump')
+    data=json.loads(path.read_text(encoding='utf-8'))['pageData']
+    bindings=set()
+    for tab in data['tabs']:
+        for entry in tab['componentDefinition']['componentsData']:
+            component=entry['componentData']
+            if component['type']=='Button' and component['data']['offImage'].startswith('Die'):
+                for mapping in entry['handle remapping']['map']:
+                    bindings.add((component['name'],mapping['value']))
+    if bindings!={(p['name'],'Parameter '+str(p['index'])) for p in commands}:
+        raise RuntimeError('Run native/mpc-dice.py to map all touch commands')
+
+check_dice(args.project/'build'/folder/'Plugin Skins'/'TUI.json')
 tool('validate',args.project,'--strict')
 with tempfile.TemporaryDirectory() as work:
     root=Path(work)
@@ -33,6 +52,7 @@ with tempfile.TemporaryDirectory() as work:
             if not z.getinfo(path).file_size:
                 raise RuntimeError('Empty '+path)
         z.extractall(root)
+    check_dice(root/folder/'Plugin Skins'/'TUI.json')
     tool('validate',root/folder,'--params',params,'--strict')
     args.out.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(archive,args.out/archive.name)
