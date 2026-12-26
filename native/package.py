@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as work:
     listing = run(root / standalone,'--list')
     if len(listing.splitlines()) != 138:
         raise ValueError('Unexpected parameter count')
-    (root / 'PARAMETERS.txt').write_text(listing,encoding='utf-8')
+    (root / 'PARAMETERS.txt').write_text(listing,encoding='utf-8',newline='')
     manifest = {f.relative_to(root):digest(f) for f in root.rglob('*') if f.is_file()}
     (root / 'SHA256SUMS').write_text(''.join(f'{manifest[p]}  {p.as_posix()}\n' for p in sorted(manifest)),encoding='utf-8')
     packed = Path(work) / archive
@@ -78,6 +78,8 @@ with tempfile.TemporaryDirectory() as work:
     for path,expected in manifest.items():
         if digest(extracted / path) != expected:
             raise ValueError(f'Corrupt archive member {path}')
+    if (extracted / 'PARAMETERS.txt').read_bytes().splitlines() != listing.encode('utf-8').splitlines():
+        raise ValueError('Extracted parameter list differs from standalone output')
     print(run(extracted / standalone,'--self-test').strip())
     result = run(validator,extracted / bundle)
     if '47 tests passed, 0 tests failed' not in result:

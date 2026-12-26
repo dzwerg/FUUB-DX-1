@@ -23,7 +23,7 @@ Do not install on the owner's devices or publish binary releases.
 - MPC ARM32/64 passed SDK 1.2 strict extraction checks with seven custom
   images and 11 touch pages. The simulated host passed 19/19, 139 controls.
   Physical access beyond six tabs and Live II performance are unknown.
-- Apple 51878519156 passed macOS VST3 47/47, AUv2 and Cocoa, plus both
+- Mac build unfinished. No Mac package. Apple 51878519156 passed both
   Simulator launches, shared AUv3 factory and editor resizing. Reviewed
   centered parent-view captures, keyboard and values. ZIP is Simulator
   only. Device signing and external AUv3 discovery are untested.
@@ -32,14 +32,18 @@ Do not install on the owner's devices or publish binary releases.
   dependencies live outside Git under ../vst, ../ma and ../mpcsdk.
   Do not apply the superseded local stash from before 21abb01.
 
-## Next verification
+## Release scope
 
-Inspect Apple run 51879163082 for b29b432. Earlier archives had CMake's
-APPL type and no VST3 identifier despite passing audio tests. Check both
-BNDL plists, codesign, auval and the Cocoa standalone test. Accept only a
-verified replacement archive. Finish SHA-256 checks on all six packages.
+The owner deferred the unfinished Mac build. No further Mac work or
+monitoring. Deliver Web, Windows, Linux, MPC and iOS Simulator only.
 
 Owner tests remain open for physical output, MIDI, iPad Chrome, DAW
 sessions, Live II, iPhone/iPad touch and external AUv3 host. Distribution
 signing and notarization require the owner's Apple credentials. Keep issue
 #1 open. No new platforms, design work or features.
+
+The five archives in the local outputs folder and INSTALL-DE.md passed
+SHA-256 verification. Windows PARAMETERS.txt has 138 rows after fixing
+line-ending conversion. The corrected archive passed package.py and
+tests/standalone-win.py. Keep binaries outside Git. Software verification
+for this delivery is complete. Next record owner tests when provided.

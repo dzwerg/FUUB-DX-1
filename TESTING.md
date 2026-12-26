@@ -375,3 +375,15 @@ The numerical table capture shows the preset and performance controls
 without navigation chrome. All 138 editor addresses and the in-process
 AUv3 view factory passed. This does not verify physical taps, external
 host discovery, or the real output and interruption path.
+
+## Delivery · 26 December 2026
+
+The Mac build is unfinished and excluded. The five packages are Web,
+Windows x64, Linux x86-64, MPC ARM32/64 and iOS Simulator arm64.
+A final line count caught doubled CR characters in the Windows parameter
+list. The packager now preserves the console output and checks the
+extracted list against all 138 rows. The new Windows archive passed
+47/47, null playback and the isolated graphical slot test. Executable
+payloads were unchanged. All five archives passed integrity and payload
+checks. The local SHA256SUMS.txt covers those archives and INSTALL-DE.md.
+No device installation, hardware verification or merge.

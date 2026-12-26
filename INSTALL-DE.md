@@ -28,6 +28,8 @@ DX7-Metadaten gehören nicht zum .fuub-Format.
 
 ## Desktop 0.3.0 · Testversionen
 
+Windows und Linux sind enthalten. Der Mac-Build wurde nicht fertig.
+
 Jedes Paket in einen neuen Ordner entpacken. Vorhandene Installationen
 und Presets vorher sichern. Für das Plug-in die DAW schließen, das
 **gesamte Verzeichnis Fuub.vst3** kopieren und den Suchlauf in der DAW
@@ -38,16 +40,10 @@ als FUUB DX-1 erscheinen. 32-Bit-Audiosamples in der DAW verwenden.
 | --- | --- | --- |
 | Windows x64 | `FuubStandalone.exe` | `C:\Program Files\Common Files\VST3\` oder VST3-Ordner der DAW |
 | Linux x86-64 | `./FuubStandalone` | `~/.vst3/` |
-| macOS ab 15.5, Apple Silicon | `./FuubStandalone` im Ordner FUUB | `~/Library/Audio/Plug-Ins/VST3/` |
-| macOS AUv2 | Im Mac-Paket enthalten | `FuubAU.component` nach `~/Library/Audio/Plug-Ins/Components/` |
 
 - Unter Windows kann die Visual-C++-Laufzeit x64 erforderlich sein.
   Linux benötigt X11 und eine kompatible Laufzeit mit GLIBC_2.38 sowie GLIBCXX_3.4.32. Der getestete
   Linux-Build stammt aus Ubuntu unter WSL.
-- Die macOS-Komponente enthält ein eigenes VST3. Dieses darin belassen.
-  Das Paket ist lokal für Tests signiert. Developer-ID-Signierung und
-  Notarisierung stehen aus. Bei einer Sperre durch Gatekeeper auf eine
-  signierte Ausgabe warten. Schutzfunktionen eingeschaltet lassen.
 - Im Terminal mit `--self-test` den virtuellen Audiotest aufrufen.
   Für die grafische Oberfläche ohne Argumente starten. `--midi-list`
   listet Geräte auf, `--midi 0` öffnet den ersten Eingang.
