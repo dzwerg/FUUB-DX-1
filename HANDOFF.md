@@ -44,3 +44,5 @@ Local build dependencies in this workspace are under /tmp/vst, /tmp/ma,
 port stashed before fast-forward to c67df83 was superseded. Do not apply it.
 
 Latest VST3 change stores optional channel-specific links with version 4, loads v1–3 and keeps writing v3 for unlinked states. No changes to .fuub, DX7 or DSP. Linux hostcheck, panelcheck, viewhost and SDK passed. Recheck Windows and Apple against this commit.
+
+Apple 51868166106 logs confirm 47/47 and auval. Simulator install failed because AudioUnit-UI requires an extension display name. Added FYUB DX-1 in the extension plist and checked project metadata locally. Check subsequent run. Next integrate the in-progress desktop hardware MIDI adapter.

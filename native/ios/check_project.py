@@ -21,6 +21,8 @@ for header in ['Editor.h', 'Simulator.h']:
 assert {'target':'FuubInstrument','embed':True} in app['dependencies']
 assert unit['settings']['PRODUCT_BUNDLE_IDENTIFIER'].startswith(
     app['settings']['PRODUCT_BUNDLE_IDENTIFIER']+'.')
+for target in [app,unit]:
+    assert target['info']['properties']['CFBundleDisplayName'].strip()
 ext = unit['info']['properties']['NSExtension']
 assert ext['NSExtensionPointIdentifier']=='com.apple.AudioUnit-UI'
 assert '@interface '+ext['NSExtensionPrincipalClass']+' ' in (root/'Unit.mm').read_text()

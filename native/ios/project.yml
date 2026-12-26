@@ -45,6 +45,7 @@ targets:
     info:
       path: Extension.plist
       properties:
+        CFBundleDisplayName: FYUB DX-1
         NSExtension:
           NSExtensionPointIdentifier: com.apple.AudioUnit-UI
           NSExtensionPrincipalClass: FuubFactory

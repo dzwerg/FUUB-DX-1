@@ -102,6 +102,7 @@ mobile)
   app="$root/ios/Release-iphonesimulator/FuubMobile.app"
   test -x "$app/FuubMobile"
   test -x "$app/PlugIns/FuubInstrument.appex/FuubInstrument"
+  test -n "$(plutil -extract CFBundleDisplayName raw "$app/PlugIns/FuubInstrument.appex/Info.plist")"
   for kind in iPhone iPad; do
     device=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
