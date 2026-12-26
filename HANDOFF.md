@@ -8,6 +8,8 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
+WIP work/wp01. Next replace voicing rules with full FUUB1 ranges, test nine scopes and deploy Pages before regenerating native and MPC. No Apple CI.
+
 Owner-approved freeze exception implemented. Shared rules in engine/random.mjs
 generate native/random.hpp. Regenerate with node native/generate-random.mjs.
 [Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) 90568ec deployed on
