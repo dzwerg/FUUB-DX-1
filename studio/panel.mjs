@@ -37,8 +37,7 @@ export function dial(label,input){
   update()
 }
 
-export function graph(r,selected,choose){
-  const graph=$('graph')
+function layout(r){
   const rows=Array(7).fill(0)
   for(let i=1;i<=6;i++)
     for(const src of r.inputs[i]) rows[src]=Math.max(rows[src],rows[i]+1)
@@ -52,6 +51,44 @@ export function graph(r,selected,choose){
     for(const src of r.inputs[i]) lines+=' M '+coords[src]+' L '+coords[i]
     if(r.carriers.includes(i))lines+=' M '+coords[i]+' V 294'
   }
+  return {coords,lines}
+}
+
+export function gallery(route,choose){
+  const grid=$('tiles'), dialog=$('gallery')
+  for(let n=1;n<=32;n++){
+    const r=route(n),{coords,lines}=layout(r)
+    const btn=document.createElement('button')
+    const name=String(n).padStart(2,'0')
+    const description='Algorithm '+name+' · Carriers '+r.carriers.join(', ')+' · Feedback OP '+r.from+' to '+r.to
+    btn.title=description
+    btn.setAttribute('aria-label',description)
+    let blocks=''
+    for(let i=1;i<=6;i++){
+      const [x,y]=coords[i]
+      blocks+='<rect x="'+(x-32)+'" y="'+(y-25)+'" width="64" height="50" rx="6" fill="'+
+        (r.carriers.includes(i)?'var(--light)':'var(--paper)')+'"/>'
+      if(i===r.from)blocks+='<circle cx="'+x+'" cy="'+y+'" r="14" fill="var(--ink)"/>'
+    }
+    btn.innerHTML='<span>'+name+'</span><svg viewBox="0 0 600 310" aria-hidden="true"><path d="'+lines+'"/>'+blocks+'</svg>'
+    btn.onclick=()=>{
+      dialog.close()
+      if(n!==Number($('algo').value))choose(n)
+    }
+    grid.append(btn)
+  }
+  $('browse').onclick=()=>{
+    const active=Number($('algo').value)-1
+    $('galleryTitle').textContent='Engine '+document.documentElement.dataset.part+' / Algorithms'
+    Array.from(grid.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===active))
+    dialog.showModal()
+    grid.children[active].focus()
+  }
+  $('dismiss').onclick=()=>dialog.close()
+}
+
+export function graph(r,selected,choose){
+  const graph=$('graph'),{coords,lines}=layout(r)
   graph.innerHTML='<svg viewBox="0 0 600 310" preserveAspectRatio="none" aria-hidden="true"><path d="'+lines+'"/></svg>'
   for(let i=6;i>=1;i--){
     const btn=document.createElement('button')

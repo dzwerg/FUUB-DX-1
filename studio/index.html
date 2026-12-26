@@ -16,7 +16,9 @@
 <button id="copy"></button><button id="undo">Undo</button>
 </section>
 <div class="rack">
-<section class="routing"><h2><label>Algorithm <select id="algo"></select></label></h2>
+<section class="routing"><h2><label>Algorithm <select id="algo"></select></label><button id="browse" aria-haspopup="dialog">Browse</button></h2>
+<dialog id="gallery" aria-labelledby="galleryTitle"><h2><span id="galleryTitle"></span><button id="dismiss">Close</button></h2>
+<div id="tiles"></div><p>Colored blocks feed the output. A dot marks the feedback source.</p></dialog>
 <div id="graph"></div><small id="feedback"></small></section>
 <section class="operator"><h2><span id="title"></span><span class="tabs"><button data-env="op">OP ENV</button><button data-env="amp">VCA</button><button data-env="contour">Filter</button></span></h2>
 <div class="scope"><div id="plot"></div><div id="op"></div><div id="env" hidden></div></div></section>

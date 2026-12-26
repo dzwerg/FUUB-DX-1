@@ -1,5 +1,5 @@
 * { box-sizing: border-box }
-:root { color-scheme: dark; --ice: #8af6de; --warm: #ff9a61; --ink: #17191c }
+:root { color-scheme: dark; --ice: #70efda; --warm: #ff9157; --ink: #17191c }
 body {
   margin: 0; min-height: 100vh; min-height: 100svh; padding: 4vh 3vw;
   display: grid; place-items: center; color: #f3efe6;
@@ -12,17 +12,17 @@ header, footer, .transport, .strip {
 }
 header, footer { padding: 0 1%; margin: 20px 0 }
 h1 { margin: 0; font: 900 clamp(28px,5vw,52px)/1 Arial,sans-serif; letter-spacing: -.065em }
-h1 b { color: var(--warm); font-weight: 400 }
+header strong { font: bold clamp(9px, 1.4vw, 13px) Arial,sans-serif; letter-spacing: .12em; color:#b3bfc9 }
 h1::before {
-  content: ""; display: inline-block; width: .68em; height: .7em; transform: skew(-18deg);
-  margin: 0 .28em 0 .1em; background: repeating-linear-gradient(90deg, var(--warm) 0 24%, transparent 24% 38%);
+  content: ""; display: inline-block; width: 1.15em; height: .72em;
+  margin: 0 .28em 0 .1em; background: repeating-linear-gradient(90deg,transparent 0 12%,#292d31 12% 20%),linear-gradient(90deg,var(--ice) 60%,var(--warm) 60%);
 }
 header span, footer span, .strip {
   text-transform: uppercase; text-align: right; letter-spacing: .13em; font: 600 12px/1.6 monospace;
 }
 .panel {
   background: linear-gradient(#484b50, #25272a 65%); padding: clamp(14px, 3.2vw, 36px);
-  border-inline: clamp(6px, 1.6vw, 16px) solid #875035;
+  border-inline: clamp(6px, 1.6vw, 16px) solid #1a2026;
   box-shadow: inset 0 2px #ffffff42, 0 7px #141517, 0 22px 40px #0007;
   border-radius: 10px;
 }

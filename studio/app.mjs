@@ -1,4 +1,4 @@
-import {graph,contour,dial} from './panel.mjs'
+import {gallery,graph,contour,dial} from './panel.mjs'
 import {importDesktop,exportDesktop} from './desktop.mjs'
 import {lessons} from "./lessons.mjs"
 import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
@@ -96,6 +96,7 @@ function draw(){
   sync()
 }
 for(let i=1;i<=32;i++) $('algo').add(new Option(i,i))
+gallery(route,n=>update(p=>p.algorithm=n))
 $('algo').onchange=e=>update(p=>p.algorithm=+e.target.value)
 for(const id of ['A','B']) $(id).onclick=()=>{part=id;draw()}
 $('undo').onclick=()=>{model.undo();draw()}
