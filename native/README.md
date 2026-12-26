@@ -7,7 +7,7 @@ queues and notes use sample offsets. State version 4 stores learned CC links, re
 and rejects truncated input before applying changes. Host tests exercise
 all four versions. Unmapped sessions still write version 3. Standalone uses a separate FUUB1 text preset.
 
-See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Teacher remains in Studio. Direct VST3 file import and standalone hardware MIDI input remain open. No DAW or physical listening claim.
+See [installation and controls](INSTALL.md). The console reads and writes DX7 files. Teacher remains in Studio. Direct VST3 file import and physical MIDI verification remain open. No DAW or physical listening claim.
 
 Use CMake 3.25+, C++17 and Node 22+. The official Steinberg SDK revision
 below carries the MIT license. Keep its copyright and license in any

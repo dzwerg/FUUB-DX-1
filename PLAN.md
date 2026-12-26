@@ -57,3 +57,5 @@ WP13 macOS desktop and auval passed on 867956f in CI 51868166106. New AU Cocoa e
 WP12 VST3 MIDI Learn implemented for IMidiLearn hosts. Channel-specific links in optional v4 state, v3 written without mappings. Standalone hardware MIDI remains open.
 
 WP15 CI 51868166106 compiled the GUI app and extension, but simulator install rejected a missing extension display name. Added CFBundleDisplayName with source and built-plist checks. Repeat install and capture tests.
+
+WP12 standalone --midi-list and --midi INDEX select an optional OS MIDI source. Linux raw MIDI, Windows WinMM and macOS CoreMIDI adapters added. Hardware tests pending.

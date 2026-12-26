@@ -1,4 +1,9 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include "controls.hpp"
+#include "midiport.hpp"
+#include <charconv>
 #ifdef FUUB_GUI
 #include "ui/window.hpp"
 #include "ui/memory.hpp"
@@ -21,6 +26,7 @@
 
 struct Command { char action; int key; double value=0; };
 struct Player {
+    fuub::MidiInput midi;
     fuub::Controls controls;
     fuub::Synth& synth=controls.synth;
     std::array<Command,256> queue{};
@@ -46,6 +52,7 @@ struct Player {
                 case '!': synth.panic(); break;
             }
         }
+        midi.render(synth);
         bool sound=false;
         for(unsigned i=0;i<count;++i){
             float sample=synth.tick();
@@ -173,6 +180,21 @@ int main(int argc,char** argv){
     bool test=argc==2&&std::string(argv[1])=="--self-test";
     Player player;
     Console panel(player);
+#ifdef FUUB_GUI
+    if(argc==2&&std::string(argv[1])=="--midi-list"){fuub::MidiPort::list();return 0;}
+    bool useMidi=argc>=2&&std::string(argv[1])=="--midi";
+    fuub::MidiPort port;
+    if(useMidi){
+        if(argc!=3)return 11;
+        unsigned index=0;
+        auto end=argv[2]+std::strlen(argv[2]);
+        auto result=std::from_chars(argv[2],end,index);
+        if(result.ec!=std::errc{}||result.ptr!=end||!port.open(index,player.midi)){
+            std::cerr<<"Cannot open MIDI source. Use --midi-list to select a device.\n";
+            return 11;
+        }
+    }
+#endif
     if(argc==2&&std::string(argv[1])=="--list"){panel.list();return 0;}
     if(argc==3&&std::string(argv[1])=="--check-preset"){
         std::ostringstream cmd;
@@ -230,13 +252,19 @@ int main(int argc,char** argv){
         std::cout<<"null output frames "<<player.frames<<" status "<<status<<'\n';
     }
 #ifdef FUUB_GUI
-    else if(argc==1||guiTest){
+    else if(argc==1||guiTest||useMidi){
         std::array<double,fuub::Controls::count> values{};
         auto& params=player.controls.params;
         for(int i=0;i<fuub::Controls::count;++i)values[i]=params[i].normalized(params[i].initial);
         fuub::ui::Bank bank{fuub::ui::userBank(),params};
         auto window=fuub::ui::openWindow(nullptr,{params,
-            [&](int i){return values[i];},
+            [&](int i){
+                if(i==0){
+                    int wheel=player.midi.wheel.exchange(-1);
+                    if(wheel>=0)values[0]=wheel/127.;
+                }
+                return values[i];
+            },
             [&](int i,double n){values[i]=n;player.push({'=',i,n});},
             [](int,bool){},
             [&](int pitch,bool on){player.push({on?'+':'-',pitch});},

@@ -112,3 +112,13 @@ In plug-ins use host state storage.
 The standalone plays C4 through C5 on A W S E D F T G Y H U J K, like Studio.
 Hold A D G together for a chord. Escape silences all notes. Focus loss
 releases held keys. Plug-in editors leave letter shortcuts to the host.
+
+### Standalone MIDI input
+Connect your controller before launching. Run `FuubStandalone --midi-list`
+to see numbered sources. Run `FuubStandalone --midi 0` for the first one,
+or substitute another listed number. The default opens no MIDI source.
+Linux uses accessible raw MIDI devices in /dev/snd. Windows uses WinMM and
+macOS uses CoreMIDI. If the device is unavailable, close other raw MIDI
+clients and check your OS permissions. Restart after changing devices.
+Channel and pitch identify notes. CC1, sustain, pitch bend and Panic act
+on the instrument. Live SysEx is ignored. Use the console for DX7 files.

@@ -26,7 +26,7 @@ cp "$out/Fuub.vst3.dll" "$dest/Fuub.vst3"
 if [ -n "${MINIAUDIO_DIR:-}" ]; then
   echo "7e4f3f13c8fe66df2080ac3dd12a89193e3c2463cb7f067c798abd7331cd8ee6  $MINIAUDIO_DIR/miniaudio.h" | sha256sum -c -
   "$compiler" c++ -target x86_64-windows-gnu -std=c++17 -O2 -I"$MINIAUDIO_DIR" \
-    native/standalone.cpp -DFUUB_GUI native/ui/panel.cpp native/ui/windows.cpp -luser32 -lgdi32 -o "$out/FuubStandalone.exe"
+    native/standalone.cpp -DFUUB_GUI native/ui/panel.cpp native/ui/windows.cpp -lwinmm -luser32 -lgdi32 -o "$out/FuubStandalone.exe"
 fi
 objdump -p "$dest/Fuub.vst3" >"$out/exports.txt"
 for symbol in GetPluginFactory InitDll ExitDll; do
