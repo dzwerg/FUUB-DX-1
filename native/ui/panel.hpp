@@ -60,9 +60,29 @@ struct Panel:Canvas {
                 ox=x;oy=y;auto action=it->action;action(x,y);break;
             }
     }
+    static constexpr const char* letters="AWSEDFTGYHUJK";
+    std::array<bool,128> held{};
+    bool typing(int code,bool pressed){
+        if(!io.memory||code<'A'||code>'Z')return false;
+        auto at=std::strchr(letters,code);
+        if(!at)return false;
+        int pitch=60+int(at-letters);
+        if(held[pitch]!=pressed){
+            held[pitch]=pressed;
+            if(key!=pitch)io.note(pitch,pressed);
+        }
+        return true;
+    }
+    void release(){
+        up();
+        for(int i=60;i<=72;i++)if(held[i]){
+            held[i]=false;io.note(i,false);
+        }
+    }
+    void panic(){release();io.panic();}
     void up(){
         if(drag>=0) io.gesture(drag,false);
-        if(key>=0) io.note(key,false);
+        if(key>=0&&!held[key]) io.note(key,false);
         key=drag=-1;move={};
     }
     void button(int x,int y,int w,int h,std::string label,Color on,std::function<void()> fn){

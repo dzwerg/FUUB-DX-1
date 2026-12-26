@@ -49,3 +49,5 @@ WP16 Teacher now cues the audible change and restores the previous envelope tab.
 WP12 native routing browser now supports direct graphical selection from 32 tiles. Shared by desktop and UIKit panel code. Linux VST3 view verified.
 
 WP12 standalone panel offers 16 persistent FUUB1 slots with confirmation, validated load and undo. Plug-ins retain host-managed state.
+
+WP12 standalone now plays polyphonic computer keys alongside mouse input. The Linux view was checked using a held three-key chord. macOS and Windows keyboard runtime tests remain open.

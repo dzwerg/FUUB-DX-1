@@ -289,3 +289,5 @@ MPC SDK 1.2 Zig 0.17.1 built arm32/64, g++ host_sim passed 19/19. Following artw
 Native panelcheck selects all 32 tiles on B, verifies A, undo, close and gesture balance. Linux SDK 47/47, viewhost, null playback, desktop preset and native SysEx checks passed. viewhost with gallery argument holds the loaded plug-in for capture (docs/screenshots/Algorithms.png).
 
 Run panelcheck with a nonexistent temporary directory argument for save confirmation, replacement, load, undo and malformed slot tests. Linux passed and --check-preset reproduced Slot-2.fuub byte for byte. Windows Zig cross-build and VST3 export check passed, Windows runtime pending. Linux SDK 47/47, viewhost, desktop.mjs, native-sysex.mjs and null callback checks passed.
+
+Linux Xvfb standalone --gui-test accepted X11 A D G presses and corresponding releases. Captured the held chord in docs/screenshots/Standalone.png. panelcheck with a temporary bank passed overlapping mouse and typing, repeated key and release tests. SDK validator 47/47, viewhost and Windows cross-build/export checks passed.

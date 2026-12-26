@@ -158,7 +158,7 @@ void Panel::paint(){
         }
         undoable=false;
     });
-    button(1016,22,98,42,"PANIC",amber,[this]{io.panic();});
+    button(1016,22,98,42,"PANIC",amber,[this]{panic();});
     box(26,79,1088,69,0x20262d);
     for(int i=0;i<2;i++){
         button(36+i*130,90,125,47,i?"ENGINE B":"ENGINE A",part==i?(i?amber:ice):0,[this,i]{part=i;});
@@ -185,10 +185,12 @@ void Panel::paint(){
     if(browsing)gallery();
     box(26,561,1088,133,black);
     auto piano=[this](int x,int w,int h,int pitch,bool sharp){
-        gradient(x,567,w,h,key==pitch?accent:sharp?0x090b0d:0xc9c5b9,sharp?0x272c32:paper);
+        gradient(x,567,w,h,(key==pitch||held[pitch])?accent:sharp?0x090b0d:0xc9c5b9,sharp?0x272c32:paper);
         box(x,567+h-4,w,4,sharp?black:0x979488);
+        if(io.memory&&pitch>=60&&pitch<=72)
+            text(x+w/2,sharp?612:646,std::string(1,letters[pitch-60]),11,sharp?paper:dark,true);
         if(pitch%12==0) text(x+w/2,662,"C"+std::to_string(pitch/12-1),10,dark,true);
-        hits.push_back({x,567,w,h,[this,pitch](int,int){ key=pitch;io.note(key,true); }});
+        hits.push_back({x,567,w,h,[this,pitch](int,int){ key=pitch;if(!held[key])io.note(key,true); }});
     };
     int whites[]={0,2,4,5,7,9,11};
     for(int i=0;i<21;i++) piano(34+i*51,49,121,48+12*(i/7)+whites[i%7],false);

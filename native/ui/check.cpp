@@ -39,6 +39,15 @@ int main(int argc,char** argv){
         ui::Bank bank{argv[1],controls.params};
         p.io.memory=[&](int slot,bool save,auto& snapshot){return bank.access(slot,save,snapshot);};
         p.paint();
+        for(char key:std::string("AA DG"))p.typing(key,true);
+        if(notes!=3)return 18;
+        p.down(402,665);
+        p.typing('A',false);
+        if(notes!=3)return 19;
+        p.up();
+        if(notes!=2)return 20;
+        p.release();
+        if(notes)return 21;
         click(780,38);
         if(!p.confirm)return 9;
         click(655,40);

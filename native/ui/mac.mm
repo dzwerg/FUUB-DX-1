@@ -33,6 +33,18 @@ using namespace fuub::ui;
 - (void)mouseDown:(NSEvent*)e { [self send:e kind:0]; }
 - (void)mouseDragged:(NSEvent*)e { [self send:e kind:1]; }
 - (void)mouseUp:(NSEvent*)e { [self send:e kind:2]; }
+- (BOOL)playKey:(NSEvent*)e pressed:(BOOL)pressed {
+    if(!_surface)return NO;
+    if(pressed&&(e.modifierFlags&(NSEventModifierFlagCommand|NSEventModifierFlagControl|NSEventModifierFlagOption)))return NO;
+    NSString *letter=e.charactersIgnoringModifiers.uppercaseString;
+    return letter.length==1 && _surface->typing([letter characterAtIndex:0],pressed);
+}
+- (void)keyDown:(NSEvent*)e {
+    if(e.keyCode==53&&_surface){_surface->input(3);return;}
+    if(![self playKey:e pressed:YES])[super keyDown:e];
+}
+- (void)keyUp:(NSEvent*)e { if(![self playKey:e pressed:NO])[super keyUp:e]; }
+- (void)windowDidResignKey:(NSNotification*)notification { if(_surface)_surface->input(4); }
 - (void)cancelOperation:(id)sender { if(_surface)_surface->input(3); }
 - (void)windowWillClose:(NSNotification*)notification { [NSApp stop:nil]; }
 - (void)tick:(NSTimer*)timer { if(_surface)_surface->pump(); }
@@ -57,7 +69,7 @@ struct CocoaPanel final : Window {
                 backing:NSBackingStoreBuffered defer:NO];
             frame.title=@"FYUB DX-1";
             frame.releasedWhenClosed=NO;
-            frame.contentView=view;frame.delegate=view;
+            frame.contentView=view;frame.delegate=view;[frame makeFirstResponder:view];
             frame.contentAspectRatio=NSMakeSize(W,H);
             frame.contentMinSize=NSMakeSize(798,497);
             [frame center];[frame makeKeyAndOrderFront:nil];

@@ -69,3 +69,6 @@ Linux native gallery implemented and photographed from built VST3, 32 selections
 
 ## Standalone memory
 16 slots under home/FYUB DX-1, compatible with Studio desktop export. See native/INSTALL.md. New screenshot in docs/screenshots. Apple pre-GUI run 51865804017 fully passed, GUI link fixes pending in 51867618844 and later builds. Check those runs before claiming Apple GUI compatibility. Desktop plug-in state remains managed by host.
+
+## Computer keys
+Standalone shares Studio letter mapping and highlights held notes. Linux X11 and simulated panel verified, Zig built Windows. Check latest Apple Actions including run 51868166106 (before keyboard changes). Still need mobile UI evidence and real device/host validation.

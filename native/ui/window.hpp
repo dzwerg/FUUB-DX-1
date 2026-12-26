@@ -8,7 +8,12 @@ struct Window {
     double cache[Controls::count]{};
     bool dirty=true,active=true;
     explicit Window(Bindings bindings):panel(std::move(bindings)){}
-    virtual ~Window(){panel.up();}
+    virtual ~Window(){panel.release();}
+    bool typing(int code,bool pressed){
+        if(!panel.typing(code,pressed))return false;
+        dirty=true;
+        return true;
+    }
     virtual void resize(int w,int h)=0;
     virtual void pump()=0;
     virtual int run()=0;
@@ -27,7 +32,8 @@ struct Window {
         if(event==0)panel.down(x,y);
         if(event==1&&panel.move) panel.move(x,y);
         if(event==2)panel.up();
-        if(event==3){panel.up();panel.io.panic();}
+        if(event==3)panel.panic();
+        if(event==4)panel.release();
         dirty=true;
     }
 };

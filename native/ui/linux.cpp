@@ -15,7 +15,7 @@ struct XWindow final : Window {
         auto container=parent?reinterpret_cast<uintptr_t>(parent):DefaultRootWindow(display);
         child=XCreateSimpleWindow(display,container,0,0,W,H,0,0,0);
         XSelectInput(display,child,ExposureMask|ButtonPressMask|ButtonReleaseMask|
-            Button1MotionMask|StructureNotifyMask|FocusChangeMask|KeyPressMask);
+            Button1MotionMask|StructureNotifyMask|FocusChangeMask|KeyPressMask|KeyReleaseMask);
         XStoreName(display,child,"FYUB DX-1");
         if(!parent){
             closeMessage=XInternAtom(display,"WM_DELETE_WINDOW",False);
@@ -47,8 +47,21 @@ struct XWindow final : Window {
                 case Expose: dirty=true;break;
                 case ConfigureNotify:
                     width=e.xconfigure.width;height=e.xconfigure.height;dirty=true;break;
-                case FocusOut: input(2);break;
-                case KeyPress: if(XLookupKeysym(&e.xkey,0)==XK_Escape) input(3);break;
+                case FocusOut: input(4);break;
+                case KeyPress:case KeyRelease:{
+                    bool pressed=e.type==KeyPress;
+                    if(!pressed&&XPending(display)){
+                        XEvent next;
+                        XPeekEvent(display,&next);
+                        if(next.type==KeyPress&&next.xkey.time==e.xkey.time&&
+                           next.xkey.keycode==e.xkey.keycode)break;
+                    }
+                    if(pressed&&(e.xkey.state&(ControlMask|Mod1Mask|Mod4Mask)))break;
+                    KeySym sym=XLookupKeysym(&e.xkey,0);
+                    if(sym==XK_Escape&&pressed)input(3);
+                    if(sym>=XK_a&&sym<=XK_z)typing('A'+int(sym-XK_a),pressed);
+                    break;
+                }
                 case ButtonPress: if(e.xbutton.button==1) input(0,e.xbutton.x,e.xbutton.y);break;
                 case MotionNotify: input(1,e.xmotion.x,e.xmotion.y);break;
                 case ButtonRelease: input(2);break;

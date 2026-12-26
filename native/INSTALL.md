@@ -100,3 +100,8 @@ restore the previous settings. Files live under `FYUB DX-1` in your home
 folder as `Slot-1.fuub` through `Slot-16.fuub`. Copy a Studio desktop
 preset there to load it on the panel. Back up existing files first.
 In plug-ins use host state storage.
+
+### Computer keyboard
+The standalone plays C4 through C5 on A W S E D F T G Y H U J K, like Studio.
+Hold A D G together for a chord. Escape silences all notes. Focus loss
+releases held keys. Plug-in editors leave letter shortcuts to the host.

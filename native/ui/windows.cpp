@@ -51,7 +51,13 @@ struct WinPanel final : Window {
                 return 0;
             case WM_LBUTTONUP:ReleaseCapture();self->input(2);return 0;
             case WM_CAPTURECHANGED:self->input(2);return 0;
-            case WM_KEYDOWN:if(wp==VK_ESCAPE)self->input(3);return 0;
+            case WM_KILLFOCUS:self->input(4);break;
+            case WM_KEYDOWN:
+                if(wp==VK_ESCAPE){self->input(3);return 0;}
+                if(GetKeyState(VK_CONTROL)<0)break;
+                if(self->typing(int(wp),true))return 0;
+                break;
+            case WM_KEYUP:if(self->typing(int(wp),false))return 0;break;
             case WM_CLOSE:DestroyWindow(hwnd);return 0;
             case WM_NCDESTROY:
                 KillTimer(hwnd,1);self->handle=nullptr;
