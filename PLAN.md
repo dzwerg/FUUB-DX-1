@@ -5,7 +5,7 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 ## WEB follow-up · REC WAV and Export to MPC
 
 - [x] Record Studio output and export the current instrument as an MPC Keygroup with WAV samples. Verify software downloads locally.
-- [ ] Publish tested Pages files and verify hosted downloads.
+- [x] Publish tested Pages files and verify hosted downloads (e359c8a).
 - [ ] Owner hardware check on Live II, independent of the native plug-in.
 
 ## Approved freeze exception · Randomizer

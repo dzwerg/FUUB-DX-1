@@ -2,7 +2,7 @@
 
 ## WEB follow-up · work/wp01 · PR #2
 
-Owner reports Live II overload with the native plugin, including rapid Single chords. No verified cause for the freeze. Added Studio REC WAV and Export to MPC above the keys. Node capture checks and Chrome 159 download and regression tests passed locally (see TESTING.md). Next publish the tested studio files to gh-pages from ce2c587 and run tests/capture.py against HTTPS. Keep 0.4.0 draft and DSP untouched. MPC XPM import and real tablet tests pending.
+Owner reports Live II overload with the native plugin, including rapid Single chords. No verified cause for the freeze. Added Studio REC WAV and Export to MPC above the keys. Node capture checks and Chrome 159 download and regression tests passed locally (see TESTING.md). Published 65994ba as gh-pages e359c8a. Chrome passed tests/capture.py on the [live Studio](https://dzwerg.github.io/FUUB-DX-1/studio/). The 0.4.0 draft and DSP are untouched. Next record owner tests for MPC XPM import and real tablets (TESTING.md).
 
 ## 0.4.0 delivery · work/wp01 · PR #2
 

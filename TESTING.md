@@ -13,6 +13,11 @@ splits, blend, effects/bypass, bit-exact float capture before PCM conversion
 at 44.1/48 kHz, final partial blocks and automatic stop. Local studio,
 panel, randomizer, touch and retry browser tests passed (320–1280 px).
 
+[Pages run 51982697849](https://github.com/dzwerg/FUUB-DX-1/actions/runs/51982697849)
+deployed e359c8a from 65994ba. On the public HTTPS Studio Chrome 159
+passed tests/capture.py with two 48 kHz recordings (28288 and 26496 frames)
+and a 44-zone Split ZIP including all sample references and checksums.
+
 Hardware pending. Extract ZIP, copy the folder intact to storage, load
 the XPM from the MPC Browser in a blank project and check pitch at
 MIDI 60, split boundary, release, velocity, chords and save/reload.
