@@ -40,11 +40,23 @@ with sync_playwright() as pw:
     for n in range(1,33):
         p.select_option('#algo',str(n))
         assert p.locator('#graph button').count()==6
+    p.click('#browse')
+    assert p.locator('#tiles button').count()==32
+    assert p.locator('#tiles rect').count()==192
+    capture('WebGallery')
+    p.locator('#tiles button').first.click()
+    assert p.input_value('#algo')=='1'
+    p.click('#undo')
+    assert p.input_value('#algo')=='32'
     p.select_option('#algo','22')
     for width in [1280,1024,900,768,480,390,375,320]:
         p.set_viewport_size(dict(width=width,height=1000))
         if width==768:capture('Tablet')
         if width==390:capture('Phone')
+        p.click('#browse')
+        assert p.locator('#gallery').evaluate('d=>d.scrollWidth<=d.clientWidth')
+        assert p.locator('#tiles [aria-pressed=true] span').inner_text()=='22'
+        p.click('#dismiss')
         print(width,p.evaluate('document.documentElement.scrollWidth'))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     p.set_viewport_size(dict(width=1280,height=1000))

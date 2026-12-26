@@ -52,3 +52,5 @@ Standalone hardware MIDI adapters implemented. Run midicheck and see native/INST
 Standalone MIDI Learn lives in the header when a source is selected and MIDI is pressed. Session only. Next improve the iOS portrait arrangement and inspect Apple CI results.
 
 Portrait layout shares touch coordinates with the rendered regions. portraitcheck produces software images for review, not UIKit evidence. Check Apple CI after ed5390a for extension installation and newer runs for the portrait UI. Desktop and mobile regression evidence in TESTING.md.
+
+Studio gallery, guide and Classic branding tested locally. Publish from this checkpoint with scripts/publish.sh and verify live assets. Use tests/branding.py ROOT=https://dzwerg.github.io/FUUB-DX-1/ ENTRY="" and live tests/studio.py. Continue Apple artifact checks.

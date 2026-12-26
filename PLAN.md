@@ -63,3 +63,5 @@ WP12 standalone --midi-list and --midi INDEX select an optional OS MIDI source. 
 WP12 standalone now offers session MIDI Learn with a selected MIDI port. CC1, bank, sustain and channel mode remain reserved.
 
 WP15 iOS portrait uses a reflowed panel with a four-column routing browser. Landscape retains desktop geometry. Software captures reviewed, UIKit runtime still pending.
+
+Studio now includes a responsive 32-diagram browser with keyboard-accessible tile selection. Classic preview and player guide share FYUB branding. Chromium and WebKit checks passed.
