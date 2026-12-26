@@ -14,6 +14,11 @@ static NSString *checkUnit(double rate) {
         DXViewport *panel=[[DXViewport alloc] initWithUnit:unit];
         panel.frame=bounds;
         [panel layoutIfNeeded];
+        UIView *surface=[panel.delegate viewForZoomingInScrollView:panel];
+        if (!surface || std::abs(CGRectGetMidX(surface.frame)-CGRectGetMidX(panel.bounds))>1 ||
+            std::abs(CGRectGetMidY(surface.frame)-CGRectGetMidY(panel.bounds))>1 ||
+            surface.frame.size.width>bounds.size.width+1 || surface.frame.size.height>bounds.size.height+1)
+            return @"panel fit";
         UIGraphicsImageRenderer *renderer=[[UIGraphicsImageRenderer alloc] initWithBounds:bounds];
         NSData *png=[renderer PNGDataWithActions:^(UIGraphicsImageRendererContext *ctx) {
             [panel.layer renderInContext:ctx.CGContext];

@@ -44,3 +44,9 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
 - Recheck Linux and MPC archives from the current graphical sources.
   Keep hardware tests pending for the owner. No installations, release
   tags, merge or new features. Keep #1 and PR #2 open.
+
+- Window regression on 21abb01. MSVC 19.51 locally passed wincheck at 1140×710. Updated client-relative clicks and GDI capture passed there and at 844×511, including B-only edits, chord and focus loss. All local native test targets passed. Inspected Web, Classic, Teacher, gallery, phone, tablet, Windows, AU and both Simulator captures. Simulator content had asymmetric margins. Changed safe area fit and added a centering assertion. Apple metadata passed, runtime rerun pending.
+
+## Next verification
+
+Read the Windows and Apple checks for this commit and inspect the new PNGs. Rebuild and revalidate all desktop and MPC archives. Keep pending hardware checks separate.

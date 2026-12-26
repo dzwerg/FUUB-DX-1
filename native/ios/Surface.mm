@@ -115,11 +115,13 @@ static uintptr_t fingerID(UITouch *touch) {
 @implementation DXViewport {
     DXSurface *_surface;
     CGSize _lastSize;
+    UIEdgeInsets _lastInsets;
 }
 - (instancetype)initWithUnit:(AUAudioUnit *)unit {
     if(!(self=[super initWithFrame:CGRectZero])) return nil;
     self.backgroundColor=UIColor.blackColor;
     self.delegate=self;
+    self.contentInsetAdjustmentBehavior=UIScrollViewContentInsetAdjustmentNever;
     self.delaysContentTouches=NO;
     self.panGestureRecognizer.minimumNumberOfTouches=2;
     _surface=[[DXSurface alloc] initWithUnit:unit];
@@ -140,22 +142,29 @@ static uintptr_t fingerID(UITouch *touch) {
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scroll { return _surface; }
 - (void)layoutSubviews {
     [super layoutSubviews];
-    CGSize size=self.bounds.size;
-    if(size.width<=0 || size.height<=0 || CGSizeEqualToSize(_lastSize,size)) return;
+    const UIEdgeInsets safe=self.safeAreaInsets;
+    CGSize size=UIEdgeInsetsInsetRect(self.bounds,safe).size;
+    if(size.width<=0 || size.height<=0 ||
+       (CGSizeEqualToSize(_lastSize,size)&&UIEdgeInsetsEqualToEdgeInsets(_lastInsets,safe))) return;
     _lastSize=size;
+    _lastInsets=safe;
+    self.minimumZoomScale=MIN(1.,self.minimumZoomScale);
     self.zoomScale=1;
     _surface.portrait=size.width<size.height;
     CGSize layout=_surface.portrait?CGSizeMake(Portrait::width,Portrait::height):
                                   CGSizeMake(fuub::ui::W,fuub::ui::H);
     _surface.frame=CGRectMake(0,0,layout.width,layout.height);
     self.contentSize=layout;
-    self.minimumZoomScale=MIN(1.,MIN(size.width/layout.width,size.height/layout.height));
+    self.minimumZoomScale=MIN(1.5,MIN(size.width/layout.width,size.height/layout.height));
     self.zoomScale=self.minimumZoomScale;
     [self scrollViewDidZoom:self];
+    self.contentOffset=CGPointMake(-self.contentInset.left,-self.contentInset.top);
 }
 - (void)scrollViewDidZoom:(UIScrollView *)scroll {
-    CGFloat x=MAX(0,(self.bounds.size.width-self.contentSize.width)/2);
-    CGFloat y=MAX(0,(self.bounds.size.height-self.contentSize.height)/2);
-    self.contentInset=UIEdgeInsetsMake(y,x,y,x);
+    const UIEdgeInsets safe=self.safeAreaInsets;
+    CGSize size=UIEdgeInsetsInsetRect(self.bounds,safe).size;
+    CGFloat x=MAX(0,(size.width-self.contentSize.width)/2);
+    CGFloat y=MAX(0,(size.height-self.contentSize.height)/2);
+    self.contentInset=UIEdgeInsetsMake(safe.top+y,safe.left+x,safe.bottom+y,safe.right+x);
 }
 @end

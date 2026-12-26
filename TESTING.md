@@ -329,3 +329,7 @@ Teacher and return to B, emulated two-touch cancel and resume, and
 timeout recovery. No horizontal overflow at tested widths 320–1280.
 Apple 51870145101 completed successfully. Windows 51870145140 passed
 47 SDK tests and panelcheck but wincheck exited 3 on B algorithm selection.
+
+## Window regression on 21abb01
+
+MSVC 19.51 locally passed wincheck at 1140×710. Updated client-relative clicks and GDI capture passed there and at 844×511, including B-only edits, chord and focus loss. All local native test targets passed. Inspected Web, Classic, Teacher, gallery, phone, tablet, Windows, AU and both Simulator captures. Simulator content had asymmetric margins. Changed safe area fit and added a centering assertion. Apple metadata passed, runtime rerun pending.
