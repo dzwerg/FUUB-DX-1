@@ -475,3 +475,27 @@ A separate Chrome 159 run starting directly at 48000 with the same 60
 seeded rolls and a per-roll playbackStats read reported zero events
 over 62.08 s. No individual trigger could be isolated. The two events
 in each combined-rate run remain a known high-load limitation.
+
+## Musical Everything · comparison with 9c6f160
+
+Run `node tests/musical-random.mjs`. For 1,000 seeded rolls the test
+cycles Single A, Split B and Dual at C4 and renders the first 200 ms
+at 48 kHz through the effects. It checks finite output, peaks between
+0.001 and 1, OP1 tuning, ratio diversity and the spread of brightness.
+Brightness here is RMS sample-to-sample change divided by RMS signal,
+a level-independent indicator of high-frequency content at a fixed key.
+
+| Measure | Previous | Current |
+| --- | ---: | ---: |
+| Distinct ratios | 8 | 796 |
+| Non-integer ratios out of 12,000 | 1,655 | 4,965 |
+| Brightness P10 / median / P90 | .052 / .114 / .234 | .091 / .269 / .506 |
+| Minimum / maximum peak | .00890 / .03362 | .00426 / .03771 |
+
+OP1 stays at 1× with a 2–35 ms attack on both parts. Other carriers
+can beat or add partials. Modulators reach 12× and level .62. Feedback
+reaches .32 on the supporting layer and .46 on the moving layer.
+The latter permits deeper filter sweeps and more frequent LFO motion.
+Longer secondary envelopes, chorus up to 48% and reverb up to 55%
+add space. The static supporting filter and unity VCA remain intact.
+The measurements describe the sampled notes and do not rate musical taste.
