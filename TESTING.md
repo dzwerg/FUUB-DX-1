@@ -470,3 +470,8 @@ touch binding checks and original hardware knob assignments. Both
 ABIs passed strict extraction validation. Verified local SHA-256 sums
 for Web, Windows, Linux, MPC and INSTALL-DE.md. The previously archived
 iOS Simulator build has no dice. Apple runtime checks remain outstanding.
+
+A separate Chrome 159 run starting directly at 48000 with the same 60
+seeded rolls and a per-roll playbackStats read reported zero events
+over 62.08 s. No individual trigger could be isolated. The two events
+in each combined-rate run remain a known high-load limitation.

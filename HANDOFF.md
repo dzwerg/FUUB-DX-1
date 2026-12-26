@@ -14,8 +14,9 @@ generate native/random.hpp. Regenerate with node native/generate-random.mjs.
 gh-pages 0232646, Pages run 51932013162. Live Chrome and Edge passed all
 six suites, including nine dice and 27 Undo steps. Verified 23 HTTPS assets
 and extracted Web ZIP. Live 60-roll stress with 16 Dual notes returned
-0/2 Chrome underruns at 44100/48000, local 0/2. Keep the high-load
-caveat and verify with real output.
+0/2 Chrome underruns at 44100/48000, local 0/2. A separate local 48 kHz
+repeat reported zero, with no particular roll identified. Keep the
+high-load caveat and verify with real output.
 
 Windows and Linux packages passed 47/47, embedded VST3 dice and Undo,
 native and portrait panel, MIDI and 108 JS/C++ comparisons. MPC 24 actions,
