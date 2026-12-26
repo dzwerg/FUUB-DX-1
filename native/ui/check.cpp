@@ -81,6 +81,17 @@ int main(int argc,char** argv){
         double before=values[0];
         click(700,37);
         if(p.message!="EMPTY / INVALID"||values[0]!=before)return 17;
+        int armed=0;
+        p.io.arm=[&](int id){armed=id;};
+        p.io.learnStatus=[&](int){return armed?-2:-1;};
+        p.io.unmap=[&](int){armed=0;};
+        p.paint();
+        click(1020,530);
+        if(!p.midiPage)return 29;
+        click(400,179);click(610,45);
+        if(armed!=73)return 30;
+        click(1020,530);
+        if(armed||p.midiPage)return 31;
     }
     std::cout<<"PASS 32 panels, knob, A/B isolation, key and gesture release\n";
 }

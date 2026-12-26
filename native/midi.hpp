@@ -1,5 +1,5 @@
 #pragma once
-#include "core.hpp"
+#include "controls.hpp"
 #include <atomic>
 #include <array>
 namespace fuub {
@@ -9,7 +9,40 @@ struct MidiInput {
     std::array<Message,512> queue{};
     std::atomic<unsigned> head{0},tail{0};
     std::atomic<bool> overflow{false};
-    std::atomic<int> wheel{-1};
+    std::atomic<int> armed{0};
+    std::array<std::atomic<int>,16*128> mapping;
+    std::array<std::atomic<int>,Controls::count> updates;
+    MidiInput(){
+        for(auto& id:mapping)id.store(0);
+        for(auto& v:updates)v.store(-1);
+    }
+    void arm(int id){armed.store(id>0&&id<=Controls::count?id:0);}
+    void unlink(int id){
+        arm(0);
+        for(auto& target:mapping){
+            int match=id;
+            target.compare_exchange_strong(match,0);
+        }
+    }
+    int link(int id) const {
+        if(armed.load())return -2;
+        for(int i=0;i<16*128;i++)if(mapping[i].load()==id)return i%128;
+        return -1;
+    }
+    static double scaled(const Control& p,int raw){
+        return p.normalized(p.plain(raw/127.));
+    }
+    void controller(Controls& controls,Message m){
+        int cc=m.a;
+        if(cc<2||cc>=120||cc==32||cc==64)return;
+        auto& target=mapping[(m.status&15)*128+cc];
+        int learn=armed.exchange(0);
+        if(learn)target.store(learn);
+        int i=target.load()-1;
+        if(i<0)return;
+        controls.apply(i,scaled(controls.params[i],m.b));
+        updates[i].store(m.b);
+    }
     unsigned char status=0,first=0;
     bool partial=false;
     void byte(unsigned char value){
@@ -28,7 +61,8 @@ struct MidiInput {
         queue[n]={status,first,value};
         head.store(next);
     }
-    void render(Synth& synth){
+    void render(Controls& controls){
+        auto& synth=controls.synth;
         if(overflow.load()){
             tail.store(head.load());synth.panic();overflow.store(false);return;
         }
@@ -44,7 +78,8 @@ struct MidiInput {
                 case 0x90:if(m.b)synth.on(id,m.a,m.b/127.);else synth.off(id);break;
                 case 0xa0:synth.pressure(id,m.b/127.);break;
                 case 0xb0:
-                    if(m.a==1){synth.blend=m.b/127.;wheel.store(m.b);}
+                    if(m.a==1){synth.blend=m.b/127.;updates[0].store(m.b);}
+                    controller(controls,m);
                     if(m.a==64)synth.sustain(m.b>=64);
                     if(m.a==120||m.a==123)synth.panic();
                     break;

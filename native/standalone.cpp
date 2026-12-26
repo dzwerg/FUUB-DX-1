@@ -52,7 +52,7 @@ struct Player {
                 case '!': synth.panic(); break;
             }
         }
-        midi.render(synth);
+        midi.render(controls);
         bool sound=false;
         for(unsigned i=0;i<count;++i){
             float sample=synth.tick();
@@ -257,11 +257,11 @@ int main(int argc,char** argv){
         auto& params=player.controls.params;
         for(int i=0;i<fuub::Controls::count;++i)values[i]=params[i].normalized(params[i].initial);
         fuub::ui::Bank bank{fuub::ui::userBank(),params};
-        auto window=fuub::ui::openWindow(nullptr,{params,
+        fuub::ui::Bindings bindings{params,
             [&](int i){
-                if(i==0){
-                    int wheel=player.midi.wheel.exchange(-1);
-                    if(wheel>=0)values[0]=wheel/127.;
+                if(useMidi){
+                    int raw=player.midi.updates[i].exchange(-1);
+                    if(raw>=0)values[i]=fuub::MidiInput::scaled(params[i],raw);
                 }
                 return values[i];
             },
@@ -269,7 +269,13 @@ int main(int argc,char** argv){
             [](int,bool){},
             [&](int pitch,bool on){player.push({on?'+':'-',pitch});},
             [&]{player.push({'!',0});},
-            [&](int slot,bool save,auto& snapshot){return bank.access(slot,save,snapshot);}});
+            [&](int slot,bool save,auto& snapshot){return bank.access(slot,save,snapshot);}};
+        if(useMidi){
+            bindings.arm=[&](int id){player.midi.arm(id);};
+            bindings.unmap=[&](int id){player.midi.unlink(id);};
+            bindings.learnStatus=[&](int id){return player.midi.link(id);};
+        }
+        auto window=fuub::ui::openWindow(nullptr,std::move(bindings));
         status=window?window->run():10;
     }
 #endif

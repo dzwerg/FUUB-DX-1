@@ -122,3 +122,9 @@ macOS uses CoreMIDI. If the device is unavailable, close other raw MIDI
 clients and check your OS permissions. Restart after changing devices.
 Channel and pitch identify notes. CC1, sustain, pitch bend and Panic act
 on the instrument. Live SysEx is ignored. Use the console for DX7 files.
+
+When launched with a MIDI source, the MIDI button beneath FX Bypass switches
+the slot display to MIDI Learn. Adjust a control, click MIDI Learn and move
+an assignable CC. The first matching channel and controller are linked.
+Show Slots cancels pending learning. Unlink removes the target's assignments.
+Standalone links last for the session and do not alter the FUUB1 file format.

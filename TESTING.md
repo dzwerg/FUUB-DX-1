@@ -297,3 +297,5 @@ Linux panelcheck passed simultaneous touch, shared pitch ownership, slide, cance
 Linux hostcheck passed v1–4 recall, protected and channel-isolated CC mapping, bad link rejection, and boolean display round trips. viewhost used the loaded VST3 editor to map and unlink CC74 on channel 3 to B algorithm. Validator passed 47/47 without prior Off conversion diagnostics. Rechecked VST3 header after fixing missing lowercase glyphs. Physical controller and DAW tests pending.
 
 midicheck passed split messages, running status with MIDI clock, note channel separation, sustain, poly pressure, pitch bend, wheel, Panic and ring overflow recovery. Linux device list empty and unavailable source rejected with 11. Linux null audio, .fuub and SysEx passed. Windows PE cross-build and DLL exports passed. Apple compilation and physical input pending.
+
+midicheck passed CC74 learn on channel 3, B algorithm stepping, wrong channel isolation and unlink. panelcheck passed MIDI/slot switching, target ID 73 and cancellation. Windows cross-build, Linux null callback, SDK 47/47 and loaded VST3 checks passed.

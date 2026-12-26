@@ -142,7 +142,7 @@ void Panel::paint(){
     text(90,22,"FYUB DX-1",32,paper);
     text(359,28,"DATENZWERGS",11,gray);
     text(359,45,"EDELSCHROTT",11,paper, false,2);
-    if(io.memory)presets();
+    if(io.memory&&!midiPage)presets();
     else if(io.arm){
         int cc=io.learnStatus(target+1);
         std::string label=io.params[target].name;
@@ -190,6 +190,9 @@ void Panel::paint(){
     box(733,442,1,92,edge);
     knob(790,491,3,"CHORUS");knob(889,491,4,"REVERB");
     button(953,461,140,51,"FX BYPASS",get(5)?amber:0,[=]{step(5,1-get(5));});
+    if(io.memory&&io.arm)button(953,516,140,31,midiPage?"SHOW SLOTS":"MIDI",midiPage?accent:0,[this]{
+        midiPage=!midiPage;io.arm(0);
+    });
     if(browsing)gallery();
     box(26,561,1088,133,black);
     auto piano=[this](int x,int w,int h,int pitch,bool sharp){

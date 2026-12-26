@@ -48,3 +48,5 @@ Latest VST3 change stores optional channel-specific links with version 4, loads 
 Apple 51868166106 logs confirm 47/47 and auval. Simulator install failed because AudioUnit-UI requires an extension display name. Added FYUB DX-1 in the extension plist and checked project metadata locally. Check subsequent run. Next integrate the in-progress desktop hardware MIDI adapter.
 
 Standalone hardware MIDI adapters implemented. Run midicheck and see native/INSTALL.md for source selection. Linux and Zig builds passed, physical devices unavailable. Check Apple CI, then continue standalone learning and UI regression.
+
+Standalone MIDI Learn lives in the header when a source is selected and MIDI is pressed. Session only. Next improve the iOS portrait arrangement and inspect Apple CI results.

@@ -25,7 +25,7 @@ struct Panel:Canvas {
     bool undoable=false,browsing=false;
     void gallery();
     int slot=1,target=0;
-    bool confirm=false;
+    bool confirm=false,midiPage=false;
     std::string message;
     void presets();
     std::function<void(int,int)> move;

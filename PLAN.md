@@ -59,3 +59,5 @@ WP12 VST3 MIDI Learn implemented for IMidiLearn hosts. Channel-specific links in
 WP15 CI 51868166106 compiled the GUI app and extension, but simulator install rejected a missing extension display name. Added CFBundleDisplayName with source and built-plist checks. Repeat install and capture tests.
 
 WP12 standalone --midi-list and --midi INDEX select an optional OS MIDI source. Linux raw MIDI, Windows WinMM and macOS CoreMIDI adapters added. Hardware tests pending.
+
+WP12 standalone now offers session MIDI Learn with a selected MIDI port. CC1, bank, sustain and channel mode remain reserved.
