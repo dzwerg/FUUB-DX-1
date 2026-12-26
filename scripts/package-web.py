@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as work:
         env.pop('IGNORE_TLS', None)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            for test in ('branding', 'studio', 'panel', 'touch', 'retry', 'randomizer'):
+            for test in ('branding', 'studio', 'panel', 'touch', 'retry', 'randomizer', 'capture'):
                 run([sys.executable, f'tests/{test}.py'], env=env, check=True)
         finally:
             server.shutdown()

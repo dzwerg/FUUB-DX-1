@@ -1,3 +1,25 @@
+# WEB follow-up · recording and MPC Keygroups
+
+Separate from the frozen 0.4.0 archives. Run `node tests/capture.mjs` and
+serve the repository root over localhost. Set STUDIO to the Studio URL
+and CHROME_BIN to Chrome, then run `python tests/capture.py` with Playwright.
+Windows Chrome 159.0.8154.113 passed two real 48 kHz WAV downloads and
+an Everything roll in Split mode (boundary 64). A change to Single during
+export left the snapshot intact. Python wave, zipfile and ElementTree
+verified 44 referenced PCM16 mono WAVs, 44.1 kHz, six seconds each, CRC,
+bounds 0–127, one-based XPM roots and no crossings. An initial misplaced
+WAV data marker was corrected before publication. Node checked all 128
+splits, blend, effects/bypass, bit-exact float capture before PCM conversion
+at 44.1/48 kHz, final partial blocks and automatic stop. Local studio,
+panel, randomizer, touch and retry browser tests passed (320–1280 px).
+
+Hardware pending. Extract ZIP, copy the folder intact to storage, load
+the XPM from the MPC Browser in a blank project and check pitch at
+MIDI 60, split boundary, release, velocity, chords and save/reload.
+No MPC import or physical tablet test claimed. The owner observed red
+CPU and freezes with the native Live II plug-in. This sample workflow
+does not run that plug-in. The freeze cause is unconfirmed.
+
 # FUUB DX-1 0.4.0 · release verification
 
 ## Software evidence

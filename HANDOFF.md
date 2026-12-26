@@ -2,7 +2,7 @@
 
 ## WEB follow-up · work/wp01 · PR #2
 
-Owner reports Live II overload with the native plugin, including rapid Single chords. No verified cause for the freeze. Next add the requested live WAV recorder and offline MPC sample instrument export to Studio only. Check PCM, mappings and browser downloads before Pages. Keep 0.4.0 draft and DSP untouched. Remote d374a3d confirmed. No new device tests yet.
+Owner reports Live II overload with the native plugin, including rapid Single chords. No verified cause for the freeze. Added Studio REC WAV and Export to MPC above the keys. Node capture checks and Chrome 159 download and regression tests passed locally (see TESTING.md). Next publish the tested studio files to gh-pages from ce2c587 and run tests/capture.py against HTTPS. Keep 0.4.0 draft and DSP untouched. MPC XPM import and real tablet tests pending.
 
 ## 0.4.0 delivery · work/wp01 · PR #2
 
