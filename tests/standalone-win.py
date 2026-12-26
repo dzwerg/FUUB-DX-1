@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as work:
         click(655,40)
         before=save(3)
         assert before[72]==24
-        click(492,110)
+        click(462,110)
         click(655,40)
         after=save(4)
         assert before[6]!=after[6] and before[72]!=after[72]
