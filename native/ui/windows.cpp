@@ -30,9 +30,9 @@ struct WinPanel final : Window {
             case WM_NCHITTEST:if(!self->standalone)return HTCLIENT;break;
             case WM_TIMER: self->pump();return 0;
             case WM_ERASEBKGND:return 1;
-            case WM_PAINT:{
+            case WM_PRINTCLIENT:case WM_PAINT:{
                 PAINTSTRUCT paint;
-                HDC dc=BeginPaint(hwnd,&paint);
+                HDC dc=msg==WM_PAINT?BeginPaint(hwnd,&paint):reinterpret_cast<HDC>(wp);
                 self->refresh();
                 BITMAPINFO bmp{};
                 bmp.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
@@ -40,7 +40,8 @@ struct WinPanel final : Window {
                 bmp.bmiHeader.biPlanes=1;bmp.bmiHeader.biBitCount=32;
                 SetStretchBltMode(dc,HALFTONE);
                 StretchDIBits(dc,0,0,self->width,self->height,0,0,W,H,self->panel.data.data(),&bmp,DIB_RGB_COLORS,SRCCOPY);
-                EndPaint(hwnd,&paint);return 0;
+                if(msg==WM_PAINT)EndPaint(hwnd,&paint);
+                return 0;
             }
             case WM_SIZE:
                 self->width=LOWORD(lp);self->height=HIWORD(lp);self->dirty=true;return 0;

@@ -7,7 +7,7 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
 
 ## Current evidence
 
-- WP00–11 and WP16 implemented. Public Studio at gh-pages 430f2bb
+- WP00–11 and WP16 implemented. Public Studio at gh-pages 8c81ccc
   includes the graphical editor, touch envelopes, routed operators and
   Teacher with step cues and free-play restore. Chromium tests passed
   locally. Pages Action succeeded and app.mjs matched. See TESTING.md
@@ -54,3 +54,5 @@ Standalone MIDI Learn lives in the header when a source is selected and MIDI is 
 Portrait layout shares touch coordinates with the rendered regions. portraitcheck produces software images for review, not UIKit evidence. Check Apple CI after ed5390a for extension installation and newer runs for the portrait UI. Desktop and mobile regression evidence in TESTING.md.
 
 Studio gallery, guide and Classic branding tested locally. Publish from this checkpoint with scripts/publish.sh and verify live assets. Use tests/branding.py ROOT=https://dzwerg.github.io/FUUB-DX-1/ ENTRY="" and live tests/studio.py. Continue Apple artifact checks.
+
+Pages verified after 6cbfc2b, no further publish pending. Inspect latest Windows instrument checks and Win32-panel artifact. Linux extracted preview passed 47/47 and null output. No public binary release. Continue mobile and AU validation.

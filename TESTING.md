@@ -309,3 +309,11 @@ Linux 47/47, viewhost, panelcheck, hostcheck, midicheck, mobilecheck,
 allocation, three-rate reference comparison and 64 edited cases passed.
 
 Run tests/branding.py with ROOT set to the served repository URL. For GitHub Pages set ENTRY to the empty string. Chromium 159 and Playwright WebKit 26.5 passed classic startup, widths, guide, gallery and Studio audio. Chromium also passed touch, retry, all 32 diagrams, gallery undo and Teacher. Final classic footer label change rechecked in Chromium.
+
+Public gh-pages 8c81ccc (Studio 6cbfc2b) matched every tracked studio/
+and engine/ file and all three entry assets byte for byte with verified
+HTTPS curl. Fresh Chromium 159 branding.py and studio.py passed on Pages
+with IGNORE_TLS=1 in automation. Linux package.py checked SHA-256 contents,
+null playback and extracted VST3 47/47. New wincheck.exe cross-compiled
+to PE32+ with Zig. Windows workflow YAML and bash syntax passed locally.
+MSVC execution and actual Windows GDI capture require the Windows runner.

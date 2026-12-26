@@ -65,3 +65,5 @@ WP12 standalone now offers session MIDI Learn with a selected MIDI port. CC1, ba
 WP15 iOS portrait uses a reflowed panel with a four-column routing browser. Landscape retains desktop geometry. Software captures reviewed, UIKit runtime still pending.
 
 Studio now includes a responsive 32-diagram browser with keyboard-accessible tile selection. Classic preview and player guide share FYUB branding. Chromium and WebKit checks passed.
+
+Public Pages 8c81ccc verified, including all delivered assets and Chromium startup. Current Linux archive passed post-extract validation. Windows CI now includes a Win32 instrument capture and extracted build checks, awaiting execution.
