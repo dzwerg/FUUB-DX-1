@@ -520,12 +520,13 @@ $('export').onclick=()=>download(false)
 
 const local=(key,fallback)=>{try{return localStorage.getItem('fyub.academy.'+key)??fallback}catch{return fallback}}
 const persist=(key,value)=>{try{localStorage.setItem('fyub.academy.'+key,value)}catch{}}
-const completed=new Set(local('done','').split(',').map(Number).filter(x=>x>=1&&x<=lessons.length))
+const completed=new Set(local('done','').split(',').map(Number).filter(x=>Number.isInteger(x)&&x>=1&&x<=lessons.length))
 let language=Number(local('lang','0'))||0, variant=1, analyser,frame,preview
 if(![0,1,2].includes(language))language=0
 $('language').selectedIndex=language
 const tr=(...labels)=>labels[language]
 function describe(){
+  $('bonus').hidden=completed.size!==lessons.length
   const item=lessons[lesson]
   $('step').textContent=item.title
   $('hint').textContent=item.text[language]

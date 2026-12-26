@@ -1,6 +1,8 @@
 # FYUB DX-1 | Release handoff
 
 ## First public release · work/wp01 · PR #2
+WP5 complete. tests/academy.py verified completion-only 399 and 400. WP4 remote d21b982 via GitHub connector after CLI HTTP 401. Next WP6 run release checks, update Pages and stage only validated packages. No Mac CI.
+
 WP4 revised for learning value. 123 A/B renders and mobile Studio passed. Full bank ZIP CRC passed. Next WP5 gate satire on completion, then WP6 release checks. Mac CI prohibited by AGENTS.md.
 
 WP3 implemented. Chromium Studio, capture, factory and touch checks passed. Single Keygroup CRC and 44 zones verified. Full bank render running via tests/pack.mjs --full. Next WP4 trilingual Academy.

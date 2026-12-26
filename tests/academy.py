@@ -30,5 +30,14 @@ with sync_playwright() as pw:
     assert p.input_value('#lessonList')==str(n-1)
     assert '✓' in p.inner_text('#done')
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not p.is_visible('#bonus')
+    p.evaluate('''()=>{const list=document.querySelector("#lessonList")
+      for(let i=0;i<list.options.length-1;i++){
+        if(!document.querySelector("#bonus").hidden)throw Error('early bonus')
+        list.selectedIndex=i
+        list.dispatchEvent(new Event('change'))
+        document.querySelector("#done").click()
+      }}''')
+    assert p.is_visible('#bonus') and 'CERTIFIED ULI' in p.inner_text('#bonus')
     assert not errors,errors[:3]
     print('PASS Academy',n,'mobile lessons, language, A/B, restore, progress')
