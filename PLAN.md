@@ -71,4 +71,5 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] WP3 Studio header, MIDI selection, WAV and MPC pack exports
 - [x] WP4 Trilingual interactive FM Academy · quality-led length
 - [x] WP5 Completion-only satire 399–400
-- [ ] WP6 Platform verification, Web publication and unpublished draft refresh
+- [x] WP6 Software verification, public Web deployment a165f51 and private 0.5.0 draft 498417122. All 11 assets downloaded and verified. See [evidence](TESTING.md).
+- [ ] Owner approval before publication. Mac mini M4 compilation, signing and physical checks remain separate.

@@ -31,6 +31,19 @@ VST3 module versions were checked. MPC Block.hpp and shared DSP and
 randomizer sources match the approved 0.4.1 baseline (7e25745).
 Only the reported version changed in the MPC wrapper source.
 
+## Draft integrity
+
+Draft 498417122 was updated in place to v0.5.0, still unpublished.
+All ten former assets were backed up and verified before replacement.
+The seven software packages, Mac source kit, INSTALL-DE.md and
+RELEASE-NOTES-0.5.0.md are covered by SHA256SUMS.txt. Its own SHA-256
+is `f41eb32fc7edb990b478b735ed4099a0c3e604390ddbcea2f2a751b749f4e0a6`.
+All 11 authenticated asset downloads matched GitHub's SHA-256 and
+the local bytes after the old attachments were removed. Verified the
+draft asset URLs, ZIP/IPA CRCs, tar members and all ten manifest entries.
+Run `sha256sum -c SHA256SUMS.txt` or `shasum -a 256 -c SHA256SUMS.txt`
+inside a complete download folder. No public binary links are active.
+
 ## Outstanding owner checks
 
 - Mac mini M4 local build, AUv2 registration and auval, DAW recall and distribution signing.

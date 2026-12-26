@@ -1,14 +1,31 @@
 # FYUB DX-1 | Release handoff
 
-## WP6 · 0.5.0 delivery · work/wp01 · PR #2
+## WP6 complete · 0.5.0 · work/wp01 · PR #2
 
-Seven packages plus the Mac source kit staged and digest-checked on the existing private draft. MPC package 17938868245 passed SDK and strict extraction with 128 XPLs. Web matched all 26 assets and passed nine extracted browser suites. Prepared release notes, README, test record and German guide. Next attach docs and checksums, verify downloads, retire backed-up obsolete assets and recheck draft. No merge or publication.
+[Public Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) is deployed
+at a165f51. The existing [private draft](https://github.com/dzwerg/FUUB-DX-1/releases)
+498417122 is v0.5.0 and awaits owner approval. Do not publish, merge,
+install, start desktop Mac CI or rebuild passing packages. Final delivery
+files are in ../../outputs/0.5.0. Source inputs and device limits are
+listed in [TESTING.md](TESTING.md). The previous ten draft files and
+metadata are backed up in ../ci050/previous on the staging machine.
 
-Live HTTPS Chrome 159 passed factory, Academy and Studio. Both iPhone and iPad AU probes passed at 44.1/48 kHz. Verified six downloads including Web 17939811014 and all platform metadata so far. The ten previous release assets have a digest-checked backup. Added native/apple.sh local for Mac mini M4, bash syntax and non-Mac rejection checked. No macOS build here. Next confirm MPC package 52018560462, verify source kit, update docs and stage private draft 498417122.
+Seven platform packages and one Mac mini source kit, German installation
+guide, release notes and SHA256SUMS.txt verified. All 11 authenticated
+downloads match staged bytes and GitHub digests. All ten manifest entries
+passed. Live Chrome 159 passed factory, Academy and Studio. iPhone and
+iPad Simulator probes passed. No 0.5.0 hardware test is claimed.
+The source kit uses 864d774, checked against all 165 Git blobs.
+The release payload was frozen at 4aea716. The final checkpoint changes
+only verification records and the queue.
 
-Five outer digests verified from Windows/Linux/Move and both mobile artifacts. Mobile 52016260091 completed successfully, desktop skipped. No retained MPC 0.5.0 or Web 0.5.0 ZIP found locally or in Actions. Package just these two via packages.yml with recorded inner digests. Next check assets, live Studio, local Mac path and draft. Keep other CI results.
+Next action belongs to the owner. Review [release notes](RELEASE-NOTES-0.5.0.md),
+run `bash native/apple.sh local` on the Mac mini M4 when ready and
+record local results. Signing both mobile targets, external host and
+physical checks are outstanding. 0.4.1 Live II findings remain historical.
+No public binary release or merge has been authorized.
 
-Resumed ee40630. Pages a165f51 already deployed by 52016611486 and matches studio/engine. No newer development branch. Windows, Linux and Move runs succeeded at ab86ee7. Next verify HTTPS and archive, locate MPC and mobile artifacts, verify versions and checksums, then refresh draft 498417122 only. Desktop Mac stays local. No merge or publication of binaries.
+## Prior working notes · superseded
 
 ## First public release · work/wp01 · PR #2
 WP6 software checks passed for Linux 52016260080, Windows 52016260113, Move 52016260097, SDK strict archive and emulated MPC (one timing warning each). Nine local Chromium suites passed. Next publish Studio, verify live bytes, collect mobile, update draft. Desktop Mac remains local.
