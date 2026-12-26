@@ -20,8 +20,8 @@ used=set()
 
 def with_dice(page,style,extra=()):
     buttons=list(extra)
-    def row(y,items):
-        for i,(name,icon) in enumerate(items):
+    def row(y,items,start=0):
+        for i,(name,icon) in enumerate(items,start):
             x=ui.SLOT_X[i]
             image='Die'+icon+'.png'
             if not (project/'assets'/image).is_file():
@@ -33,10 +33,11 @@ def with_dice(page,style,extra=()):
     undo=('Undo','Undo')
     prefix='Roll '+page.name[0]+' '
     if page.name=='MAIN':
-        row(251,[('Random A','A'),('Random B','B'),('Everything','Everything'),('Random FX','FX')])
-        row(323,[undo])
+        row(151,[('Random FX','FX')],3)
+        row(251,[('Random A','A'),('Random B','B'),('Everything','Everything'),undo])
     elif page.name.endswith('SOUND'):
-        row(460,[(prefix+k,k) for k in ('Algo','Filter','LFO')]+[undo])
+        row(247,[(prefix+'Algo','Algo'),(prefix+'Filter','Filter')])
+        row(348,[(prefix+'LFO','LFO'),undo],2)
     elif page.name.endswith('ENV'):
         row(251,[(prefix+'Filter','Filter'),undo])
     else:

@@ -26,6 +26,18 @@ def check_dice(path):
     commands=json.loads(params.read_text())['params'][139:]
     if len(commands)!=25 or any(p['automatable'] for p in commands):
         raise RuntimeError('Refresh the MPC parameter dump')
+    # Commands are touch targets only. Keep the 139 sound controls on
+    # their existing hardware slots, including the paired operator pages.
+    maps=json.loads(path.with_name('Q-Links.json').read_text())['Screen Mode Q-Links']['map']
+    pages=json.loads((args.project/'ui.json').read_text())['pages']
+    names=[p['name'] for p in json.loads(params.read_text())['params'][:139]]
+    if len(maps)!=len(pages) or len(maps)!=11:
+        raise RuntimeError('Unexpected MPC page count')
+    for page,bank in zip(pages,maps):
+        for slot,control in enumerate(page['controls']):
+            link=13-4*(slot//4)+slot%4
+            if bank['Q-Links']['Q-Link '+str(link)]!=names.index(control['param']):
+                raise RuntimeError('Unexpected Q-Link binding on '+page['name'])
     data=json.loads(path.read_text(encoding='utf-8'))['pageData']
     bindings=set()
     for tab in data['tabs']:

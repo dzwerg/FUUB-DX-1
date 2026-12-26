@@ -454,3 +454,19 @@ also cycles six single-audible-operator cases per part. Windows passed
 the native and extracted tests again, including 108 identical seeded rolls.
 MPC passed the 24-action test, 19/19 simulator, both ABI builds, skin
 previews and strict archive checks with the regenerated header.
+
+## Final randomizer distribution · 26 December
+
+Studio 90568ec, gh-pages 0232646, Pages 51932013162. All 23 live assets
+matched Git. Six suites passed from the extracted ZIP and live in Chrome
+159.0.8154.113 and live in Edge 159.0.4402.78. Chrome live DICE=1, NOTES=16,
+DURATION_MS=60000 returned 0 events at 44100 (63.13 s) and 2 at
+48000 (63.07 s). Repeats vary with host load. The local 48 kHz run
+recorded two. No physical listening or device performance claim.
+
+Linux rebuilt with matching 108 dice sequences, 47/47 VST3 and embedded
+X11 checks. The final MPC layout passed all 11 SDK previews, packaged
+touch binding checks and original hardware knob assignments. Both
+ABIs passed strict extraction validation. Verified local SHA-256 sums
+for Web, Windows, Linux, MPC and INSTALL-DE.md. The previously archived
+iOS Simulator build has no dice. Apple runtime checks remain outstanding.

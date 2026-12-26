@@ -8,17 +8,27 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-Freeze exception. Revised shared dice now give Everything one steady layer.
-Local Chrome 159 passed six suites. DICE=1, NOTES=16, DURATION_MS=60000
-measured 0/2 underruns at 44100/48000, not a dropout-free guarantee.
-Node scope and 384 renders, DX7, MIDI, classic preview and sample comparison
-passed. Windows extracted VST3 47/47, embedded dice, standalone and
-108 JS/C++ rolls passed. MPC 24 dice, old 139-ID recall, SDK simulation
-19/19, 11 skins and strict ARM32/64 ZIP passed again. Next deploy tested
-Web changes, verify HTTPS, live browsers and ZIP, finish Linux rerun and
-refresh final checksums. No merge or Apple CI. [skip ci] on work/wp01.
+Owner-approved freeze exception implemented. Shared rules in engine/random.mjs
+generate native/random.hpp. Regenerate with node native/generate-random.mjs.
+[Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) 90568ec deployed on
+gh-pages 0232646, Pages run 51932013162. Live Chrome and Edge passed all
+six suites, including nine dice and 27 Undo steps. Verified 23 HTTPS assets
+and extracted Web ZIP. Live 60-roll stress with 16 Dual notes returned
+0/2 Chrome underruns at 44100/48000, local 0/2. Keep the high-load
+caveat and verify with real output.
 
-## Evidence
+Windows and Linux packages passed 47/47, embedded VST3 dice and Undo,
+native and portrait panel, MIDI and 108 JS/C++ comparisons. MPC 24 actions,
+64 Undo steps, 139-ID recall, SDK host 19/19, 11 skins and strict ARM32/64
+ZIP passed. Final FX and LFO touch targets are next to their controls.
+Packaging verifies all original Q-Link assignments. Hardware still open.
+
+Next owner step is the local Mac mini M4 build. Check all nine actions
+through AUv2, macOS VST3/Standalone and iOS/AUv3 with a new build.
+No Apple CI or merge. [skip ci] on work/wp01. The old Simulator archive
+predates these changes and is excluded from the randomizer delivery.
+
+## Evidence before the randomizer
 
 - Web is the primary target for 31 December. Public [Studio](https://dzwerg.github.io/FUUB-DX-1/studio/)
   and Classic use gh-pages 2a155b9 from 485be95. Deploy 51878092717 and
@@ -57,8 +67,6 @@ sessions, Live II, iPhone/iPad touch and external AUv3 host. Distribution
 signing and notarization require the owner's Apple credentials. Keep issue
 #1 open. No new platforms, design work or features.
 
-The five archives in the local outputs folder and INSTALL-DE.md passed
-SHA-256 verification. Windows PARAMETERS.txt has 138 rows after fixing
-line-ending conversion. The corrected archive passed package.py and
-tests/standalone-win.py. Keep binaries outside Git. Software verification
-for this delivery is complete. Next record owner tests when provided.
+The current Web, Windows, Linux and MPC archives in the local outputs
+folder and INSTALL-DE.md passed SHA-256 verification. The checksum list
+also records the historical simulator ZIP. Keep binaries outside Git.
