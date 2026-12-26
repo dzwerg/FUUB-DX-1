@@ -8,7 +8,16 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WEB work/wp01. Balanced eight Everything families and bounded Chaos envelopes. Compared 1000 renders per die to 89ad6da using scripts/render-dice.mjs and tests/analyze-dice.py. See TESTING.md. Scope, endpoint, musical and Chromium UI tests passed. Publish Pages then sync generated native and MPC rules.
+WEB work/wp01. Balanced eight Everything families and bounded Chaos envelopes. Compared 1000 renders per die to 89ad6da using scripts/render-dice.mjs and tests/analyze-dice.py. See TESTING.md. Scope, endpoint, musical and Chromium UI tests passed. Published WEB 41a0366 via gh-pages ce2c587. Pages run 51949234825 passed
+and live random.mjs matched byte for byte. Regenerated native/random.hpp
+with node native/generate-random.mjs including the shared family table.
+GCC matched all 138 fields on 1000 rolls per die. Panel, portrait,
+120 mixed rolls, 25 MPC actions, 64 MPC Undo steps and scripts/check.sh
+passed with the temporary local Chromium starter. Optional reference
+and SysEx comparisons in that script were skipped. No UI, manual range,
+DSP or Apple CI changes, no merge. No binary repackaging or hardware
+tests. Next listen on target hosts for subjective balance. Measurements
+are spectral and dynamic indicators, not listener classifications.
 
 ## Previous musical tuning checkpoint
 

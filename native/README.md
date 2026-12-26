@@ -17,11 +17,12 @@ The die next to the routing number changes only the algorithm. Filter
 includes the filter envelope. LFO and FX operate separately. Each roll
 takes one Undo. The panel retains up to 64 edits. No new preset fields.
 
-Everything pairs a moving part with a steady supporting part. The latter
-uses operator envelopes for articulation, a static 12 dB low-pass and a
-unity VCA until key-up. The adjacent red Chaos die draws both parts,
-blend and effects across their full ranges. Short attacks are more likely,
-but long fades and silence remain possible. Single always plays A.
+Everything chooses one of eight equally weighted sound families. Both
+parts share the family with independent routings and envelopes. A static
+support filter and unity VCA keep the onset clear. Chaos allows extreme
+settings on one in eight layer draws, with attacks up to 500 ms and
+releases up to 3 s across all envelopes. Manual ranges are unchanged.
+Single always plays A.
 
 
 Use CMake 3.25+, C++17 (C++23 for AUv2), Node 22+ and X11 development headers on Linux. The official Steinberg SDK revision
