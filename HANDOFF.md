@@ -8,6 +8,8 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
+WIP work/wp01. Restore original Everything and add red Random Chaos alongside it. WEB first, then native and MPC.
+
 WEB short-note fix. Weighted operator and amp attack scales retain 0–60 s. node tests/randomizer.mjs --web passed. 14 of 16 C4 notes above -60 dBFS in 200 ms at 48 kHz, previously zero. WEB 613eac2 deployed via gh-pages adba450, run 51945808267 succeeded.
 Live random.mjs matched byte for byte. Local Chromium AudioWorklet output
 exceeded -60 dBFS on 7 of 8 seeded Everything rolls with fresh notes.
