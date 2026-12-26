@@ -91,10 +91,15 @@ function draw(){
       label.hidden=!targets.includes(label.querySelector('input'))
   }
   $('env').hidden=envType==='op'
-  if(free && index===lessons[lesson].index){
-    const focus=lessons[lesson].focus
-    $('op').querySelector('[data-key="'+focus+'"]').classList.add('cue')
-    if(envType==='op') $('plot').querySelector('[title="'+focus[0].toUpperCase()+focus.slice(1)+'"]')?.classList.add('cue')
+  document.querySelectorAll('.cue').forEach(el=>el.classList.remove('cue'))
+  if(free){
+    const step=lessons[lesson],focus=step.focus
+    if(index===step.index&&part==='A'){
+      $('op').querySelector('[data-key="'+focus+'"]')?.classList.add('cue')
+      if(envType==='op') $('plot').querySelector('[title="'+focus[0].toUpperCase()+focus.slice(1)+'"]')?.classList.add('cue')
+    }
+    $('filter').querySelector('[data-key="'+focus+'"]')?.classList.add('cue')
+    $(focus==='algorithm'?'algo':focus==='velocity'?'listenB':focus)?.classList.add('cue')
   }
   sync()
 }
@@ -158,6 +163,8 @@ window.addEventListener('blur',panic)
 document.onvisibilitychange=()=>{if(document.hidden) panic()}
 window.onpagehide=panic
 function resetAudio(){
+  cancelAnimationFrame(frame)
+  analyser=null
   panic()
   if(take) finishTake(true)
   if(node){
@@ -195,6 +202,7 @@ $('start').onclick=async()=>{
       node.onprocessorerror=resetAudio
       node.port.onmessage=audioChunk
       node.connect(ctx.destination)
+      if(free)visualize()
       sync()
     }
     ctx.onstatechange=()=>{
@@ -510,42 +518,117 @@ mpc.onclick=async()=>{
 $('bank').onclick=()=>download(true)
 $('export').onclick=()=>download(false)
 
-function showLesson(){
+const local=(key,fallback)=>{try{return localStorage.getItem('fyub.academy.'+key)??fallback}catch{return fallback}}
+const persist=(key,value)=>{try{localStorage.setItem('fyub.academy.'+key,value)}catch{}}
+const completed=new Set(local('done','').split(',').map(Number).filter(x=>x>=1&&x<=lessons.length))
+let language=Number(local('lang','0'))||0, variant=1, analyser,frame,preview
+if(![0,1,2].includes(language))language=0
+$('language').selectedIndex=language
+const tr=(...labels)=>labels[language]
+function describe(){
+  const item=lessons[lesson]
+  $('step').textContent=item.title
+  $('hint').textContent=item.text[language]
+  $('back').textContent=tr('Zurück','Back','Balik')
+  $('next').textContent=tr('Weiter','Next','Sunod')
+  $('done').textContent=(completed.has(lesson+1)?'✓ ':'')+tr('Verstanden','Understood','Nauunawaan')+' · '+completed.size+'/'+lessons.length
+  $('lesson').textContent=tr('Beenden','Exit','Lumabas')
+  $('listenA').textContent='▶ '+tr('Vorher','Before','Bago')
+  $('listenB').textContent='▶ '+tr('Nachher','After','Pagkatapos')
+  $('listenA').setAttribute('aria-pressed',variant===0)
+  $('listenB').setAttribute('aria-pressed',variant===1)
+  $('next').disabled=lesson===lessons.length-1
+  $('back').disabled=lesson===0
+  $('lessonList').selectedIndex=lesson
+  $('axes').textContent=tr('Zeit · Frequenz','Time · Frequency','Oras · Dalas')
+}
+lessons.forEach((s,i)=>$('lessonList').add(new Option(String(i+1).padStart(3,'0')+' · '+s.title,i)))
+function showLesson(which=1){
+  clearTimeout(preview)
   panic()
-  const step=lessons[lesson]
+  variant=which
+  const step=lessons[lesson],s=step.variants[variant].state
   model=editor()
-  model.replace('A',step.patch)
+  model.load(s.parts)
   part='A'
   index=step.index
   envType='op'
-  $('mode').value='Single'
-  $('bypass').setAttribute('aria-pressed','true')
-  $('step').textContent=(lesson+1)+' / '+lessons.length+' · '+step.title
-  $('hint').textContent=step.text
-  $('next').disabled=lesson===lessons.length-1
-  $('back').disabled=lesson===0
+  applyMix({mode:s.mode,split:s.split,mix:s.mix,chorus:s.chorus,reverb:s.reverb,bypass:s.bypass})
+  describe()
   draw()
+  persist('position',lesson)
 }
+function visualize(){
+  if(!free||!node)return
+  if(!analyser){
+    analyser=ctx.createAnalyser()
+    analyser.fftSize=4096
+    analyser.smoothingTimeConstant=.48
+    node.connect(analyser)
+  }
+  const time=new Float32Array(analyser.fftSize),bins=new Uint8Array(analyser.frequencyBinCount)
+  const canvas=$('wave'),g=canvas.getContext('2d')
+  function plot(){
+    if(!free||!analyser)return
+    analyser.getFloatTimeDomainData(time)
+    analyser.getByteFrequencyData(bins)
+    g.fillStyle='#10171d'
+    g.fillRect(0,0,800,126)
+    g.strokeStyle='#70efda'
+    g.beginPath()
+    for(let i=0;i<390;i++)g.lineTo(i,63-55*Math.tanh(time[i*2]*32))
+    g.stroke()
+    g.fillStyle='#ff9157'
+    for(let i=0;i<390;i++){
+      const h=bins[i]*.42
+      g.fillRect(410+i,117-h,1,h)
+    }
+    frame=requestAnimationFrame(plot)
+  }
+  cancelAnimationFrame(frame)
+  plot()
+}
+async function listen(which){
+  if(!node||ctx.state!=='running')await $('start').onclick()
+  if(!free||!node)return
+  showLesson(which)
+  send('on','example',60,lessons[lesson].variants[which].velocity)
+  preview=setTimeout(()=>send('off','example'),1300)
+}
+$('listenA').onclick=()=>listen(0)
+$('listenB').onclick=()=>listen(1)
+$('language').onchange=e=>{language=e.target.selectedIndex;persist('lang',language);describe()}
+$('lessonList').onchange=e=>{lesson=e.target.selectedIndex;showLesson()}
 $('back').onclick=()=>{lesson--;showLesson()}
 $('next').onclick=()=>{lesson++;showLesson()}
+$('done').onclick=()=>{
+  completed.add(lesson+1)
+  persist('done',[...completed].join(','))
+  describe()
+}
 $('lesson').onclick=()=>{
-  const controls=['A','B','mode','split','mix','copy','save','load','openDesktop','saveDesktop','learn','import','chorus','reverb','bypass']
+  const controls=['copy','save','load','openDesktop','saveDesktop','learn','import']
   if(!free){
-    free={model,part,index,envType,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
-    lesson=0
+    free={model,part,index,envType,settings:performanceState()}
+    lesson=Math.max(0,Math.min(lessons.length-1,parseInt(local('position','0'),10)||0))
     showLesson()
+    visualize()
   }else{
+    clearTimeout(preview)
+    cancelAnimationFrame(frame)
+    if(analyser&&node)node.disconnect(analyser)
+    analyser=null
     panic()
     model=free.model
     part=free.part
     index=free.index
     envType=free.envType
-    $('mode').value=free.mode
-    $('bypass').setAttribute('aria-pressed',free.bypass)
+    const {parts,links,version,...settings}=free.settings
+    applyMix(settings)
     free=null
+    $('lesson').textContent='Teacher'
     draw()
   }
-  $('lesson').textContent=free?'Return to free play':'Teacher'
   $('sounds').hidden=!!free
   $('steps').hidden=!free
   for(const id of controls) $(id).disabled=!!free

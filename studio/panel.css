@@ -184,3 +184,11 @@ article h2{color:var(--a);margin-top:24px}
   #sound{min-width:0;width:100%;padding:0 4px}
   #ports{position:fixed;left:5vw;top:20vh;width:90vw}
 }
+.experiment{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin-top:12px}
+#step{color:var(--a)}
+#hint{line-height:1.45;margin:6px 0}
+#wave{width:100%;display:block;background:var(--ink)}
+#axes{color:var(--dim)}
+#lessonList{width:min(310px,100%)}
+.cue{outline:2px solid #ffc06d;outline-offset:2px}
+@media(max-width:720px){.experiment{grid-template-columns:minmax(0,1fr)}}

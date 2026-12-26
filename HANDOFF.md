@@ -1,6 +1,8 @@
 # FYUB DX-1 | Release handoff
 
 ## First public release · work/wp01 · PR #2
+WP4 revised for learning value. 123 A/B renders and mobile Studio passed. Full bank ZIP CRC passed. Next WP5 gate satire on completion, then WP6 release checks. Mac CI prohibited by AGENTS.md.
+
 WP3 implemented. Chromium Studio, capture, factory and touch checks passed. Single Keygroup CRC and 44 zones verified. Full bank render running via tests/pack.mjs --full. Next WP4 trilingual Academy.
 
 WP2 implemented. Studio factory.py and native panel, portrait and Schwung host checks passed. SDK 1.2 validated 128 XPL files. User recall remains on existing slots or host state. No device claim. Next WP3 Studio header and bank export.

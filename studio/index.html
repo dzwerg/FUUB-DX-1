@@ -17,7 +17,13 @@
 <button id="nextSound" aria-label="Next preset">▶</button>
 <output id="soundInfo"></output>
 </section>
-<section id="steps" hidden><div class="bar"><button id="back">Previous</button><strong id="step"></strong><button id="next">Next</button></div><p id="hint"></p></section>
+<section id="steps" hidden>
+<div class="bar"><strong>FM ACADEMY</strong><select id="language" aria-label="Language"><option>Deutsch</option><option>English</option><option>Tagalog</option></select>
+<button id="back"></button><select id="lessonList" aria-label="Lesson"></select><button id="next"></button><button id="done"></button></div>
+<div class="experiment"><div><strong id="step"></strong><p id="hint"></p>
+<div class="bar"><button id="listenA"></button><button id="listenB"></button></div></div>
+<div><canvas id="wave" width="800" height="126"></canvas><small id="axes"></small></div></div>
+</section>
 <section class="bar transport">
 <span class="pair"><button id="A">Engine A</button><button data-dice="A" title="Random A" aria-label="Random A"></button></span><span class="pair"><button id="B">Engine B</button><button data-dice="B" title="Random B" aria-label="Random B"></button></span>
 <label>Mode<select id="mode"><option>Dual</option><option>Single</option><option>Split</option></select></label>

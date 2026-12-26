@@ -83,8 +83,8 @@ with sync_playwright() as pw:
     p.click('#lesson')
     p.click('#next')
     capture('Teacher')
-    for key in ['level','frequency','sustain','decay','release']:
-        if key!='level':p.click('#next')
+    for key,number in [('level',0),('frequency',1),('sustain',36),('decay',34),('release',5)]:
+        p.select_option('#lessonList',str(number))
         assert p.locator('#op .cue').get_attribute('data-key')==key
         if key in ['sustain','decay','release']:
             assert p.locator('#plot .cue').count()==1

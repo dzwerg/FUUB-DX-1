@@ -669,3 +669,13 @@ FUUB1 round trips, ten categories. 384 renders at 44.1 kHz, MIDI 40/60/79,
 velocity 112, one second held and one released, including effects. After
 individual carrier trims, peak −46.9…−30.6 dBFS and strongest 50 ms RMS
 −50.1…−40.9 dBFS. Automated measurements only. No human listening sign-off.
+
+## Release preparation · WP2–4
+SDK 1.2 checked 128 XPL presets. Local GCC panel and portrait checks passed,
+including factory values from the desktop panel. Schwung v2 local test
+selected all 128 and returned to User. Chromium 156 passed factory, Studio,
+touch and capture. Full Node stream of 128 Keygroups passed ZIP CRC for
+5,641 entries (128 XPM and 5,513 WAV). Browser tested one actual Keygroup.
+node tests/lessons.mjs checked 123 A/B pairs at 44.1 kHz including release.
+python tests/academy.py passed all pages, mobile width, audio, language,
+progress and return to the original Split sound. No physical device test.

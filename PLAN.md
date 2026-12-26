@@ -69,6 +69,6 @@ The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg
 - [x] WP1 Original 128-voice factory library and rendered audio checks
 - [x] WP2 Factory and user navigation across platforms
 - [x] WP3 Studio header, MIDI selection, WAV and MPC pack exports
-- [ ] WP4 Trilingual interactive FM Academy 001–200
+- [x] WP4 Trilingual interactive FM Academy · quality-led length
 - [ ] WP5 Completion-only satire 399–400
 - [ ] WP6 Platform verification, Web publication and unpublished draft refresh
