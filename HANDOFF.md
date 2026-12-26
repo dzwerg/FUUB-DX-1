@@ -8,7 +8,17 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WEB Everything tuning ready. 1000 renders passed and 1000 seeded Chaos patches matched 9c6f160 exactly. See TESTING.md. Publish WEB then regenerate native and MPC rules.
+WEB Everything tuning ready. 1000 renders passed and 1000 seeded Chaos patches matched 9c6f160 exactly. See TESTING.md. WEB a165eab deployed first on gh-pages 4383357, run 51948254318.
+Verified live random.mjs byte for byte. Regenerated native/random.hpp
+for all Panel and MPC hosts via node native/generate-random.mjs.
+scripts/check.sh passed with a temporary local Chromium --no-sandbox
+launcher (cloud SUID helper unavailable). Optional reference and native
+SysEx checks skipped. tests/randomizer.py passed 30 Undo steps. GCC panel
+and portrait checks, 120 JS/C++ comparisons and MPC SDK dice test with
+64 Undo steps passed. Six-note Dual chords across 16 patches peaked at
+0.115 before output limiting. No UI, DSP or Chaos changes. No merge or
+Apple CI. Next verify subjective voicing on physical hosts. No binary
+repackaging or hardware tests in this checkpoint.
 
 ## Previous paired dice checkpoint
 
