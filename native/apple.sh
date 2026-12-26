@@ -25,8 +25,8 @@ desktop)
   done
   cmake -S native -B "$build" -G Xcode -DVST3_SDK="$vst" -DMINIAUDIO_DIR="$root/ma" \
     -DSMTG_CREATE_PLUGIN_LINK=OFF -DSMTG_CODE_SIGN_IDENTITY_MAC=- -DCMAKE_OSX_ARCHITECTURES=arm64
-  cmake --build "$build" --config Release --target Fuub compare allocation midicheck mobilecheck hostcheck panelcheck FuubStandalone -- -quiet
-  for test in allocation midicheck mobilecheck hostcheck; do "$build/Release/$test"; done
+  cmake --build "$build" --config Release --target Fuub compare allocation midicheck mobilecheck portraitcheck hostcheck panelcheck FuubStandalone -- -quiet
+  for test in allocation midicheck mobilecheck portraitcheck hostcheck; do "$build/Release/$test"; done
   "$build/Release/FuubStandalone" --self-test
   "$build/Release/panelcheck" "$root/test-bank"
   "$build/Release/FuubStandalone" --check-preset "$root/test-bank/Slot-2.fuub" | cmp "$root/test-bank/Slot-2.fuub" -

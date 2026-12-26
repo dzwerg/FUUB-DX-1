@@ -228,4 +228,4 @@ data. The tests retain metadata, verify byte-exact results after copy and
 undo, edit one level and reject bad checksums and out-of-range data.
 
 ## Native routing browser
-Press ALGORITHM > on the active engine to see all 32 diagrams. Colored squares feed the output. The square with a dark center is the feedback source. Pick a tile to apply it or Close to cancel. The keyboard and engine selector remain active.
+Press ALGORITHM on the active engine to see all 32 diagrams. Colored squares feed the output. The square with a dark center is the feedback source. Pick a tile to apply it or Close to cancel. The keyboard and engine selector remain active.

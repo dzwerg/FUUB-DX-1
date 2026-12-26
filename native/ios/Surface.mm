@@ -1,8 +1,10 @@
 #import "Surface.h"
-#include "../ui/panel.hpp"
+#include "../ui/portrait.hpp"
+using fuub::ui::Portrait;
 #include <memory>
 
 @interface DXSurface : UIView
+@property(nonatomic) BOOL portrait;
 - (instancetype)initWithUnit:(AUAudioUnit *)unit;
 @end
 
@@ -10,6 +12,8 @@
     std::unique_ptr<fuub::Controls> _controls;
     std::unique_ptr<fuub::ui::Panel> _panel;
     UITouch *_editTouch;
+    Portrait _compact;
+    fuub::ui::Region _capture;
     AUParameterTree *_tree;
     AUParameterObserverToken _token;
 }
@@ -54,7 +58,11 @@
     using namespace fuub::ui;
     _panel->paint();
     auto space=CGColorSpaceCreateDeviceRGB();
-    auto ctx=CGBitmapContextCreate(_panel->data.data(),W,H,8,4*W,space,
+    if(self.portrait)_compact.render(*_panel);
+    auto& pixels=self.portrait?_compact.data:_panel->data;
+    int w=self.portrait?Portrait::width:W;
+    int h=self.portrait?Portrait::height:H;
+    auto ctx=CGBitmapContextCreate(pixels.data(),w,h,8,4*w,space,
         kCGBitmapByteOrder32Little|kCGImageAlphaNoneSkipFirst);
     CGColorSpaceRelease(space);
     if(!ctx) return;
@@ -69,9 +77,11 @@ static uintptr_t fingerID(UITouch *touch) {
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     for(UITouch *touch in touches){
         CGPoint p=[touch locationInView:self];
-        if(_panel->touchKey(fingerID(touch),p.x,p.y,true))continue;
+        auto region=self.portrait?Portrait::hit(_panel->browsing,p.x,p.y):Portrait::normal;
+        p=CGPointMake(region.column(p.x),region.row(p.y));
+        if(p.x<0||_panel->touchKey(fingerID(touch),p.x,p.y,true))continue;
         if(!_editTouch){
-            _editTouch=touch;
+            _editTouch=touch;_capture=region;
             _panel->down(p.x,p.y);
         }
     }
@@ -80,6 +90,9 @@ static uintptr_t fingerID(UITouch *touch) {
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     for(UITouch *touch in touches){
         CGPoint p=[touch locationInView:self];
+        auto region=touch==_editTouch?_capture:
+            (self.portrait?Portrait::hit(_panel->browsing,p.x,p.y):Portrait::normal);
+        p=CGPointMake(region.column(p.x),region.row(p.y));
         if(_panel->touchKey(fingerID(touch),p.x,p.y))continue;
         if(touch==_editTouch&&_panel->move)_panel->move(p.x,p.y);
     }
@@ -119,7 +132,7 @@ static uintptr_t fingerID(UITouch *touch) {
     if(gesture==self.panGestureRecognizer||gesture==self.pinchGestureRecognizer){
         for(NSUInteger i=0;i<gesture.numberOfTouches;i++){
             CGPoint p=[gesture locationOfTouch:i inView:_surface];
-            if(p.y>=561)return NO;
+            if(p.y>=(_surface.portrait?Portrait::keys:561))return NO;
         }
     }
     return [super gestureRecognizerShouldBegin:gesture];
@@ -130,7 +143,13 @@ static uintptr_t fingerID(UITouch *touch) {
     CGSize size=self.bounds.size;
     if(size.width<=0 || size.height<=0 || CGSizeEqualToSize(_lastSize,size)) return;
     _lastSize=size;
-    self.minimumZoomScale=MIN(1.,MIN(size.width/fuub::ui::W,size.height/fuub::ui::H));
+    self.zoomScale=1;
+    _surface.portrait=size.width<size.height;
+    CGSize layout=_surface.portrait?CGSizeMake(Portrait::width,Portrait::height):
+                                  CGSizeMake(fuub::ui::W,fuub::ui::H);
+    _surface.frame=CGRectMake(0,0,layout.width,layout.height);
+    self.contentSize=layout;
+    self.minimumZoomScale=MIN(1.,MIN(size.width/layout.width,size.height/layout.height));
     self.zoomScale=self.minimumZoomScale;
     [self scrollViewDidZoom:self];
 }

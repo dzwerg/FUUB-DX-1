@@ -50,3 +50,5 @@ Apple 51868166106 logs confirm 47/47 and auval. Simulator install failed because
 Standalone hardware MIDI adapters implemented. Run midicheck and see native/INSTALL.md for source selection. Linux and Zig builds passed, physical devices unavailable. Check Apple CI, then continue standalone learning and UI regression.
 
 Standalone MIDI Learn lives in the header when a source is selected and MIDI is pressed. Session only. Next improve the iOS portrait arrangement and inspect Apple CI results.
+
+Portrait layout shares touch coordinates with the rendered regions. portraitcheck produces software images for review, not UIKit evidence. Check Apple CI after ed5390a for extension installation and newer runs for the portrait UI. Desktop and mobile regression evidence in TESTING.md.

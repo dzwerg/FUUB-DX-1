@@ -45,7 +45,7 @@ void Panel::routing(){
     int id=base(),alg=int(get(id));
     const auto& graph=routes[alg-1];
     inset(26,158,410,257);
-    button(40,165,108,28,"ALGORITHM >",0,[this]{browsing=true;});
+    button(40,165,108,28,"ALGORITHM",0,[this]{browsing=true;});
     text(156,168,(alg<10?"0":"")+std::to_string(alg),21,accent);
     button(341,165,36,28,"<",0,[=]{step(id,alg>1?alg-1:32);});
     button(383,165,36,28,">",0,[=]{step(id,alg%32+1);});

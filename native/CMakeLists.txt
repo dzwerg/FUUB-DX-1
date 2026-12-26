@@ -50,6 +50,7 @@ add_executable(mobilecheck ios/check.cpp)
 add_executable(allocation allocation.cpp)
 include(apple.cmake)
 add_executable(midicheck midicheck.cpp)
+add_executable(portraitcheck ui/portraitcheck.cpp ui/panel.cpp)
 add_executable(panelcheck ui/check.cpp ui/panel.cpp)
 
 option(FUUB_GUI "Build native panel and window adapters" ON)

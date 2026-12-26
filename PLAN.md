@@ -61,3 +61,5 @@ WP15 CI 51868166106 compiled the GUI app and extension, but simulator install re
 WP12 standalone --midi-list and --midi INDEX select an optional OS MIDI source. Linux raw MIDI, Windows WinMM and macOS CoreMIDI adapters added. Hardware tests pending.
 
 WP12 standalone now offers session MIDI Learn with a selected MIDI port. CC1, bank, sustain and channel mode remain reserved.
+
+WP15 iOS portrait uses a reflowed panel with a four-column routing browser. Landscape retains desktop geometry. Software captures reviewed, UIKit runtime still pending.

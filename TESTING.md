@@ -299,3 +299,11 @@ Linux hostcheck passed v1–4 recall, protected and channel-isolated CC mapping,
 midicheck passed split messages, running status with MIDI clock, note channel separation, sustain, poly pressure, pitch bend, wheel, Panic and ring overflow recovery. Linux device list empty and unavailable source rejected with 11. Linux null audio, .fuub and SysEx passed. Windows PE cross-build and DLL exports passed. Apple compilation and physical input pending.
 
 midicheck passed CC74 learn on channel 3, B algorithm stepping, wrong channel isolation and unlink. panelcheck passed MIDI/slot switching, target ID 73 and cancellation. Windows cross-build, Linux null callback, SDK 47/47 and loaded VST3 checks passed.
+
+Run portraitcheck with two optional PPM output paths for the actual shared
+portrait renderer and algorithm gallery. Linux tests selected B, all 32
+tiles and the filter tab. Reviewed portrait images and corrected elongated
+LFO knobs and an overflowing algorithm label. docs/screenshots/Portrait*
+are software panel captures, not Simulator or device images. Repeated
+Linux 47/47, viewhost, panelcheck, hostcheck, midicheck, mobilecheck,
+allocation, three-rate reference comparison and 64 edited cases passed.
