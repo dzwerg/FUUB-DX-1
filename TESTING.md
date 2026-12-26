@@ -317,3 +317,15 @@ with IGNORE_TLS=1 in automation. Linux package.py checked SHA-256 contents,
 null playback and extracted VST3 47/47. New wincheck.exe cross-compiled
 to PE32+ with Zig. Windows workflow YAML and bash syntax passed locally.
 MSVC execution and actual Windows GDI capture require the Windows runner.
+
+## Feature freeze · public regression on 8c81ccc
+
+Windows Chrome 159.0.8154.113 with normal TLS validation passed
+branding.py (ROOT set to the Pages base, ENTRY empty), studio.py,
+panel.py, touch.py and retry.py (STUDIO set to the public studio/ URL).
+Classic started, Studio produced a nonzero signal and released to zero.
+Tested the guide, gallery, all 32 diagrams, envelope gestures, undo,
+Teacher and return to B, emulated two-touch cancel and resume, and
+timeout recovery. No horizontal overflow at tested widths 320–1280.
+Apple 51870145101 completed successfully. Windows 51870145140 passed
+47 SDK tests and panelcheck but wincheck exited 3 on B algorithm selection.

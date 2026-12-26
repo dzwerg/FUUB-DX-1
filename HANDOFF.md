@@ -29,30 +29,18 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
   values keeps numeric editing. Touch logic passed native panelcheck,
   UIKit gesture arbitration still needs device testing. Check Apple CI.
 
-## Next steps
+## Feature freeze · release checks
 
-1. Inspect latest Apple checks, including Simulator probes and Apple-panels
-   artifacts (older runs use UIKit-panels). Check PNGs for sizing and
-   clipping. CI 51867302048 was superseded by linker fixes in 03f7d4d.
-2. Continue standalone hardware MIDI and regression. VST3 IMidiLearn implemented, see native/INSTALL.md. Test in a supporting DAW. Test host automation and
-   state, physical audio, AUv3 host, real iPhone/iPad and MPC when available.
-3. Before any release repeat post-extraction checks with the actual GUI
-   packages. Keep issue #1 open. No untested release, tag or merge.
-
-Local build dependencies in this workspace are under /tmp/vst, /tmp/ma,
-/tmp/mpcsdk, /tmp/buildtools and /tmp/fbuild. The earlier partial operator
-port stashed before fast-forward to c67df83 was superseded. Do not apply it.
-
-Latest VST3 change stores optional channel-specific links with version 4, loads v1–3 and keeps writing v3 for unlinked states. No changes to .fuub, DX7 or DSP. Linux hostcheck, panelcheck, viewhost and SDK passed. Recheck Windows and Apple against this commit.
-
-Apple 51868166106 logs confirm 47/47 and auval. Simulator install failed because AudioUnit-UI requires an extension display name. Added FYUB DX-1 in the extension plist and checked project metadata locally. Check subsequent run. Next integrate the in-progress desktop hardware MIDI adapter.
-
-Standalone hardware MIDI adapters implemented. Run midicheck and see native/INSTALL.md for source selection. Linux and Zig builds passed, physical devices unavailable. Check Apple CI, then continue standalone learning and UI regression.
-
-Standalone MIDI Learn lives in the header when a source is selected and MIDI is pressed. Session only. Next improve the iOS portrait arrangement and inspect Apple CI results.
-
-Portrait layout shares touch coordinates with the rendered regions. portraitcheck produces software images for review, not UIKit evidence. Check Apple CI after ed5390a for extension installation and newer runs for the portrait UI. Desktop and mobile regression evidence in TESTING.md.
-
-Studio gallery, guide and Classic branding tested locally. Publish from this checkpoint with scripts/publish.sh and verify live assets. Use tests/branding.py ROOT=https://dzwerg.github.io/FUUB-DX-1/ ENTRY="" and live tests/studio.py. Continue Apple artifact checks.
-
-Pages verified after 6cbfc2b, no further publish pending. Inspect latest Windows instrument checks and Win32-panel artifact. Linux extracted preview passed 47/47 and null output. No public binary release. Continue mobile and AU validation.
+- Resume from 21abb01. Local pre-freeze experiments stashed before the
+  fast-forward are superseded by this branch. Do not apply them.
+- Web is the first priority. Chrome 159 passed the public regression
+  with normal certificate verification. See TESTING.md.
+- Apple 51870145101 succeeded, including auval, Cocoa and both Simulator
+  probes. Inspect captures and verify the downloaded archives. Simulator
+  evidence does not establish physical or external AUv3 host readiness.
+- Windows 51870145140 passed the SDK and software panel checks, then
+  wincheck exited 3. Reproduce locally, check window client dimensions
+  and B algorithm handling, fix and retest before packaging.
+- Recheck Linux and MPC archives from the current graphical sources.
+  Keep hardware tests pending for the owner. No installations, release
+  tags, merge or new features. Keep #1 and PR #2 open.
