@@ -2,6 +2,7 @@
 #pragma once
 #include <cmath>
 #include <algorithm>
+#import <CoreAudioKit/CoreAudioKit.h>
 
 static NSString *checkUnit(double rate) {
     NSError *error = nil;
@@ -88,8 +89,42 @@ static NSString *checkUnit(double rate) {
     return peak>0.00001 ? nil : @"silence";
 }
 
-static void probeSimulator() {
-    NSString *result = checkUnit(44100) ?: checkUnit(48000) ?: @"PASS";
+static void reportProbe(NSString *result) {
     NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/probe.txt"];
     [result writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+static void probeSimulator() {
+    NSString *failure = checkUnit(44100) ?: checkUnit(48000);
+    if (failure) { reportProbe(failure); return; }
+    // Exercise the extension principal class in-process, without the
+    // standalone registration masking a missing or misconfigured factory.
+    AUViewController<AUAudioUnitFactory> *factory = [NSClassFromString(@"FuubFactory") new];
+    if (!factory) { reportProbe(@"factory class"); return; }
+    AudioComponentDescription desc = {kAudioUnitType_MusicDevice,'Fdx1','Fuub',0,0};
+    NSError *error = nil;
+    AUAudioUnit *unit = [factory createAudioUnitWithComponentDescription:desc error:&error];
+    if (!unit || unit.parameterTree.allParameters.count!=138) {
+        reportProbe(error.localizedDescription ?: @"factory tree");
+        return;
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{
+        DXViewport *view = nil;
+        for (UIView *child in factory.view.subviews)
+            if ([child isKindOfClass:DXViewport.class]) view=(DXViewport *)child;
+        if (!view) { reportProbe(@"factory editor"); return; }
+        for (CGSize size : {CGSizeMake(860,520), CGSizeMake(375,720), CGSizeMake(1140,710)}) {
+            factory.view.frame=CGRectMake(0,0,size.width,size.height);
+            [factory.view layoutIfNeeded];
+            [view layoutIfNeeded];
+            UIView *surface=[view.delegate viewForZoomingInScrollView:view];
+            if (!surface || !CGSizeEqualToSize(view.bounds.size,size) ||
+                std::abs(CGRectGetMidX(surface.frame)-CGRectGetMidX(view.bounds))>1 ||
+                std::abs(CGRectGetMidY(surface.frame)-CGRectGetMidY(view.bounds))>1) {
+                reportProbe(@"factory resize");
+                return;
+            }
+        }
+        reportProbe(@"PASS");
+    });
 }

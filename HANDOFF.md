@@ -47,6 +47,8 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
 
 - Window regression on 21abb01. MSVC 19.51 locally passed wincheck at 1140×710. Updated client-relative clicks and GDI capture passed there and at 844×511, including B-only edits, chord and focus loss. All local native test targets passed. Inspected Web, Classic, Teacher, gallery, phone, tablet, Windows, AU and both Simulator captures. Simulator content had asymmetric margins. Changed safe area fit and added a centering assertion. Apple metadata passed, runtime rerun pending.
 
+- Verified graphical desktop and MPC packages. Windows 51877053278 passed at 1028×710 and 844×511. Windows MSVC and WSL GCC extracted archives passed virtual playback and 47/47. Linux viewhost loaded the extracted plug-in, edited B and verified MIDI Learn and unlink. Apple 51870145101 passed macOS VST3 47/47, auval, Cocoa capture and both Simulator probes. Verified executable bits, notices and nested VST3 in the Mac ZIP. MPC host simulation passed 19/19. Manual skin generation initially omitted seven PNGs. Copied the assets, corrected the build instructions and reviewed all 11 SDK renders. Extracted MPC ZIP passed strict validation. Hardware tab access after tab six remains unverified. Live Pages 8c81ccc at 16 Dual with effects showed zero underruns in each 20 s Chrome run, mean latency 46.6 ms at 44100 and 46.2 ms at 48000. No physical listening claim.
+
 ## Next verification
 
-Read the Windows and Apple checks for this commit and inspect the new PNGs. Rebuild and revalidate all desktop and MPC archives. Keep pending hardware checks separate.
+Apple packaging WIP. CI now runs the Simulator tests on the extracted archive and checks the in-process AUv3 factory after layout changes. YAML, shell and metadata checks passed. Check the newest workflow, download only if successful. Repeat full Node and browser regression.

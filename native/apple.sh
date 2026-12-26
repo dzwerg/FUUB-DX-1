@@ -103,6 +103,16 @@ mobile)
   test -x "$app/FuubMobile"
   test -x "$app/PlugIns/FuubInstrument.appex/FuubInstrument"
   test -n "$(plutil -extract CFBundleDisplayName raw "$app/PlugIns/FuubInstrument.appex/Info.plist")"
+  # Install and launch the actual archived payload, not the build tree.
+  preview="$root/FYUB-Simulator"
+  mkdir -p "$preview"
+  ditto "$app" "$preview/FuubMobile.app"
+  cp INSTALL.md ../ui/FONT-LICENSE.txt "$preview/"
+  ditto -c -k --keepParent "$preview" "$root/fuub-ios-simulator.zip"
+  ditto -x -k "$root/fuub-ios-simulator.zip" "$root/verify-ios"
+  app="$root/verify-ios/FYUB-Simulator/FuubMobile.app"
+  test -x "$app/FuubMobile"
+  test -x "$app/PlugIns/FuubInstrument.appex/FuubInstrument"
   for kind in iPhone iPad; do
     device=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
@@ -115,7 +125,7 @@ print(next(d["udid"] for runtime in sorted(available,reverse=True) if ".iOS-" in
     xcrun simctl launch "$device" "$bundle" --probe
     probe="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents/probe.txt"
     for attempt in {1..60}; do [[ -s "$probe" ]] && break; sleep 1; done
-    cat "$probe"
+    cat "$probe"; echo
     grep -qx PASS "$probe"
     cp "$(dirname "$probe")/panel.png" "$root/$kind-panel.png"
     echo " PASS $kind Simulator AU state, events and audio at 44100/48000"

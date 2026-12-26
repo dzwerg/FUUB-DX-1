@@ -36,8 +36,17 @@ jobs:
         if: steps.desktop.outcome == 'success'
         run: bash native/apple.sh au
       - name: Build iOS application and embedded extension for Simulator
+        id: simulator
         if: always() && !cancelled()
         run: bash native/apple.sh mobile
+      - name: Retain verified iOS Simulator archive
+        if: always() && steps.simulator.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iOS-Simulator
+          path: ${{ runner.temp }}/fuub-ios-simulator.zip
+          retention-days: 7
+          if-no-files-found: error
       - name: Retain verified test bundles
         if: always() && steps.audio_unit.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

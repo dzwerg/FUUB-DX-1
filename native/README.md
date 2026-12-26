@@ -96,17 +96,17 @@ extracted component into the empty runner account and runs
 `auval -v aumu Fdx1 Fuub`. Distribution signing, notarization and
 a clean DAW session are still required for release.
 
-Xcode 16.4 on Apple Silicon passed the desktop tests in run 51847478394,
+Apple Silicon passed the desktop tests in run 51870145101,
 including 47/47 VST3 checks, standalone preset and DX7 exchange, host
-simulation, null playback and 64 edited DSP comparisons. Test coverage
+simulation, null playback, 64 edited DSP comparisons, auval and a Cocoa editor capture. Test coverage
 applies to the runner architecture only.
 
 ## i-DX1 · WP15
 
 native/ios/project.yml describes a UIKit iPhone/iPad app and an embedded
-headless AUv3 music device. Both use Unit.mm and Render.hpp, a 138-control
+AUv3 music device with a graphical editor. Both use Unit.mm and Render.hpp, a 138-control
 AUParameterTree and versioned fullState. Tap Start audio, hold keys,
-adjust blend or tap Panic. Edit sound opens Main, A and B pages.
+adjust blend or tap Panic. Edit sound opens the panel. Presets / values opens Main, A and B.
 Main includes mode, split, effects and a single local preset slot.
 Each part includes all six operators and copy to the other part.
 Undo swaps the last change while the editor is open. The extension
@@ -115,9 +115,9 @@ receives MIDI notes, pedal, pressure, pitch bend, CC1 and CC120/123.
 Run `python native/ios/check_project.py` with PyYAML and build mobilecheck
 for metadata and portable C++ checks. Copy native/ to a scratch directory,
 run XcodeGen in ios/ and build FuubMobile for Simulator. The app and
-embedded extension built with Xcode 16.4 in run 51846315033 before the
-editor. The new Simulator probe launches with --probe and tests the
-in-process unit, editor mapping, recall and rendering. Configure signing
+embedded extension built and both Simulator probes passed in 51870145101.
+See the [Simulator instructions](ios/INSTALL.md). The --probe argument
+tests the in-process unit, editor mapping, recall and rendering. Configure signing
 and bundle IDs for physical devices. Verify an external AUv3 host, real
 touches, backgrounding and interruption recovery on both device families.
 
@@ -206,7 +206,9 @@ Use the same simulator for the parameter dump if the build host lacks it.
 
 ```sh
 /tmp/mpchost /tmp/fuub.so dump > "$project/build/params.json"
-python3 "$sdk/tools/gen_ui.py" --params "$project/build/params.json" --ui "$project/ui.json" --out "$project/build/FUUB - VST - FUUB DX-1/Plugin Skins"
+skins="$project/build/FUUB - VST - FUUB DX-1/Plugin Skins"
+python3 "$sdk/tools/gen_ui.py" --params "$project/build/params.json" --ui "$project/ui.json" --assets-dir "$project/assets" --out "$skins"
+cp "$project"/assets/*.png "$skins/"
 python3 "$sdk/tools/preview_ui.py" "$project" --file TUI.json
 python3 native/package-mpc.py "$sdk" "$project" ../dist
 ```
