@@ -16,12 +16,17 @@ const range=(base,n)=>Array.from({length:n},(_,i)=>base+i)
 for(let i=0;i<100;i++){
   const part=i%2,op=Math.floor(i/2)%6
   const base=6+part*66
-  const allowed={A:range(6,66),B:range(72,66),everything:[0,...range(3,135)],
+  const allowed={A:range(6,66),B:range(72,66),chaos:[0,...range(3,135)],everything:[0,...range(3,135)],
     op:range(base+18+8*op,8),all:range(base+18,48),algo:[base],
     filter:[2,3,4,5,7,14,15,16,17].map(n=>base+n),lfo:[base+8,base+9],fx:[3,4,5]}
   for(const name of dice){
     const after=roll(start,name,part,op,(i*2654435761)>>>0)
     importDesktop(['FUUB1',...after].join(' '))
+    if(name==='everything'){
+      assert(after[0]>=.27&&after[0]<=.73&&after[5]===0)
+      assert([6,72].some(b=>after[b+10]===0&&after[b+12]===1))
+      for(const b of [6,72]) for(let j=0;j<6;j++) assert.equal(after[b+18+j*8],0)
+    }
     after.forEach((v,k)=>{
       if(!allowed[name].includes(k)) assert.equal(v,start[k],name)
     })
@@ -40,7 +45,7 @@ for(const ratio of [1,1.375]){
 // Force both endpoints, including silent patches and identical layers.
 for(const high of [false,true]){
   const values=start.slice()
-  rules(2,0,0,(k,v)=>values[k]=v,n=>high?n-1:0)
+  rules(9,0,0,(k,v)=>values[k]=v,n=>high?n-1:0)
   const env=high?[60,60,1,60]:[0,0,0,0]
   const op=high?[1,64,20000,1]:[0,.001,.001,0]
   const part=high?[32,1,20000,20000,1,1,1,8,40,8]:[1,0,0,0,0,0,0,-8,0,0]
@@ -61,7 +66,7 @@ for(let i=0;i<32;i++){
 // attacks on short notes was a regression even though all samples were finite.
 let audible=0
 for(let i=0;i<16;i++){
-  const values=roll(start,'everything',0,0,(i*2654435761)>>>0)
+  const values=roll(start,'chaos',0,0,(i*2654435761)>>>0)
   const {parts:{A,B}}=importDesktop(['FUUB1',...values].join(' '))
   const synth=instrument(A,B,48000)
   synth.configure('Single',30)
@@ -115,7 +120,7 @@ if(process.argv[2] && process.argv[2]!=='--web'){
       seed=(1664525*seed+1013904223)>>>0
       return Math.floor(seed*n/4294967296)
     }
-    rules(i%9,Math.floor(i/54),Math.floor(i/9)%6,(j,v)=>patch[j]=v,pick)
+    rules(i%9,Math.floor(i/54),Math.floor(i/9)%6,(j,v)=>patch[j]=v,pick,j=>patch[j])
     assert.deepEqual(rows[i].trim().split(/\s+/).map(Number),patch)
   }
   console.log('PASS 108 C++ and JS rolls match')

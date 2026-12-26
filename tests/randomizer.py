@@ -28,10 +28,14 @@ with sync_playwright() as pw:
         p.click('#save')
         return p.evaluate("JSON.parse(localStorage.getItem('fuub.studio.v1.1'))")
     history=[]
-    assert p.locator('[data-dice]').count()==9
+    assert p.locator('[data-dice]').count()==10
     for width in [1280,768,320]:
         p.set_viewport_size(dict(width=width,height=820))
-        for key in ('op','all','algo','filter','lfo','fx','A','B','everything'):
+        pair=p.locator('[data-dice=everything], [data-dice=chaos]')
+        assert pair.all_text_contents()==['','']
+        left,right=[pair.nth(i).bounding_box() for i in range(2)]
+        assert left['y']==right['y'] and left['x']<right['x']
+        for key in ('op','all','algo','filter','lfo','fx','A','B','everything','chaos'):
             before=state()
             history.append(before)
             p.tap('[data-dice="'+key+'"]')
@@ -41,12 +45,12 @@ with sync_playwright() as pw:
             for prop in ['mode','split','links']:
                 assert before[prop]==after[prop]
             assert after['links']=={'7':'mix','9':'chorus'}
-            if key!='everything':
+            if key not in ('everything','chaos'):
                 assert before['mix']==after['mix']
-            if key not in ('fx','everything'):
+            if key not in ('fx','everything','chaos'):
                 for prop in ['chorus','reverb','bypass']:
                     assert before[prop]==after[prop]
-            if key not in ('A','everything'):
+            if key not in ('A','everything','chaos'):
                 assert before['parts']['A']==after['parts']['A']
             if key in ('fx','A'):
                 assert before['parts']['B']==after['parts']['B']
@@ -62,6 +66,6 @@ with sync_playwright() as pw:
         p.tap('#undo')
         assert state()==expected
     p.click('#lesson')
-    assert p.locator('[data-dice]:disabled').count()==9
+    assert p.locator('[data-dice]:disabled').count()==10
     assert not errors,errors
-    print('PASS',browser.version,'nine dice, touch, split, MIDI, UI and 27 Undo steps')
+    print('PASS',browser.version,'ten dice, touch, split, MIDI, UI and 30 Undo steps')

@@ -117,7 +117,7 @@ for(const button of document.querySelectorAll('[data-dice]')){
     for(const id of ['A','B']){
       parts[id]={...after.parts[id],legacy:before.parts[id].legacy}
     }
-    const keys=scope==='everything'?['mix','chorus','reverb','bypass']:
+    const keys=scope==='everything'||scope==='chaos'?['mix','chorus','reverb','bypass']:
       scope==='fx'?['chorus','reverb','bypass']:[]
     const mixOf=s=>Object.fromEntries(keys.map(key=>[key,s[key]]))
     model.load(parts,mixOf(before))
