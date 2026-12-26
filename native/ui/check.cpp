@@ -21,5 +21,17 @@ int main(){
     if(!values[8]||values[74])return 3;
     p.down(45,665);p.up();
     if(notes||gestures)return 4;
+    auto click=[&](int x,int y){p.down(x,y);p.up();p.paint();};
+    click(225,110);
+    for(int n=0;n<32;n++){
+        click(85,180);
+        if(!p.browsing)return 5;
+        click(66+133*(n%8),225+86*(n/8));
+        if(p.browsing||p.get(72)!=n+1||p.get(6)!=1)return 6;
+    }
+    click(965,40);
+    if(p.get(72)!=31||gestures||notes)return 7;
+    click(85,180);click(1050,176);
+    if(p.browsing||p.get(72)!=31)return 8;
     std::cout<<"PASS 32 panels, knob, A/B isolation, key and gesture release\n";
 }

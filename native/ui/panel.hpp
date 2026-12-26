@@ -19,7 +19,8 @@ struct Panel:Canvas {
     double initial=0;
     Color accent=ice;
     std::array<double,Controls::count> prev{};
-    bool undoable=false;
+    bool undoable=false,browsing=false;
+    void gallery();
     std::function<void(int,int)> move;
     explicit Panel(Bindings bindings):io(std::move(bindings)){ hits.reserve(92); }
     int base() const { return 6+66*part; }

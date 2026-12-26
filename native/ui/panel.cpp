@@ -1,21 +1,56 @@
 #include "panel.hpp"
 namespace fuub::ui {
-void Panel::routing(){
-    int id=base(),alg=int(get(id));
+static void positions(int alg,int left,int bottom,int width,int height,int *x,int *y){
     const auto& graph=routes[alg-1];
-    inset(26,158,410,257);
-    text(43,173,"ALGORITHM",11,gray);
-    text(156,168,(alg<10?"0":"")+std::to_string(alg),21,accent);
-    button(341,165,36,28,"<",0,[=]{step(id,alg>1?alg-1:32);});
-    button(383,165,36,28,">",0,[=]{step(id,alg%32+1);});
-    int row[6]{},sizes[6]{},used[6]{},x[6],y[6],highest=0;
+    int row[6]{},sizes[6]{},used[6]{},highest=0;
     for(int i=0;i<6;i++) for(int j=i+1;j<6;j++)
         if(graph.input[i]&(1<<j)) row[j]=std::max(row[j],row[i]+1);
     for(int n:row){++sizes[n];highest=std::max(n,highest);}
     for(int i=0;i<6;i++){
-        x[i]=43+(2*(used[row[i]]++)+1)*376/(2*sizes[row[i]]);
-        y[i]=highest?361-row[i]*135/highest:298;
+        x[i]=left+(2*(used[row[i]]++)+1)*width/(2*sizes[row[i]]);
+        y[i]=highest?bottom-row[i]*height/highest:bottom-height/2;
     }
+}
+
+void Panel::gallery(){
+    // Cover only the editor. Leave engine selectors, panic and keys playable.
+    hits.push_back({26,158,1088,393,[](int,int){}});
+    inset(26,158,1088,393);
+    text(44,175,part?"ENGINE B   /   ALGORITHMS":"ENGINE A   /   ALGORITHMS",13,accent);
+    button(1006,164,94,29,"CLOSE",0,[this]{browsing=false;});
+    for(int n=0;n<32;n++){
+        const auto& g=routes[n];
+        int l=39+133*(n%8),t=201+86*(n/8),x[6],y[6];
+        bool active=get(base())==n+1;
+        box(l,t,129,82,active?accent:edge);
+        box(l+2,t+2,125,78,active?mix(dark,accent,.13):dark);
+        text(l+17,t+34,std::to_string(n+1),12,active?accent:paper,true);
+        positions(n+1,l+32,t+63,92,51,x,y);
+        line(l+34,t+73,l+121,t+73,accent);
+        for(int i=0;i<6;i++){
+            if(g.carriers&(1<<i))line(x[i],y[i],x[i],t+73,accent);
+            for(int j=i+1;j<6;j++)if(g.input[i]&(1<<j))line(x[i],y[i],x[j],y[j],gray);
+        }
+        for(int i=0;i<6;i++){
+            box(x[i]-5,y[i]-4,10,9,(g.carriers&(1<<i))?accent:paper);
+            if(i==g.from)box(x[i]-2,y[i]-1,4,3,dark);
+        }
+        hits.push_back({l,t,129,82,[this,n](int,int){
+            browsing=false;
+            if(get(base())!=n+1)step(base(),n+1);
+        }});
+    }
+}
+void Panel::routing(){
+    int id=base(),alg=int(get(id));
+    const auto& graph=routes[alg-1];
+    inset(26,158,410,257);
+    button(40,165,108,28,"ALGORITHM >",0,[this]{browsing=true;});
+    text(156,168,(alg<10?"0":"")+std::to_string(alg),21,accent);
+    button(341,165,36,28,"<",0,[=]{step(id,alg>1?alg-1:32);});
+    button(383,165,36,28,">",0,[=]{step(id,alg%32+1);});
+    int x[6],y[6];
+    positions(alg,43,361,376,135,x,y);
     for(int j=0;j<6;j++){
         if(graph.carriers&(1<<j)) line(x[j],y[j],x[j],393,accent,2);
         for(int i=0;i<6;i++) if(graph.input[i]&(1<<j)){
@@ -124,6 +159,7 @@ void Panel::paint(){
     box(733,442,1,92,edge);
     knob(790,491,3,"CHORUS");knob(889,491,4,"REVERB");
     button(953,461,140,51,"FX BYPASS",get(5)?amber:0,[=]{step(5,1-get(5));});
+    if(browsing)gallery();
     box(26,561,1088,133,black);
     auto piano=[this](int x,int w,int h,int pitch,bool sharp){
         gradient(x,567,w,h,key==pitch?accent:sharp?0x090b0d:0xc9c5b9,sharp?0x272c32:paper);

@@ -285,3 +285,5 @@ Run python tests/panel.py with CHROME_BIN and STUDIO pointing to Chromium and th
 After switching to AudioUnit-UI, local check_project.py, panelcheck and mobilecheck passed. These checks do not compile UIKit. On iOS use Edit sound, pinch to zoom, two fingers to pan, one to edit. Check Presets / values and Done, including blend refresh.
 
 MPC SDK 1.2 Zig 0.17.1 built arm32/64, g++ host_sim passed 19/19. Following artwork adjustment regenerated TUI and Q-Links with --assets-dir pointing at the copied assets. preview_ui reported zero problems and strict extracted archive validation passed. Recreate backgrounds with python native/mpc-art.py (Pillow, Liberation Sans Bold). SDK images are simulated.
+
+Native panelcheck selects all 32 tiles on B, verifies A, undo, close and gesture balance. Linux SDK 47/47, viewhost, null playback, desktop preset and native SysEx checks passed. viewhost with gallery argument holds the loaded plug-in for capture (docs/screenshots/Algorithms.png).

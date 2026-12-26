@@ -45,3 +45,5 @@ WP14 skin now distinguishes A and B on MPC with mint and orange rails and keeps 
 WP12/15 Apple GUI link fixes submitted after run 51867302048. CI now retains offscreen UIKit panel captures when simulator probes succeed.
 
 WP16 Teacher now cues the audible change and restores the previous envelope tab. Chromium checks cover transitions through all six lessons and return to engine B.
+
+WP12 native routing browser now supports direct graphical selection from 32 tiles. Shared by desktop and UIKit panel code. Linux VST3 view verified.
