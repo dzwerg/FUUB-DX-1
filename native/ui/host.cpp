@@ -75,7 +75,7 @@ int main(int argc,char** argv){
                 changed=true;
             }
         }
-        if(!changed)return 17;
+        if(!changed&&point!=dice[5])return 17; // Algorithm may repeat.
         click(968,40);
         for(int i=1;i<=138;i++)if(controller->getParamNormalized(i)!=original[i])return 18;
     }

@@ -48,7 +48,7 @@ int main(int argc,char** argv){
             auto seed=p.seed;
             roll(expected,Dice(i),part,4,seed);
             click(dice[i][0],dice[i][1]);
-            if(gestures||notes||p.seed!=seed||expected==states.back())return 32;
+            if(gestures||notes||p.seed!=seed)return 32;
             for(int j=0;j<Controls::count;j++)
                 if(std::abs(p.get(j)-expected[j])>1e-8)return 33;
         }

@@ -1,7 +1,6 @@
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-
 import {dice,roll,rules} from '../engine/random.mjs'
 import {desktopValues,importDesktop} from '../studio/desktop.mjs'
 import {editor} from '../studio/model.mjs'
@@ -26,8 +25,16 @@ for(let i=0;i<100;i++){
     after.forEach((v,k)=>{
       if(!allowed[name].includes(k)) assert.equal(v,start[k],name)
     })
-    if(i===0) console.log('Testing 100 rolls for',name)
+    if(i===99) console.log('PASS 100 rolls for',name)
   }
+}
+
+for(const ratio of [1,1.375]){
+  const values=start.slice()
+  let draw=0
+  rules(3,0,0,(k,v)=>values[k]=v,()=>draw++===1?ratio*1000-1:0)
+  assert.equal(values[24],0)
+  assert.equal(values[25],ratio)
 }
 
 // Force both endpoints, including silent patches and identical layers.

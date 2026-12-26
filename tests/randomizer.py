@@ -36,7 +36,8 @@ with sync_playwright() as pw:
             history.append(before)
             p.tap('[data-dice="'+key+'"]')
             after=state()
-            assert before!=after,(key,width)
+            if key!='algo':  # A uniform draw may repeat the current algorithm.
+                assert before!=after,(key,width)
             for prop in ['mode','split','links']:
                 assert before[prop]==after[prop]
             assert after['links']=={'7':'mix','9':'chorus'}

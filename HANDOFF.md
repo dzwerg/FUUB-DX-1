@@ -8,7 +8,24 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WEB full ranges implemented on work/wp01. node tests/randomizer.mjs --web passed 100 rolls per scope, endpoints, 32 algorithms and short renders at 44100/48000. Publish Pages next, then update generated native and MPC rules. Native generator pending.
+Full-range rules complete on work/wp01. WEB 182a05a published first to
+[Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) via gh-pages 80b67be.
+Pages run 51943954046 succeeded. HTTPS random.mjs matched byte for byte.
+Then regenerated native/random.hpp with node native/generate-random.mjs
+for Panel and MPC. All algorithms may repeat. Silence is valid. Both
+layers use identical independent rules. DSP and host bindings unchanged.
+
+node tests/randomizer.mjs /tmp/panelcheck passed 100 rolls per die,
+FUUB1 endpoints, integer and fractional ratios, 32 algorithm choices,
+12 short renders and 108 JS/C++ comparisons. GCC panelcheck passed.
+tests/mpc-dice.cpp with SDK 0e1866d passed 24 actions, 64 Undo steps,
+protected controls and recall. python tests/randomizer.py passed locally
+on gh-pages with Chromium 156 and 27 Undo steps. Live Chromium was
+blocked by ERR_CERT_AUTHORITY_INVALID. No binary repackaging, device
+tests or Apple CI. Next verification remains local host and hardware
+testing by the owner. Keep PR #2 open.
+
+## Previous randomizer checkpoint
 
 Owner-approved freeze exception implemented. Shared rules in engine/random.mjs
 generate native/random.hpp. Regenerate with node native/generate-random.mjs.

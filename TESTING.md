@@ -391,11 +391,11 @@ No device installation, hardware verification or merge.
 ## Randomizer · Studio
 
 Run `node tests/randomizer.mjs` to verify the generated header, scope isolation,
-FUUB1 validation and 384 offline renders across 44.1/48 kHz. Regenerate after
+FUUB1 validation, 100 rolls per scope, endpoints and 12 short renders across 44.1/48 kHz. Regenerate after
 rule edits with `node native/generate-random.mjs`. Serve the root on 8111 and
 run `python tests/randomizer.py` with Playwright and CHROME_BIN. Chrome 159
 passed the nine dice at 1280, 768 and 320 px with MIDI links, Split and a
-27-step Undo chain. Offline peak ranges were 0.00986–0.03972 for the tested
+27-step Undo chain. Before full-range randomization, offline peak ranges were 0.00986–0.03972 for the tested
 notes. These are sample checks, not a hardware or loudness guarantee.
 
 ## Native dice · Windows and Linux
