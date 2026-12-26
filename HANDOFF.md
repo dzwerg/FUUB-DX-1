@@ -2,6 +2,8 @@
 
 ## 0.4.0 rollout in progress · work/wp01
 
+Windows 51950046528, Linux 51949938830, extracted Web and both MPC ABIs passed. Next verify the new Schwung adapter in AArch64 emulation. Apple awaiting hosted runner.
+
 Win32 test 51949767939 clicked the gap between the two dice. Correct only the test coordinate. Move target confirmed as Schwung ABI v2.
 
 Owner approved full CI including Apple and download packages for the frozen 34da569 sound. Windows and Apple builds started on 03341ef. Linux CI 51949853552 lacked Xlib.h. Install libx11-dev and Xvfb before configuration. No main merge.

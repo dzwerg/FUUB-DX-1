@@ -1,0 +1,21 @@
+{
+  "id":"fuub-dx-1",
+  "name":"FUUB DX-1",
+  "abbrev":"DX1",
+  "author":"FUUB",
+  "version":"0.4.0",
+  "api_version":2,
+  "component_type":"sound_generator",
+  "description":"Dual FM instrument with Everything, Chaos and Undo",
+  "dsp":"dsp.so",
+  "capabilities":{
+    "chainable":true,
+    "midi_in":true,
+    "audio_out":true,
+    "chain_params":[
+      {"key":"everything","name":"Everything","type":"enum","options":["-","Roll"],"access":"write"},
+      {"key":"chaos","name":"Chaos","type":"enum","options":["-","Roll"],"access":"write"},
+      {"key":"undo","name":"Undo","type":"enum","options":["-","Undo"],"access":"write"}
+    ]
+  }
+}

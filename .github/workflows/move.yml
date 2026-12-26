@@ -1,0 +1,28 @@
+name: Move Schwung module
+on:
+  push:
+    branches: [work/wp01]
+    paths: ['move/**', '.github/workflows/move.yml', 'native/*.hpp', 'native/ios/Render.hpp', 'native/generated.inc']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++-aarch64-linux-gnu qemu-user
+          python3 -m venv "$RUNNER_TEMP/zig"
+          source "$RUNNER_TEMP/zig/bin/activate"
+          pip install ziglang==0.17.1
+          bash move/build.sh verified
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Move-Schwung
+          path: verified/*.tar.gz
+          if-no-files-found: error
