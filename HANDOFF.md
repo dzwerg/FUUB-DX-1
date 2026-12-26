@@ -2,6 +2,8 @@
 
 ## WP6 · 0.5.0 delivery · work/wp01 · PR #2
 
+Five outer digests verified from Windows/Linux/Move and both mobile artifacts. Mobile 52016260091 completed successfully, desktop skipped. No retained MPC 0.5.0 or Web 0.5.0 ZIP found locally or in Actions. Package just these two via packages.yml with recorded inner digests. Next check assets, live Studio, local Mac path and draft. Keep other CI results.
+
 Resumed ee40630. Pages a165f51 already deployed by 52016611486 and matches studio/engine. No newer development branch. Windows, Linux and Move runs succeeded at ab86ee7. Next verify HTTPS and archive, locate MPC and mobile artifacts, verify versions and checksums, then refresh draft 498417122 only. Desktop Mac stays local. No merge or publication of binaries.
 
 ## First public release · work/wp01 · PR #2

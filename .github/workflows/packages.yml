@@ -46,6 +46,13 @@ jobs:
           "$RUNNER_TEMP/check"
           "$sdk/.sdk-tools/host_sim" "$project/build/native/fuub-dx-1.so" test --notes 60,64,67
           python native/package-mpc.py "$sdk" "$project" verified
+      - name: Record the verified release ZIP digest before upload
+        run: |
+          set -euo pipefail
+          cd verified
+          files=(*0.5.0*.zip)
+          test "${#files[@]}" -eq 1
+          sha256sum "${files[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ matrix.target }}
