@@ -8,7 +8,7 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WIP work/wp01. Next replace voicing rules with full FUUB1 ranges, test nine scopes and deploy Pages before regenerating native and MPC. No Apple CI.
+WEB full ranges implemented on work/wp01. node tests/randomizer.mjs --web passed 100 rolls per scope, endpoints, 32 algorithms and short renders at 44100/48000. Publish Pages next, then update generated native and MPC rules. Native generator pending.
 
 Owner-approved freeze exception implemented. Shared rules in engine/random.mjs
 generate native/random.hpp. Regenerate with node native/generate-random.mjs.
