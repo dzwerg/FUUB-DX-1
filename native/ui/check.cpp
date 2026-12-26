@@ -34,6 +34,21 @@ int main(int argc,char** argv){
     if(p.get(72)!=31||gestures||notes)return 7;
     click(85,180);click(1050,176);
     if(p.browsing||p.get(72)!=31)return 8;
+    if(p.pianoPitch(70,600)!=49||p.pianoPitch(70,665)!=48||p.pianoPitch(1104,665)!=83)return 22;
+    p.touchKey(1,70,600,true);p.touchKey(2,70,600,true);
+    p.touchKey(3,400,665,true);
+    if(notes!=2)return 23;
+    p.endTouch(1);
+    if(notes!=2)return 24;
+    p.touchKey(2,400,665);
+    if(notes!=1)return 25;
+    p.touchKey(2,10,10);
+    p.endTouch(3);
+    if(notes)return 26;
+    p.touchKey(2,1104,665);
+    if(notes!=1)return 27;
+    p.release();
+    if(notes||p.endTouch(2))return 28;
     if(argc==2){
         if(!std::filesystem::create_directory(argv[1]))return 16;
         ui::Bank bank{argv[1],controls.params};

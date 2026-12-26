@@ -62,6 +62,42 @@ struct Panel:Canvas {
     }
     static constexpr const char* letters="AWSEDFTGYHUJK";
     std::array<bool,128> held{};
+    struct Finger { uintptr_t id=0; int pitch=-1; };
+    std::array<Finger,16> fingers{};
+    static int pianoPitch(int x,int y){
+        if(y<567||y>=688||x<34||x>=1105)return -1;
+        constexpr int whites[]={0,2,4,5,7,9,11};
+        if(y<643&&x>=69){
+            int i=(x-69)/51;
+            if((x-69)%51<31&&i%7!=2&&i%7!=6)return 49+12*(i/7)+whites[i%7];
+        }
+        int i=(x-34)/51;
+        return 48+12*(i/7)+whites[i%7];
+    }
+    bool touchKey(uintptr_t id,int x,int y,bool start=false){
+        if(!id)return false;
+        int pitch=pianoPitch(x,y);
+        Finger* found=nullptr;
+        for(auto& f:fingers)if(f.id==id){found=&f;break;}
+        if(!found&&start&&pitch>=0){
+            for(auto& f:fingers)if(!f.id){found=&f;f.id=id;break;}
+        }
+        if(!found)return false;
+        int old=found->pitch;
+        found->pitch=pitch;
+        if(old>=0&&old!=pitch){
+            bool other=false;
+            for(auto& f:fingers)if(f.pitch==old)other=true;
+            if(!other){held[old]=false;io.note(old,false);}
+        }
+        if(pitch>=0&&!held[pitch]){held[pitch]=true;io.note(pitch,true);}
+        return true;
+    }
+    bool endTouch(uintptr_t id){
+        if(!touchKey(id,-1,-1))return false;
+        for(auto& f:fingers)if(f.id==id)f={};
+        return true;
+    }
     bool typing(int code,bool pressed){
         if(!io.memory||code<'A'||code>'Z')return false;
         auto at=std::strchr(letters,code);
@@ -75,7 +111,8 @@ struct Panel:Canvas {
     }
     void release(){
         up();
-        for(int i=60;i<=72;i++)if(held[i]){
+        fingers={};
+        for(int i=48;i<=83;i++)if(held[i]){
             held[i]=false;io.note(i,false);
         }
     }

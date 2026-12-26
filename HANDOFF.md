@@ -7,68 +7,38 @@ versions. No second agent. See PLAN.md, TESTING.md and native/README.md.
 
 ## Current evidence
 
-- WP00–11 and WP16 implemented. Public Studio at gh-pages d63fc4c verified
-  via HTTPS and tests/studio.py. Full Dual at 16 notes in Windows headless
-  Chrome 159 showed 0 underruns per 20 seconds at 44100 and 48000 after
-  sustained-path optimization. A previous 48 kHz trial recorded 68. Other
-  devices and loads may still underrun. See TESTING.md for limitations.
-- WP12 partial. MSVC x64 and Ubuntu WSL GCC 13.3 passed 47/47 validators,
-  simulated host automation and recall v1–3, MIDI wheel, pedal, bend,
-  Panic, allocation and null playback. Native/Studio comparisons passed
-  64 edited cases and three factory rates. Both desktop targets expose 138
-  patch controls. Standalone is a console and VST3 uses the generic editor.
-- 541ad9a added .fuub exchange. Public files and Studio smoke verified. Windows and Linux passed
-  node tests/desktop.mjs with their FuubStandalone executable argument.
-  Both also passed tests/native-sysex.mjs for DX7 single and 32-slot bank files,
-  exact retention, isolated changes and invalid data.
-  Local Windows Chrome passed tests/studio.py, touch.py and retry.py.
-- WP14 partial. Zig 0.17.1 and SDK 1.2 built both ARM ABIs. Windows simulator
-  lacked getline. WSL host simulation passed 19/19, 139 controls restored,
-  11 touch tabs rendered, SDK strict ZIP validation clean. No Live II tests.
-- WP13/15 partial. Apple CI 51845841753 and 51845945829 found SDK checkout,
-  iOS-only option and linker problems. Fixes and the 138-parameter AUv3
-  tree are in 83e33bc. Run 51846315033 passed Apple Silicon desktop
-  and iOS Simulator builds. AUv2 hit C++17 errors with the Apple SDK.
-  Run 51847478394 passed the extracted macOS desktop package, 47/47,
-  DX7, .fuub, simulated host and null audio. AUv2 compiled with C++23
-  but CMake generated incorrect bundle paths. Fixed in this WIP.
-- Rebuilt Windows and WSL archives with 6d05d49. Both passed post-extract
-  integrity, virtual output and validator 47/47. PR #2 description updated.
-- Added iOS standalone editor with pages for all 138 parameters and a
-  Simulator launch probe on iPhone and iPad. Metadata check passed.
+- WP00–11 and WP16 implemented. Public Studio at gh-pages 430f2bb
+  includes the graphical editor, touch envelopes, routed operators and
+  Teacher with step cues and free-play restore. Chromium tests passed
+  locally. Pages Action succeeded and app.mjs matched. See TESTING.md
+  for earlier full-load measurements and limitations.
+- WP12 shared native panel for 138 parameters with dual engine selectors,
+  gallery, knobs, envelope handles and keyboard. Standalone also has 16
+  FUUB1 file slots and computer keys. Keep --console, --batch and SysEx
+  exchange. Linux 47/47 SDK and loaded VST3 viewhost passed. Window
+  captures in docs/screenshots. Windows Zig cross-build and exports passed
+  before latest touch change. Older MSVC and WSL packages predate GUI.
+- WP13 Apple CI 51868166106 on 867956f passed Mac desktop host tests and
+  AU validation after universal linking and registration fixes. This predates
+  computer keys and the AU Cocoa host capture test. Real DAW still pending.
+- WP14 SDK 1.2 and Zig 0.17.1 built both ARM ABIs. g++ host simulation
+  passed 19/19, 139 controls restored. 11 redesigned touch pages rendered,
+  strict ZIP validation clean. No Live II tests. SDK images are simulated.
+- WP15 UIKit standalone Edit sound and AUv3 use DXViewport. One finger
+  edits, multiple fingers play, pinch or pan above keyboard. Presets /
+  values keeps numeric editing. Touch logic passed native panelcheck,
+  UIKit gesture arbitration still needs device testing. Check Apple CI.
 
-## Next change
+## Next steps
 
-Inspect latest Apple CI on work/wp01. Verify extracted AUv2, auval and
-Simulator launch, editor, state, sample offsets and audio. Then desktop
-MIDI Learn and regression. Dependencies outside Git in ../vst, ../ma,
-../mpcsdk. Never tag or publish unvalidated binaries. Desktop custom editor,
-DAW, physical iPad and MPC tests remain open. Keep issue #1 open.
+1. Inspect latest Apple checks, including Simulator probes and Apple-panels
+   artifacts (older runs use UIKit-panels). Check PNGs for sizing and
+   clipping. CI 51867302048 was superseded by linker fixes in 03f7d4d.
+2. Continue desktop MIDI Learn and regression. Test host automation and
+   state, physical audio, AUv3 host, real iPhone/iPad and MPC when available.
+3. Before any release repeat post-extraction checks with the actual GUI
+   packages. Keep issue #1 open. No untested release, tag or merge.
 
-**GUI resume · work/wp01** — Remote c67df83 supersedes the older partial operator port stashed locally. Latest completed Apple job 160293655214 failed Audio Unit validation. No open run identified. Next add a shared graphical panel bound to the existing 138 controls, starting with desktop and embedded VST3. Preserve versioned state and console exchange. No merge.
-
-**Apple CI follow-up** — Apple Silicon desktop validator 47/47 and both Simulator probes passed on c67df83. AU component not found by auval. Stage explicit plist before signing, check factory export and allow registration time. bash -n native/apple.sh and metadata tests passed. Check the new CI before claiming AU success. Next shared desktop panel.
-
-**GUI WIP** — native/ui panel draws the algorithm, part controls, knobs, envelope, effects and keyboard using the 138-control contract. CMake panelcheck passed 32 layouts, A/B isolation, knob, key and gesture release. Font masks generated by font.py from Liberation Sans Bold, OFL notice in native/ui. Apple run 51865804017 queued. Next attach native windows, test embedded host and capture actual screens. No UI release yet.
-
-**GUI Linux checkpoint · work/wp01** — Linux standalone and loaded VST3 now share an editor with 138 controls. Console remains via --console. Actual Xvfb screenshots in docs/screenshots. See TESTING.md for panelcheck, viewhost, SDK 47/47, hostcheck, null audio, DX7 and preset regressions. Win32 cross-build and exports pass, no Windows GUI claim. Cocoa and AU need Apple validation. No binary release.
-Studio and Teacher now share the FYUB instrument design. Chromium Studio, panel, touch and retry passed locally. Captures in docs/screenshots. Publish tested Studio from this checkpoint, inspect Apple CI, then adapt mobile UI. No hardware evidence from emulation.
-
-## Mobile graphical editor
-Pages 78edb67 published Studio c3d96ac, Actions success and live panel.mjs byte match. Mobile now shares native panel.cpp via DXViewport for Edit sound and the AUv3 UI factory. Check Xcode workflow on this commit before packaging. Test pinch, two-finger pan, automation, note cancellation and state restore in a real host. Previous simulator results predate the change. Desktop Apple GUI run 51866576165 pending.
-
-## MPC artwork
-Rebuilt both ABIs and regenerated all 11 pages with SDK 1.2. SDK renders under docs/screenshots, no device capture. Strict extracted ZIP validation passed. Next diagnose desktop failure in job 160355905635 when logs ready. Earlier AU registration fix passed the auval step on 51865804017, before the GUI. Public Studio Chrome regression passed on 78edb67 with IGNORE_TLS=1 in automation and separate verified curl of panel.mjs.
-
-Apple 51867302048 failed linking x86_64 panel and iOS CoreGraphics. Applied SDK universal settings to panel, added CoreGraphics to both targets and simulator PNG capture. Check next run and UIKit-panels artifact. Local panelcheck, mobilecheck, null playback and project checks passed.
-
-Teacher highlights the changed parameter and ADSR handle and restores free-play envelope selection. Local panel, Studio, retry, touch and scripts/check.sh passed. Publish this checkpoint and monitor 51867618844 for Apple fixes.
-
-## Routing browser checkpoint
-Linux native gallery implemented and photographed from built VST3, 32 selections checked. See TESTING.md. Pages 430f2bb deployed successfully and live app.mjs matches Teacher update. Apple fix run 51867618844 queued when checked. Inspect this and subsequent Apple runs, then test graphical preset workflow and mobile host behavior. No release or merge.
-
-## Standalone memory
-16 slots under home/FYUB DX-1, compatible with Studio desktop export. See native/INSTALL.md. New screenshot in docs/screenshots. Apple pre-GUI run 51865804017 fully passed, GUI link fixes pending in 51867618844 and later builds. Check those runs before claiming Apple GUI compatibility. Desktop plug-in state remains managed by host.
-
-## Computer keys
-Standalone shares Studio letter mapping and highlights held notes. Linux X11 and simulated panel verified, Zig built Windows. Check latest Apple Actions including run 51868166106 (before keyboard changes). Still need mobile UI evidence and real device/host validation.
+Local build dependencies in this workspace are under /tmp/vst, /tmp/ma,
+/tmp/mpcsdk, /tmp/buildtools and /tmp/fbuild. The earlier partial operator
+port stashed before fast-forward to c67df83 was superseded. Do not apply it.

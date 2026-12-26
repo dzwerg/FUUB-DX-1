@@ -89,6 +89,8 @@ au)
     sleep 2
   done
   auval -v aumu Fdx1 Fuub
+  xcrun clang++ -std=c++17 -fobjc-arc native/ui/auhost.mm -framework Cocoa -framework AudioToolbox -framework AudioUnit -o "$root/auhost"
+  "$root/auhost" "$root/AU-panel.png"
   ;;
 mobile)
   command -v xcodegen || brew install xcodegen

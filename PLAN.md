@@ -51,3 +51,5 @@ WP12 native routing browser now supports direct graphical selection from 32 tile
 WP12 standalone panel offers 16 persistent FUUB1 slots with confirmation, validated load and undo. Plug-ins retain host-managed state.
 
 WP12 standalone now plays polyphonic computer keys alongside mouse input. The Linux view was checked using a held three-key chord. macOS and Windows keyboard runtime tests remain open.
+
+WP13 macOS desktop and auval passed on 867956f in CI 51868166106. New AU Cocoa editor probe and WP15 multi-touch handling await Apple validation.

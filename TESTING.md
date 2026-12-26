@@ -291,3 +291,5 @@ Native panelcheck selects all 32 tiles on B, verifies A, undo, close and gesture
 Run panelcheck with a nonexistent temporary directory argument for save confirmation, replacement, load, undo and malformed slot tests. Linux passed and --check-preset reproduced Slot-2.fuub byte for byte. Windows Zig cross-build and VST3 export check passed, Windows runtime pending. Linux SDK 47/47, viewhost, desktop.mjs, native-sysex.mjs and null callback checks passed.
 
 Linux Xvfb standalone --gui-test accepted X11 A D G presses and corresponding releases. Captured the held chord in docs/screenshots/Standalone.png. panelcheck with a temporary bank passed overlapping mouse and typing, repeated key and release tests. SDK validator 47/47, viewhost and Windows cross-build/export checks passed.
+
+Linux panelcheck passed simultaneous touch, shared pitch ownership, slide, cancellation and release. Loaded VST3 and 47 SDK tests passed. CI 51868166106 passed Mac desktop and auval on 867956f. The subsequent native/ui/auhost.mm test opens the extracted component via its Cocoa UI factory and checks rendered accent colors. Await execution before treating this as evidence.

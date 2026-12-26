@@ -9,6 +9,7 @@
 @implementation DXSurface {
     std::unique_ptr<fuub::Controls> _controls;
     std::unique_ptr<fuub::ui::Panel> _panel;
+    UITouch *_editTouch;
     AUParameterTree *_tree;
     AUParameterObserverToken _token;
 }
@@ -42,6 +43,7 @@
         [send](int key,bool on){send(on?0x90:0x80,key,on?100:0);},
         [send](){send(0xb0,120,0);}
     });
+    self.multipleTouchEnabled=YES;
     self.contentMode=UIViewContentModeRedraw;
     return self;
 }
@@ -61,23 +63,40 @@
     CGImageRelease(image);
     CGContextRelease(ctx);
 }
+static uintptr_t fingerID(UITouch *touch) {
+    return reinterpret_cast<uintptr_t>((__bridge void *)touch);
+}
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    CGPoint p=[touches.anyObject locationInView:self];
-    _panel->down(p.x,p.y);
+    for(UITouch *touch in touches){
+        CGPoint p=[touch locationInView:self];
+        if(_panel->touchKey(fingerID(touch),p.x,p.y,true))continue;
+        if(!_editTouch){
+            _editTouch=touch;
+            _panel->down(p.x,p.y);
+        }
+    }
     [self setNeedsDisplay];
 }
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    CGPoint p=[touches.anyObject locationInView:self];
-    if(_panel->move) _panel->move(p.x,p.y);
+    for(UITouch *touch in touches){
+        CGPoint p=[touch locationInView:self];
+        if(_panel->touchKey(fingerID(touch),p.x,p.y))continue;
+        if(touch==_editTouch&&_panel->move)_panel->move(p.x,p.y);
+    }
     [self setNeedsDisplay];
 }
-- (void)finish {
-    _panel->up();
+- (void)finishTouches:(NSSet<UITouch *> *)touches {
+    for(UITouch *touch in touches){
+        _panel->endTouch(fingerID(touch));
+        if(touch==_editTouch){_editTouch=nil;_panel->up();}
+    }
     [self setNeedsDisplay];
 }
-- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event { [self finish]; }
-- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event { [self finish]; }
-- (void)didMoveToWindow { if(!self.window) [self finish]; }
+- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event { [self finishTouches:touches]; }
+- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event { [self finishTouches:touches]; }
+- (void)didMoveToWindow {
+    if(!self.window&&_panel){_editTouch=nil;_panel->release();}
+}
 @end
 
 @implementation DXViewport {
@@ -95,6 +114,15 @@
     self.contentSize=_surface.bounds.size;
     self.maximumZoomScale=2;
     return self;
+}
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gesture {
+    if(gesture==self.panGestureRecognizer||gesture==self.pinchGestureRecognizer){
+        for(NSUInteger i=0;i<gesture.numberOfTouches;i++){
+            CGPoint p=[gesture locationOfTouch:i inView:_surface];
+            if(p.y>=561)return NO;
+        }
+    }
+    return [super gestureRecognizerShouldBegin:gesture];
 }
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scroll { return _surface; }
 - (void)layoutSubviews {

@@ -46,11 +46,11 @@ jobs:
           path: ${{ runner.temp }}/fuub-mac-preview.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Retain simulator panel renders
+      - name: Retain AU and simulator panel renders
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: UIKit-panels
+          name: Apple-panels
           path: ${{ runner.temp }}/*-panel.png
           retention-days: 7
           if-no-files-found: warn
