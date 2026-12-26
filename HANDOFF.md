@@ -1,5 +1,9 @@
 # FYUB DX-1 | Release handoff
 
+## Win32 standalone input follow-up · work/wp01 · PR #2
+
+Owner reports working keys but unresponsive controls plus an extra console after Explorer launch. Next reproduce Windows client hit testing in the extracted 0.4.0 standalone and verify the fix locally. No installation, Apple CI, draft change or merge.
+
 ## WEB follow-up · work/wp01 · PR #2
 
 Owner reports Live II overload with the native plugin, including rapid Single chords. No verified cause for the freeze. Added Studio REC WAV and Export to MPC above the keys. Node capture checks and Chrome 159 download and regression tests passed locally (see TESTING.md). Published 65994ba as gh-pages e359c8a. Chrome passed tests/capture.py on the [live Studio](https://dzwerg.github.io/FUUB-DX-1/studio/). The 0.4.0 draft and DSP are untouched. Next record owner tests for MPC XPM import and real tablets (TESTING.md).
