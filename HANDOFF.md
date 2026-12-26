@@ -8,7 +8,15 @@ Do not install on the owner's devices or publish binary releases.
 
 ## Current task · Randomizer
 
-WEB short-note fix. Weighted operator and amp attack scales retain 0–60 s. node tests/randomizer.mjs --web passed. 14 of 16 C4 notes above -60 dBFS in 200 ms at 48 kHz, previously zero. Publish WEB then regenerate native and MPC.
+WEB short-note fix. Weighted operator and amp attack scales retain 0–60 s. node tests/randomizer.mjs --web passed. 14 of 16 C4 notes above -60 dBFS in 200 ms at 48 kHz, previously zero. WEB 613eac2 deployed via gh-pages adba450, run 51945808267 succeeded.
+Live random.mjs matched byte for byte. Local Chromium AudioWorklet output
+exceeded -60 dBFS on 7 of 8 seeded Everything rolls with fresh notes.
+Then regenerated native/random.hpp. GCC panelcheck, node tests/randomizer.mjs
+/tmp/panelcheck (900 rolls, bounds and 108 comparisons) and MPC SDK host
+dice test passed. No binary packaging or device tests. Next check on
+hardware with new notes after rolling. No Apple CI or merge.
+
+## Previous full-range checkpoint
 
 Full-range rules complete on work/wp01. WEB 182a05a published first to
 [Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) via gh-pages 80b67be.

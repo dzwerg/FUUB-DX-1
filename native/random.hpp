@@ -51,7 +51,12 @@ inline void roll(PlainPatch& values,Dice scope,int active,int selected,uint32_t&
         set(op+3,pick(101)/100.0);
         env=op+4;
       }
-      set(env,pick(60001)/1000.0);
+      // Operator and amp gains multiply during attack. Weight their time
+      // scales toward fast onsets. Scale 15 still draws every millisecond
+      // through 60 s. The filter contour does not multiply the amplitude.
+      const auto scale=i==-1?15:pick(16);
+      const auto shift=15-((scale*scale/15)|0);
+      set(env,(pick(60001)>>shift)/1000.0);
       set(env+1,pick(60001)/1000.0);
       set(env+2,pick(101)/100.0);
       set(env+3,pick(60001)/1000.0);
