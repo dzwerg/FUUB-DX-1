@@ -166,3 +166,4 @@ article h2{color:var(--a);margin-top:24px}
   .fx input{width:100%}
   .fx button{grid-area:auto}
 }
+[data-dice=chaos]{--light:#ff6262;color:var(--light);border-color:currentColor}
