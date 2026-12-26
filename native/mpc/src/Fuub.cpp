@@ -6,7 +6,7 @@
 #include <bitset>
 class Fuub final: public mpc::Plugin {
     fuub::Controls controls;
-    fuub::mpc_audio::Renderer<6> engine{controls.synth};
+    fuub::mpc_audio::Renderer<8> engine{controls.synth};
     // 0..138 keep their original meaning. Touch commands are appended,
     // non-automatable and consumed at the next block boundary.
     static constexpr int first=fuub::Controls::count+1;

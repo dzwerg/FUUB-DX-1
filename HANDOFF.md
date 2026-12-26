@@ -1,5 +1,20 @@
 # FYUB DX-1 | Release handoff
 
+## MPC 0.4.1 performance test build · work/wp01 · PR #2
+
+Baseline cc3c2ff. Only the MPC wrapper and its private renderer changed.
+See [measurements and reproduction](native/mpc/PERFORMANCE.md). SDK 1.2
+strict build and extracted combined ARM32/ARM64 package passed. Desktop
+DSP benchmark 3.28–3.61× faster with release. All six 24-bit reference
+renders byte-identical across desktop and emulated ARM. 96 stress cases,
+ASan/UBSan, dice, Undo and preset tests passed. SDK host had zero failures
+and one ARM64 QEMU timing warning. Test archive fuub-dx-1-0.4.1-mpc.zip
+in /workspace/MPC-Tests, SHA-256 e34e1ba34b317ea26368ca3b18a62b826c92d5182feb72f4b01718fe44d59e66.
+No hardware installation, release replacement or merge. Next owner check
+on Live II with identical presets at 16 Single and 8 Dual, held and
+overlapping releases, target below 70% without dropouts. Keep full rate.
+
+
 ## Win32 standalone input follow-up · work/wp01 · PR #2
 
 Reproduced HTTRANSPARENT on Engine B in the original ZIP. Standalone now uses normal Windows hit testing and releases only a private GUI console. Local test ZIP and extracted folder in ../../outputs/Windows-Fix, including the unchanged released VST3. See TESTING.md for checks. No installation, Apple CI, draft change or merge. Next owner check on the reported desktop, including normal audio and scaled mouse gestures. Keep the 0.4.0 draft separate.
@@ -170,8 +185,3 @@ predates these changes and is excluded from the randomizer delivery.
   and [native build instructions](native/README.md). Local Windows workspace
   dependencies live outside Git under ../vst, ../ma and ../mpcsdk.
   Do not apply the superseded local stash from before 21abb01.
-
-## MPC performance · work/wp01 · baseline cc3c2ff
-Next: benchmark Single 16 and Dual 8 with releases against the unchanged shared renderer, then isolate MPC optimizations. Hardware verification remains with owner.
-
-MPC 0.4.1 candidate · work/wp01. First block renderer and differential test in tests/mpc-performance.cpp. SDK strict build passed for both ABIs. g++ -O2 -Inative tests/mpc-performance.cpp on x86-64 showed 107.6 to 46.8 ms Single default and 146.3 to 83.9 ms Dual moving per second, including release. Next check moving-filter reuse, ARM codegen, full routing and packaging. No device results yet.

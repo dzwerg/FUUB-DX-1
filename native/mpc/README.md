@@ -1,4 +1,4 @@
-# FUUB DX-1 · MPC instrument preview 0.4.0
+# FUUB DX-1 · MPC instrument preview 0.4.1
 
 This experimental build contains both ARM32 and ARM64. Keep them together.
 Use MPC OS 3.10.1 or later and enable Enhancements and External Plugin Support
@@ -25,6 +25,6 @@ restores one roll at a time (up to 64 until reset). Commands run on the
 next processing block and do not change Volume, Mode, Split or Q-Links.
 Use the supplied skins together with these two binaries.
 
-Validated with the SDK and desktop host simulation only. Test note release,
+Validated with the SDK host on desktop and under ARM emulation. Test note release,
 Panic, state recall and increasing chord sizes on the actual device before
 relying on a project. No Live II performance limit has been measured.

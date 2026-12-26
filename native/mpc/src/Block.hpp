@@ -26,10 +26,55 @@ inline const Sines sine;
 template<int StageId> class Renderer {
     Synth& source;
     struct Work {
-        double gain[6][block], increment[6], signal[block];
+        double gain[6][block], pitch[6], signal[block];
     } work;
 
-    static void envelope(double* out,const Curve& e,double level,double t,double off,int count){
+    // Per-block memoization only. Each voice retains its own filter history.
+    struct Sweep {
+        const Layer* key{};
+        double age{},release{},g[block];
+        int length{};
+        const double* coefficients(const Layer& v,double t,double off,int count){
+            const auto& p=v.patch;
+            if(key&&age==t&&release==off&&length>=count&&key->speed==v.speed
+               &&key->patch.lowPass==p.lowPass&&key->patch.depth==p.depth
+               &&key->patch.amount==p.amount&&key->contour.a==v.contour.a
+               &&key->contour.d==v.contour.d&&key->contour.s==v.contour.s
+               &&key->contour.r==v.contour.r) return g;
+            key=&v;
+            age=t;
+            release=off;
+            length=count;
+            for(int j=0;j<count;++j){
+                const double oct=p.depth*v.contour.at(t+j,off)+p.amount*std::sin(v.speed*(t+j));
+                g[j]=v.tune(p.lowPass*std::exp2(std::clamp(oct,-12.,12.)));
+            }
+            return g;
+        }
+    } sweep[2];
+
+    static void envelope(double* out,const Curve& e,double level,double t,double off,int count,bool exact=false){
+        if(StageId>=8&&!exact){
+            if(off>=0){
+                const double start=level*e.at(off,-1);
+                const double inv=e.r?1/e.r:0;
+                const int end=int(std::clamp(e.r-(t-off),0.,double(count)));
+                for(int j=0;j<end;++j) out[j]=start*(1-(t+j-off)*inv);
+                std::fill(out+end,out+count,0.);
+                return;
+            }
+            int j=0;
+            if(t<e.a){
+                const double slope=level/e.a;
+                for(;j<count&&t+j<e.a;++j) out[j]=(t+j)*slope;
+            }
+            if(j<count&&t+j<e.a+e.d){
+                const double slope=(e.s-1)/e.d;
+                for(;j<count&&t+j<e.a+e.d;++j) out[j]=level*(1+slope*(t+j-e.a));
+            }
+            std::fill(out+j,out+count,level*e.s);
+            return;
+        }
         if(off>=0){
             const double start=e.at(off,-1);
             for(int j=0;j<count;++j){
@@ -56,7 +101,7 @@ template<int StageId> class Renderer {
         const double angle=v.phase[i]+tau*mod;
         const bool recursive=i>=r.from&&i<=r.to;
         v.value[i]=w.gain[i][j]*((StageId>=5&&!recursive)?sine(angle):std::sin(angle));
-        v.phase[i]+=w.increment[i];
+        v.phase[i]+=v.step[i]*w.pitch[i];
         if(v.phase[i]>=tau)
             v.phase[i]=v.phase[i]<2*tau?v.phase[i]-tau:std::fmod(v.phase[i],tau);
         if constexpr(i>0) op<Algorithm,i-1>(v,w,j,feedback);
@@ -78,7 +123,7 @@ template<int StageId> class Renderer {
         kernels[v.patch.algorithm](v,w,count);
     }
 
-    void render(Layer& v,float* out,int count,double t,double off,double gain){
+    void render(int part,Layer& v,float* out,int count,double t,double off,double gain){
         if(off>=0){
             const double end=StageId>=2?std::min(v.tail,v.amp.r):v.tail;
             if(t-off>=end) return;
@@ -90,8 +135,9 @@ template<int StageId> class Renderer {
         }
         const Patch& p=v.patch;
         for(int i=0;i<6;++i){
-            envelope(work.gain[i],v.ops[i],p.op[i].level,t,off,count);
-            work.increment[i]=v.step[i]*(p.op[i].fixed?1:bendRatio);
+            const auto& route=routes[p.algorithm];
+            envelope(work.gain[i],v.ops[i],p.op[i].level,t,off,count,i>=route.from&&i<=route.to);
+            work.pitch[i]=(p.op[i].fixed?1:bendRatio);
         }
         if constexpr(StageId>=4) dispatch(v,work,count,std::make_index_sequence<32>{});
         else operators<-1>(v,work,count);
@@ -110,14 +156,20 @@ template<int StageId> class Renderer {
             f.s2=2*low-f.s2;
             return high?x-k*band-low:low;
         };
+        const double* coeff=StageId>=7&&v.l&&(p.depth||p.amount)
+            ?sweep[part].coefficients(v,t,off,count):nullptr;
         for(int j=0;j<count;++j){
             double x=work.signal[j];
             if(p.vintage) x=std::floor(x*2047+.5)/2047;
             if(v.h) x=filter(v.hp,x,v.h,k,hi,true);
             if(v.l){
                 if(p.depth||p.amount){
-                    const double oct=p.depth*v.contour.at(t+j,off)+p.amount*std::sin(v.speed*(t+j));
-                    const double g=v.tune(p.lowPass*std::exp2(std::clamp(oct,-12.,12.)));
+                    double g;
+                    if constexpr(StageId>=7) g=coeff[j];
+                    else{
+                        const double oct=p.depth*v.contour.at(t+j,off)+p.amount*std::sin(v.speed*(t+j));
+                        g=v.tune(p.lowPass*std::exp2(std::clamp(oct,-12.,12.)));
+                    }
                     x=v.lp.process(x,g,damping);
                     if(p.steep) x=v.extra.process(x,g,k);
                 }else{
@@ -195,13 +247,14 @@ public:
     void bend(double semitones){bendRatio=std::exp2(std::clamp(semitones,-24.,24.)/12);}
     // Caller splits at MIDI events and at block samples.
     void process(float* out,int count){
+        sweep[0].key=sweep[1].key=nullptr;
         std::fill_n(out,count,0.f);
         for(auto& n:notes) if(n.serial){
             const double t=double(n.samples);
             const double gain=n.velocity*(.75+.25*n.pressure)/32;
             for(int i=0;i<2;++i) if(n.mask&(1<<i)){
                 const double weight=n.mask==3?2*(i?source.blend:1-source.blend):1;
-                render(n.layer[i],out,count,t,n.off,gain*weight);
+                render(i,n.layer[i],out,count,t,n.off,gain*weight);
             }
             n.samples+=count;
             if(n.off>=0&&double(n.samples)-n.off>n.tail) remove(n);

@@ -1,3 +1,6 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include "mpc/src/Block.hpp"
 #include <cassert>
 #include <chrono>
@@ -75,6 +78,8 @@ int main(){
         bench<4>(n,scenario,ref);
         bench<5>(n,scenario,ref);
         bench<6>(n,scenario,ref);
+        bench<7>(n,scenario,ref);
+        bench<8>(n,scenario,ref);
 #endif
     }
 }
