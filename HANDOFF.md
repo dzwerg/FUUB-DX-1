@@ -6,6 +6,15 @@ the remote head, issue #1 and PR #2 before continuing. No parallel agents.
 Keep the original first-sound.html, DSP, preset and MIDI contracts intact.
 Do not install on the owner's devices or publish binary releases.
 
+## Current task · Randomizer
+
+Owner approved the nine scoped dice as the only exception to feature
+freeze. First implement the shared rules, Studio buttons, full Undo and
+scope/audio tests. Publish the tested Studio changes first. Then integrate
+the same rules in the existing native panel and MPC, test locally and
+update packages. No Apple CI. Use [skip ci] on work/wp01 pushes, including
+changes under native/ui. No merge.
+
 ## Evidence
 
 - Web is the primary target for 31 December. Public [Studio](https://dzwerg.github.io/FUUB-DX-1/studio/)
