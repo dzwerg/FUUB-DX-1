@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+import {editor} from '../studio/model.mjs'
+import {instrument} from '../engine/instrument.mjs'
+const e=editor(), initial=e.parts
+e.edit('A',p=>p.operators[3].frequency=6)
+assert.equal(e.parts.B,initial.B)
+assert.equal(e.parts.A.operators[3].frequency,6)
+e.copy('A')
+assert.deepEqual(e.parts.A,e.parts.B)
+e.undo()
+assert.equal(e.parts.B,initial.B)
+assert.throws(()=>e.edit('B',p=>p.feedback=2))
+e.undo()
+assert.equal(e.parts,initial)
+const synth=instrument(initial.A,initial.B,48000)
+synth.configure('Dual')
+synth.on(60)
+const a=new Float32Array(512), b=new Float32Array(512)
+synth.blend(0)
+synth.render(a)
+synth.blend(1)
+synth.render(b)
+const ref=instrument(initial.B,initial.A,48000)
+ref.on(60)
+ref.render(a)
+ref.render(a)
+assert.deepEqual(b,a.map(x=>2*x))
+console.log('PASS isolated edits, copy, undo and held blend')

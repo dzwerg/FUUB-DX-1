@@ -1,0 +1,13 @@
+FYUB DX-1 | Web 0.4.0 · Studio 003 und Classic 002
+https://dzwerg.github.io/FUUB-DX-1/studio/
+
+Alles entpacken. Im Ordner FYUB-Web mit Python 3 den lokalen Server starten.
+Windows — py -3 -m http.server 8111 --bind 127.0.0.1
+macOS/Linux — python3 -m http.server 8111 --bind 127.0.0.1
+
+Studio im Browser unter http://127.0.0.1:8111/studio/ öffnen.
+Classic läuft unter http://127.0.0.1:8111/
+Start audio drücken, dann A D G spielen. Esc beendet alle Töne.
+Mit Strg+C im Terminal den Server stoppen. Die HTML-Datei allein reicht für Studio nicht aus.
+Die lokalen Speicherplätze sind an Browser und Webadresse gebunden.
+Vor einem Wechsel wichtige Klänge als .fuub exportieren. DX7-Originale separat aufheben.

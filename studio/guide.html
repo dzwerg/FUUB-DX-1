@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FYUB DX-1 · Player guide</title>
+<link rel="stylesheet" href="panel.css">
+<main><article>
+<a href="./">← Open Studio</a>
+<div class="brand"><i></i><h1>FYUB DX-1</h1><strong>DATENZWERGS<br>EDELSCHROTT</strong></div>
+<p>Studio 003 · Browser release candidate</p>
+<h2>Play your first chord</h2>
+<p>Start at low volume. Tap Start audio and hold A, D and G together.
+On a touch screen use the white keys. W, E, T, Y and U play the black keys.
+When editing a number, leave the input before playing computer keys.
+Escape or Panic clears all voices and effects. After a call or tab change,
+tap Resume audio. If the worklet fails, reload or try the
+<a href="../">classic preview</a> with live FM depth.</p>
+<h2>Record WAV</h2>
+<p>Above the keyboard choose REC WAV, play and let the last note fade.
+Stop WAV downloads a 16-bit mono WAV at the browser audio rate, including
+effects. Only the instrument is recorded. Keep the tab open. Recording
+stops automatically after ten minutes or 32 Mi samples, whichever comes first.</p>
+<h2>Export to MPC</h2>
+<p>Choose Export to MPC above the keyboard. Studio samples the current
+patch locally, including mode, split, blend and enabled effects. You can
+keep editing while the export runs. Extract the ZIP and copy the whole
+folder to your MPC storage. Open the .xpm Keygroup in the MPC Browser.
+Keep all WAV files beside it. The DX-1 plug-in is not required.</p>
+<p>Each mono 44.1 kHz PCM16 sample covers up to three adjacent notes
+without crossing a split. One full-velocity layer captures four seconds
+of hold and two seconds of release including a short fade. Levels are
+scaled together. Long envelopes and echoes can end early. Playback uses
+finite samples without sustain loops. Save a separate preset for editing.
+Loading on physical MPC hardware still needs confirmation.</p>
+<h2>Learn FM in six steps</h2>
+<p>Choose Teacher. The gold outline marks the control changed by each step. Start with one sine carrier and play the same key after each change. Previous and Next reset the lesson sound so you can compare. Try changing a value yourself. Return to free play restores your parts, selection, effects and part edit history.</p>
+<h2>Roll a sound</h2>
+<p>In free play, tap the die beside Engine A or B to change just that part.
+Everything also changes the blend and both effects. OP changes the selected
+operator in the graph and All OP changes all six in the selected engine.
+Algo changes the routing alone. Filter includes its envelope. LFO changes rate
+and depth. FX turns bypass off and sets both effects. Play a new note to hear
+patch edits. Each roll takes one Undo, including any blend and effect changes.
+Single always plays A, even when you edit B.</p>
+<h2>Shape a sound</h2>
+<p>Choose Browse to compare all 32 diagrams. Colored operators feed the output. The dot shows where feedback starts. Pick a diagram, select an operator and drag a dial up or right to increase its value. Hold Shift for finer adjustments. Drag the envelope handles or edit the numbers below the graph. Use OP ENV, VCA and Filter to switch envelopes.</p>
+<p>Single plays A. Dual layers A and B. Hold a note and move Blend to
+hear each part. Split sends notes below Split MIDI to A and the rest to B.
+The screen keyboard spans MIDI 60 through 72. Choose Engine A or Engine B
+to edit the next note. Copy replaces the other part. Undo restores the
+previous part edit, including a copy. Performance settings are separate.</p>
+<p>Select algorithm 5 and OP 2. Its arrow points to OP 1. Change OP 2
+level from zero to 0.3 and play again to hear added harmonics. An operator
+marked OUTPUT contributes directly to the mix. Ratio tracks the key,
+fixed uses Hz. Feedback returns the source signal one sample later.
+Attack, decay and release use seconds. Sustain is a level.</p>
+<p>Zero bypasses either cutoff. Pick 12 or 24 dB/oct for the low-pass.
+Envelope and LFO depths move its cutoff in octaves. The VCA shapes the
+whole voice. Its release cannot outlast all six operators. Vintage rounds
+samples to reduced resolution. Chorus thickens the sound and Reverb adds
+a room tail. Bypass clears both delay buffers.</p>
+<h2>Keep and exchange patches</h2>
+<p>Save replaces the chosen browser slot with both parts, mode, split,
+blend, effects and learned controls. Clearing site data removes these slots.
+Enable MIDI after starting audio. Select a Learn target, tap Learn CC and
+move a controller. CC64 sustains. Pitch bend spans two semitones each way.
+All input channels share the pedal and bend.</p>
+<p>Use Export .fuub to move both parts and effects into the desktop
+standalone. In the console type <code>load "FUUB-DX-1.fuub"</code> from
+the file’s directory. To go back, save in the console, select the preset
+in Studio and choose Load both parts. Studio rounds blend and effect levels
+to whole percentages and keeps the active tuning per operator. The inactive
+ratio or Hz value resets on export. Controller links and original DX7 bytes
+are not in this format. Keep a local slot and the original .syx file.</p>
+<p>Open a DX7 single or 32-voice bank file, pick a voice and choose Use in
+active part. Export bank replaces the selected slot in a loaded bank.
+Without a bank it repeats the current voice. Keep original files. Tuning,
+levels and envelopes are approximations. Legacy files cannot retain the
+second part, hybrid path, effects or mappings. Keyboard scaling, detune,
+pitch envelope and DX LFO are not modeled. Imported parts preserve untouched fields and original names. Local slots retain the selected voice, not an entire source bank. Reload the original bank before replacing a slot.</p>
+<h2>Release notes and measured limits</h2>
+<p>003 adds an original six-operator engine, 32 routes, two editable parts,
+hybrid processing, effects, local memory and MIDI. The allocator permits
+32 Single or Split notes or 16 Dual notes. The oldest note yields first.
+In ten-second Linux headless Chrome 159 trials the first observed audio
+underruns occurred at four Dual notes at 44.1 kHz. At 48 kHz none were
+reported through 16 Dual notes in that first run. A repeat with optimized DSP reported underruns at 16 Dual notes at both rates. Virtual output latency was about 35 ms.
+With the sustained-render update, a 20-second Windows headless Chrome 159
+repeat at 16 Dual notes reported zero underruns at each rate.
+Reduce held notes if sound breaks up. Device results vary.</p>
+<p>Physical iPad Chrome, MIDI devices and native plug-ins remain unverified.
+This independent model makes no claim of hardware equivalence.</p>
+</article></main></html>

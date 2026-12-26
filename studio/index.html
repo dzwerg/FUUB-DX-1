@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FYUB DX-1 · Studio</title>
+<link rel="stylesheet" href="panel.css">
+<main>
+<header><div class="brand"><i></i><h1>FYUB DX-1</h1><strong>DATENZWERGS<br>EDELSCHROTT</strong></div><div class="vent"></div>
+<button id="lesson">Teacher</button><button id="start" disabled>Start audio</button><button id="panic">Panic</button><output id="status">Loading engine…</output></header>
+<section id="steps" hidden><div class="bar"><button id="back">Previous</button><strong id="step"></strong><button id="next">Next</button></div><p id="hint"></p></section>
+<section class="bar transport">
+<span class="pair"><button id="A">Engine A</button><button data-dice="A" title="Random A" aria-label="Random A"></button></span><span class="pair"><button id="B">Engine B</button><button data-dice="B" title="Random B" aria-label="Random B"></button></span>
+<label>Mode<select id="mode"><option>Dual</option><option>Single</option><option>Split</option></select></label>
+<label>Split MIDI<input id="split" type="number" min="0" max="127" value="66"></label>
+<label>Blend A → B<input id="mix" type="range" value="50"></label>
+<span class="pair"><button data-dice="everything" title="Random Everything" aria-label="Random Everything"></button><button data-dice="chaos" title="Random Chaos" aria-label="Random Chaos"></button></span>
+<button id="copy"></button><button id="undo">Undo</button>
+</section>
+<div class="rack">
+<section class="routing"><h2><label>Algorithm <select id="algo"></select></label><button data-dice="algo" title="Random Algo" aria-label="Random Algo">Algo</button><button id="browse" aria-haspopup="dialog">Browse</button></h2>
+<dialog id="gallery" aria-labelledby="galleryTitle"><h2><span id="galleryTitle"></span><button id="dismiss">Close</button></h2>
+<div id="tiles"></div><p>Colored blocks feed the output. A dot marks the feedback source.</p></dialog>
+<div id="graph"></div><small id="feedback"></small></section>
+<section class="operator"><h2><span id="title"></span><span class="pair"><button data-dice="op" title="Random OP" aria-label="Random OP">OP</button><button data-dice="all" title="Random All OP" aria-label="Random All OP">All OP</button></span><span class="tabs"><button data-env="op">OP ENV</button><button data-env="amp">VCA</button><button data-env="contour">Filter</button></span></h2>
+<div class="scope"><div id="plot"></div><div id="op"></div><div id="env" hidden></div></div></section>
+</div>
+<section class="lower"><div class="tones"><div id="filter"></div><div class="diceRow"><button data-dice="filter" title="Random Filter" aria-label="Random Filter">Filter</button><button data-dice="lfo" title="Random LFO" aria-label="Random LFO">LFO</button></div></div><div class="fx"><label>Chorus<input id="chorus" type="range" value="0"></label><label>Reverb<input id="reverb" type="range" value="0"></label><button id="bypass" aria-pressed="false">FX bypass</button><button data-dice="fx" title="Random FX" aria-label="Random FX">FX</button></div></section>
+<section class="memory"><details><summary>Patch memory · MIDI · DX7 files · Standalone</summary>
+<div class="bar"><label>Local slot<select id="slot"></select></label><button id="save">Save</button><button id="load">Load</button>
+<button id="midi">Enable MIDI</button><label>Learn target<select id="target"><option value="mix">Blend</option><option value="chorus">Chorus</option><option value="reverb">Reverb</option></select></label><button id="learn">Learn CC</button></div>
+<div class="bar"><label>DX7 file<input type="file" id="file" accept=".syx"></label><label>Voice<select id="voice"></select></label><button id="import">Use in active part</button><button id="export">Export part</button><button id="bank">Export bank</button></div>
+<div class="bar"><label>Standalone preset<input type="file" id="desktop" accept=".fuub"></label>
+<button id="openDesktop">Load both parts</button><button id="saveDesktop">Export .fuub</button></div>
+<p>Standalone files exchange both parts, routing and effects. Keep DX7 originals and MIDI mappings separately.</p>
+<p>Import approximates tuning, levels and envelopes. Export omits hybrid controls, effects, Dual and Split. Bank export replaces the selected slot with the active part. Empty banks use copies of that part.</p><output id="message"></output></details></section>
+<footer><button id="rec" aria-pressed="false" title="Record the synth output to WAV">REC WAV</button>
+<button id="mpc" title="Download the current sound as an MPC Keygroup and WAV samples">Export to MPC</button>
+<output id="capture"></output><button id="toggle">Hide keys</button> <small>Play · A W S E D F T G Y H U J K · Esc silences all</small>
+<div id="keys"></div></footer>
+<p><a href="guide.html">Player guide &amp; release notes</a> · Start at low volume. Dual blend acts immediately. Patch edits apply on the next note. Single plays A. Split plays B from the split key upward.</p>
+</main><script type="module" src="app.mjs"></script>
+</html>

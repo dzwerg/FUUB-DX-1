@@ -1,0 +1,53 @@
+name: Web and MPC packages
+on:
+  push:
+    branches: [work/wp01]
+    paths: ['.github/workflows/packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Web, MPC]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate published Studio and extracted ZIP
+        if: matrix.target == 'Web'
+        run: |
+          git fetch --depth 1 origin gh-pages:refs/remotes/origin/gh-pages
+          python3 -m venv "$RUNNER_TEMP/web"
+          source "$RUNNER_TEMP/web/bin/activate"
+          pip install playwright
+          export CHROME_BIN="$(command -v google-chrome)"
+          node tests/randomizer.mjs --web
+          node tests/musical-random.mjs
+          python scripts/package-web.py verified
+      - name: Build and verify MPC ARM32 and ARM64
+        if: matrix.target == 'MPC'
+        run: |
+          sdk="$RUNNER_TEMP/sdk"
+          git init -q "$sdk"
+          git -C "$sdk" fetch -q --depth=1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+          git -C "$sdk" checkout --detach FETCH_HEAD
+          python3 -m venv "$RUNNER_TEMP/mpc"
+          source "$RUNNER_TEMP/mpc/bin/activate"
+          pip install pillow ziglang==0.17.1
+          export ZIG="$(command -v python)"
+          sh native/build-mpc.sh "$sdk" | tee "$RUNNER_TEMP/build.log"
+          project="$(sed -n 's/^Build directory //p' "$RUNNER_TEMP/build.log" | head -1)/Fuub"
+          g++ -std=c++17 -Inative -I"$sdk/framework" tests/mpc-dice.cpp -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
+          "$sdk/.sdk-tools/host_sim" "$project/build/native/fuub-dx-1.so" test --notes 60,64,67
+          python native/package-mpc.py "$sdk" "$project" verified
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.target }}
+          path: verified/*.zip
+          if-no-files-found: error

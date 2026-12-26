@@ -1,0 +1,15 @@
+{
+  "name":"FUUB DX-1",
+  "manufacturer":"FUUB",
+  "version":"0.4.1",
+  "sdk-version":"1.2",
+  "format":"vst2",
+  "kind":"instrument",
+  "uid":"FbD1",
+  "numInputs":0,
+  "numOutputs":2,
+  "category":"Synth",
+  "file32":"VST/fuub-arm32.so",
+  "file64":"VST/fuub-arm64.so",
+  "description":"Two editable six-operator FM parts, hybrid filters, chorus and reverb."
+}

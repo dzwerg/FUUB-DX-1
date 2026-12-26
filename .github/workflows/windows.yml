@@ -1,0 +1,71 @@
+name: Windows instrument checks
+on:
+  push:
+    branches: [work/wp01]
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'native/CMakeLists.txt'
+      - 'native/*.cpp'
+      - 'native/*.hpp'
+      - 'native/generated.inc'
+      - 'native/ui/*.hpp'
+      - 'native/ui/*.cpp'
+      - 'native/ui/glyphs.inc'
+      - 'native/package.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Fetch pinned dependencies
+        shell: bash
+        run: |
+          set -eu
+          git init -q vst
+          git -C vst remote add origin https://github.com/steinbergmedia/vst3sdk.git
+          git -C vst fetch --depth=1 origin 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+          git -C vst checkout --detach FETCH_HEAD
+          git -C vst submodule update --init --depth=1 base cmake pluginterfaces public.sdk
+          mkdir ma
+          for f in miniaudio.h LICENSE; do
+            curl -fsSL "https://raw.githubusercontent.com/mackron/miniaudio/0.11.23/$f" -o "ma/$f"
+          done
+      - name: Build and verify MSVC x64
+        shell: bash
+        run: |
+          set -eu
+          cmake -S native -B build -G "Visual Studio 17 2022" -A x64 \
+            -DVST3_SDK="$(cygpath -am vst)" -DMINIAUDIO_DIR="$(cygpath -am ma)" -DSMTG_CREATE_PLUGIN_LINK=OFF
+          cmake --build build --config Release --target Fuub FuubStandalone hostcheck compare allocation midicheck mobilecheck panelcheck portraitcheck wincheck
+          for test in allocation midicheck mobilecheck portraitcheck hostcheck; do build/Release/$test.exe; done
+          build/Release/panelcheck.exe test-bank
+          build/Release/wincheck.exe Windows.bmp
+          node tests/randomizer.mjs build/Release/panelcheck.exe
+          node native/compare.mjs build/Release/compare.exe
+          node tests/desktop.mjs build/Release/FuubStandalone.exe
+          node tests/native-sysex.mjs build/Release/FuubStandalone.exe
+          python native/package.py build vst ma verified
+      - name: Check both dice in the extracted VST3
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64
+          cl /std:c++17 /EHsc /MD /O2 /DNDEBUG /Ivst tests\winview.cpp /Fobuild\winview.obj /Febuild\winview.exe /link /LIBPATH:build\lib\Release sdk.lib sdk_hosting.lib sdk_common.lib base.lib pluginterfaces.lib user32.lib ole32.lib || exit /b 1
+          tar -xf verified\FUUB-DX-1-0.4.0-preview-windows-x64.zip -C verified || exit /b 1
+          build\winview.exe "%CD%\verified\FUUB-DX-1-0.4.0-preview-windows-x64\Fuub.vst3\Contents\x86_64-win\Fuub.vst3"
+      - name: Retain Windows test capture
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Win32-panel
+          path: Windows.bmp
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain verified Windows package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Windows-x64
+          path: verified/*.zip
+          if-no-files-found: error

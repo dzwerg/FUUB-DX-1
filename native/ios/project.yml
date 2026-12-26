@@ -1,0 +1,65 @@
+name: FuubMobile
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_ENABLE_OBJC_ARC: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CURRENT_PROJECT_VERSION: 2
+    MARKETING_VERSION: 0.4.0
+targets:
+  FuubMobile:
+    type: application
+    platform: iOS
+    sources: [App.mm, Unit.mm, Surface.mm, ../ui/panel.cpp]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.dzwerg.fuubmobile
+    info:
+      path: App.plist
+      properties:
+        CFBundleDisplayName: i-DX1
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+    dependencies:
+      - target: FuubInstrument
+        embed: true
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: CoreGraphics.framework
+      - sdk: UIKit.framework
+  FuubInstrument:
+    type: app-extension
+    platform: iOS
+    sources: [Unit.mm, Surface.mm, ../ui/panel.cpp]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.dzwerg.fuubmobile.instrument
+      APPLICATION_EXTENSION_API_ONLY: YES
+    dependencies:
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: CoreGraphics.framework
+      - sdk: UIKit.framework
+    info:
+      path: Extension.plist
+      properties:
+        CFBundleDisplayName: FYUB DX-1
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.AudioUnit-UI
+          NSExtensionPrincipalClass: FuubFactory
+          NSExtensionAttributes:
+            AudioComponents:
+              - name: "FUUB: i-DX1"
+                description: Dual FM instrument
+                manufacturer: Fuub
+                subtype: Fdx1
+                type: aumu
+                version: 1024
+                sandboxSafe: true
+                tags: [Synthesizer]

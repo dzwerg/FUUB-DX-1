@@ -1,0 +1,485 @@
+import {gallery,graph,contour,dial} from './panel.mjs'
+import {roll} from '../engine/random.mjs'
+import {importDesktop,exportDesktop,desktopValues} from './desktop.mjs'
+import {lessons} from "./lessons.mjs"
+import {decode,encode,toPart,fromPart} from "../engine/sysex.mjs"
+import {restore} from "./storage.mjs"
+import {midiInput} from "./midi.mjs"
+import {pcm,wavHeader} from './wav.mjs'
+import {editor} from './model.mjs'
+import {route} from '../engine/routes.mjs'
+const $=id=>document.getElementById(id)
+let model=editor(), free=null, lesson=0
+let envType='op'
+let part='A', index=0, ctx, node
+const send=(...args)=>node?.port.postMessage(args)
+const status=text=>$('status').textContent=text
+function sync(){
+  syncFX()
+  for(const key of ['A','B']) send('part',key,model.parts[key])
+  if($('split').value && $('split').checkValidity()) send('mode',$('mode').value,+$('split').value)
+  send('blend',$('mix').value/100)
+}
+function update(change){
+  model.edit(part,change)
+  draw()
+}
+function field(group,name,path,options){
+  const label=document.createElement('label')
+  label.textContent=name
+  const select=typeof options[0]==='string'
+  const el=document.createElement(select?'select':'input')
+  if(select) for(const item of options) el.add(new Option(item,item))
+  else {
+    el.type='number'
+    ;[el.min,el.max,el.step]=options
+  }
+  const key=path.at(-1)
+  const parent=p=>path.slice(0,-1).reduce((a,k)=>a[k],p)
+  el.value=parent(model.parts[part])[key]
+  el.onchange=()=>{
+    if(!select && (el.value==='' || el.validity.rangeUnderflow || el.validity.rangeOverflow)) return draw()
+    model.edit(part,p=>{
+      const obj=parent(p)
+      obj[key]=select && key!=='slope'?el.value:+el.value
+      if(key==='mode') obj.frequency=obj.mode==='fixed'?440:1
+    })
+    if(key==="mode") draw()
+    else {
+      $("undo").disabled=false
+      send("part",part,model.parts[part])
+    }
+  }
+  label.append(el)
+  label.dataset.key=key
+  if(!select&&!['attack','decay','sustain','release'].includes(key))dial(label,el)
+  if(['attack','decay','sustain','release'].includes(key))el.step='any'
+  $(group).append(label)
+}
+function draw(){
+  const p=model.parts[part], op=p.operators[index], r=route(p.algorithm)
+  for(const id of ['op','graph','filter','env']) $(id).replaceChildren()
+  for(const id of ['A','B']) $(id).setAttribute('aria-pressed',id===part)
+  $('copy').textContent=part==='A'?'Copy A → B':'Copy B → A'
+  $('undo').disabled=!model.canUndo
+  $('algo').value=p.algorithm
+  $('feedback').textContent='Feedback · OP'+r.from+' → OP'+r.to
+  document.documentElement.dataset.part=part
+  graph(r,index,i=>{index=i;envType='op';draw()})
+  $('title').textContent='Part '+part+' / Operator '+(index+1)
+  const adsr=[['Attack s','attack',[0,60,.01]],['Decay s','decay',[0,60,.01]],['Sustain','sustain',[0,1,.01]],['Release s','release',[0,60,.01]]]
+  for(const [name,key,range] of [['Tuning','mode',['ratio','fixed']],
+    [op.mode==='ratio'?'Ratio':'Fixed Hz','frequency',[.001,op.mode==='ratio'?64:20000,.001]],
+    ['Level','level',[0,1,.01]],...adsr]) field('op',name,['operators',index,key],range)
+  field('op','Feedback',['feedback'],[0,1,.01])
+  for(const [name,key,range] of [['High-pass Hz','highPass',[0,20000,10]],['Low-pass Hz','lowPass',[0,20000,10]],
+    ['LP dB/oct','slope',['12','24']],['Resonance','resonance',[0,1,.01]],['Converter','converter',['Modern','Vintage']],
+    ['Envelope oct','depth',[-8,8,.1]],['LFO Hz','rate',[0,40,.1]],['LFO oct','amount',[0,8,.1]]])
+    field('filter',name,['hybrid',key],range)
+  for(const type of ['contour','amp']) for(const [name,key,range] of adsr)
+    field('env',(type==='amp'?'VCA ':'LP ')+name,['hybrid',type,key],range)
+  const targets=envType==='op'?[...$('op').querySelectorAll('input')].slice(2,6):
+    [...$('env').querySelectorAll('input')].slice(envType==='amp'?4:0,envType==='amp'?8:4)
+  contour(targets)
+  for(const btn of document.querySelectorAll('[data-env]')){
+    btn.setAttribute('aria-pressed',btn.dataset.env===envType)
+    btn.onclick=()=>{envType=btn.dataset.env;draw()}
+  }
+  for(const label of document.querySelectorAll('#op label,#env label')){
+    if(['attack','decay','sustain','release'].includes(label.dataset.key))
+      label.hidden=!targets.includes(label.querySelector('input'))
+  }
+  $('env').hidden=envType==='op'
+  if(free && index===lessons[lesson].index){
+    const focus=lessons[lesson].focus
+    $('op').querySelector('[data-key="'+focus+'"]').classList.add('cue')
+    if(envType==='op') $('plot').querySelector('[title="'+focus[0].toUpperCase()+focus.slice(1)+'"]')?.classList.add('cue')
+  }
+  sync()
+}
+for(let i=1;i<=32;i++) $('algo').add(new Option(i,i))
+gallery(route,n=>update(p=>p.algorithm=n))
+$('algo').onchange=e=>update(p=>p.algorithm=+e.target.value)
+for(const id of ['A','B']) $(id).onclick=()=>{part=id;draw()}
+function applyMix(values){
+  for(const [key,value] of Object.entries(values??{})){
+    if(key==='bypass') $('bypass').setAttribute('aria-pressed',value)
+    else $(key).value=value
+  }
+}
+$('undo').onclick=()=>{applyMix(model.undo());draw()}
+for(const button of document.querySelectorAll('[data-dice]')){
+  button.onclick=()=>{
+    const scope=button.dataset.dice
+    const before=performanceState()
+    const values=roll(desktopValues(before),scope,Number(part==='B'),index,Math.floor(Math.random()*2**32))
+    const after=importDesktop(['FUUB1',...values].join(' '))
+    const parts={}
+    for(const id of ['A','B']){
+      parts[id]={...after.parts[id],legacy:before.parts[id].legacy}
+    }
+    const keys=scope==='everything'||scope==='chaos'?['mix','chorus','reverb','bypass']:
+      scope==='fx'?['chorus','reverb','bypass']:[]
+    const mixOf=s=>Object.fromEntries(keys.map(key=>[key,s[key]]))
+    model.load(parts,mixOf(before))
+    applyMix(mixOf(after))
+    draw()
+  }
+}
+$('copy').onclick=()=>{model.copy(part);draw()}
+$('mode').onchange=sync
+$('split').onchange=()=>{if(!$('split').value||!$('split').checkValidity()) $('split').value=66;sync()}
+$('mix').oninput=()=>send('blend',$('mix').value/100)
+draw()
+const held=new Map(), buttons=[]
+function refresh(){
+  buttons.forEach((b,i)=>b.classList.toggle('down',[...held.values()].includes(i)))
+}
+function on(id,i){
+  if(!node||ctx.state!=='running') return status('Start audio first')
+  if(held.has(id)) return
+  held.set(id,i)
+  send('on',id,60+i)
+  refresh()
+}
+function off(id){
+  if(held.delete(id)) send('off',id)
+  refresh()
+}
+function panic(){
+  midi.clear()
+  send('panic')
+  held.clear()
+  refresh()
+}
+$('panic').onclick=panic
+window.addEventListener('blur',panic)
+document.onvisibilitychange=()=>{if(document.hidden) panic()}
+window.onpagehide=panic
+function resetAudio(){
+  panic()
+  if(take) finishTake(true)
+  if(node){
+    node.onprocessorerror=null
+    node.disconnect()
+    node.port.close()
+    node=null
+  }
+  if(ctx){
+    ctx.onstatechange=null
+    ctx.close().catch(()=>{})
+    ctx=null
+  }
+  status('Audio unavailable · Retry')
+  $('start').textContent='Retry audio'
+}
+async function withTimeout(promise){
+  let timer
+  try{
+    await Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error('Audio startup timed out')),8000)
+    })])
+  }finally{clearTimeout(timer)}
+}
+$('start').onclick=async()=>{
+  $('start').disabled=true
+  status('Starting audio…')
+  try {
+    if(ctx?.state==='closed') resetAudio()
+    if(!ctx) ctx=new AudioContext()
+    await withTimeout(ctx.resume())
+    if(!node){
+      await withTimeout(ctx.audioWorklet.addModule('./audio.mjs'))
+      node=new AudioWorkletNode(ctx,'fuub',{processorOptions:model.parts,outputChannelCount:[1]})
+      node.onprocessorerror=resetAudio
+      node.port.onmessage=audioChunk
+      node.connect(ctx.destination)
+      sync()
+    }
+    ctx.onstatechange=()=>{
+      if(ctx.state!=='running'){panic();status('Resume audio')}
+      else status('Ready')
+    }
+    status(ctx.state==='running'?'Ready':'Retry audio')
+    $('start').textContent='Resume audio'
+  }catch(error){
+    console.error(error)
+    resetAudio()
+  }finally{$('start').disabled=false}
+}
+$('toggle').onclick=()=>{
+  panic()
+  $('keys').hidden=!$('keys').hidden
+  $('toggle').textContent=$('keys').hidden?'Show keys':'Hide keys'
+}
+const letters='awsedftgyhujk'
+let white=0
+for(const [i,key] of [...letters].entries()){
+  const b=document.createElement('button')
+  b.textContent=key.toUpperCase()
+  if([1,3,6,8,10].includes(i)){
+    b.className='black'
+    b.style.left=(white*12.5-4)+'%'
+  }else white++
+  b.onpointerdown=e=>{
+    if(e.button!==0) return
+    // As in Classic, document-level release also works if capture fails.
+    try { b.setPointerCapture(e.pointerId) } catch {}
+    on(e.pointerId,i)
+  }
+  b.onlostpointercapture=e=>off(e.pointerId)
+  b.onkeydown=e=>{if([' ','Enter'].includes(e.key)&&!e.repeat) on('focus'+i,i)}
+  b.onkeyup=b.onblur=()=>off('focus'+i)
+  buttons.push(b)
+  $('keys').append(b)
+}
+for(const event of ['pointerup','pointercancel']){
+  document.addEventListener(event,e=>off(e.pointerId),true)
+}
+const keyID=e=>e.code||e.key.toLowerCase()
+window.onkeydown=e=>{
+  if(e.key==='Escape') return panic()
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches?.('input,select')) return
+  const i=letters.indexOf(e.key.toLowerCase())
+  if(i>=0) on(keyID(e),i)
+}
+window.onkeyup=e=>off(keyID(e))
+function syncFX(){
+  const wet=$('bypass').getAttribute('aria-pressed')==='true'?0:.01
+  send('fx',wet*$('chorus').value,wet*$('reverb').value)
+}
+$('chorus').oninput=$('reverb').oninput=syncFX
+$('bypass').onclick=()=>{
+  $('bypass').setAttribute('aria-pressed',$('bypass').getAttribute('aria-pressed')!=='true')
+  syncFX()
+}
+
+const message=text=>$('message').textContent=text
+for(let i=1;i<=16;i++) $('slot').add(new Option(i,i))
+const slot=()=>'fuub.studio.v1.'+$('slot').value
+let links={}, learning=null, imported
+function performanceState(){
+  const state={version:1,parts:model.parts,mode:$('mode').value,links,
+    bypass:$('bypass').getAttribute('aria-pressed')==='true'}
+  for(const id of ['split','mix','chorus','reverb']) state[id]=+$(id).value
+  return restore(JSON.stringify(state))
+}
+function applyState(state){
+  panic()
+  model.load(state.parts)
+  links=state.links
+  learning=null
+  for(const id of ['mode','split','mix','chorus','reverb']) $(id).value=state[id]
+  $('bypass').setAttribute('aria-pressed',state.bypass)
+  draw()
+}
+$('save').onclick=()=>{
+  try{
+    localStorage.setItem(slot(),JSON.stringify(performanceState()))
+    message('Saved on this device')
+  }catch{message('Could not save this patch')}
+}
+$('load').onclick=()=>{
+  try{
+    applyState(restore(localStorage.getItem(slot())))
+    message('Loaded local patch')
+  }catch{message('Empty or invalid slot')}
+}
+$('openDesktop').onclick=async()=>{
+  const file=$('desktop').files[0]
+  if(!file||file.size>16384) return message('Choose a small .fuub preset')
+  try{
+    const text=await file.text()
+    if(free||file!==$('desktop').files[0]) return
+    applyState(importDesktop(text,links))
+    message('Standalone preset loaded')
+  }catch{message('Invalid standalone preset')}
+}
+$('saveDesktop').onclick=()=>{
+  try{
+    downloadFile('FUUB-DX-1.fuub',exportDesktop(performanceState()))
+  }catch{message('Check the current performance settings')}
+}
+const midi=midiInput(send,(cc,value)=>{
+  if(free) return
+  if(learning){
+    links[cc]=learning
+    message('CC '+cc+' controls '+learning)
+    learning=null
+  }
+  const id=links[cc]
+  if(id){
+    $(id).value=Math.round(value*100/127)
+    $(id).dispatchEvent(new Event('input'))
+  }
+})
+$('midi').onclick=async()=>{
+  try{
+    const access=await navigator.requestMIDIAccess()
+    const bind=()=>{
+      for(const port of access.inputs.values())
+        port.onmidimessage=e=>midi.receive(port.id,e.data)
+      message(access.inputs.size+' MIDI inputs')
+    }
+    access.onstatechange=e=>{
+      if(e.port.state==='disconnected') panic()
+      bind()
+    }
+    bind()
+    $('midi').disabled=true
+  }catch{message('MIDI unavailable or permission denied')}
+}
+$('learn').onclick=()=>{
+  learning=$('target').value
+  message('Move a MIDI controller')
+}
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  imported=null
+  $('voice').replaceChildren()
+  if(!file) return
+  try{
+    if(![163,4104].includes(file.size)) throw Error()
+    const bytes=new Uint8Array(await file.arrayBuffer())
+    if(file!==$('file').files[0]) return
+    imported=decode(bytes)
+    imported.voices.forEach((v,i)=>$('voice').add(new Option((i+1)+' · '+String.fromCharCode(...v.slice(145)),i)))
+    message('Validated '+imported.voices.length+' voices')
+  }catch{message('Invalid DX7 file or checksum')}
+}
+$('import').onclick=()=>{
+  if(!imported) return message('Choose a valid DX7 file')
+  model.replace(part,toPart(imported.voices[+$('voice').value],imported.channel))
+  draw()
+  message('Approximate DX7 voice loaded into '+part)
+}
+function download(bank){
+  const active=fromPart(model.parts[part])
+  const voices=bank?(imported?.voices.length===32?[...imported.voices]:Array(32).fill(active)):[active]
+  if(bank) voices[+$('voice').value]=active
+  downloadFile('FUUB-'+(bank?'bank':part)+'.syx',
+    encode(voices,bank && imported?.voices.length===32 ? imported.channel : model.parts[part].legacy?.channel))
+}
+function downloadFile(filename,data){
+  const link=document.createElement('a')
+  link.download=filename
+  link.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+const rec=$('rec'), mpc=$('mpc'), capture=$('capture')
+let take
+function finishTake(interrupted=false){
+  const {rate,chunks,length}=take
+  take=null
+  rec.disabled=mpc.disabled=false
+  rec.setAttribute('aria-pressed','false')
+  rec.textContent='REC WAV'
+  if(!length){
+    capture.textContent='No audio recorded'
+    return
+  }
+  const wav=new Blob([wavHeader(rate,length),...chunks],{type:'audio/wav'})
+  downloadFile('FYUB-'+Date.now()+'.wav',wav)
+  capture.textContent=interrupted?'Interrupted · partial WAV':'WAV · '+(length/2/rate).toFixed(1)+' s'
+}
+function audioChunk({data:{block,count,done}}){
+  if(!take) return
+  if(count){
+    take.chunks.push(pcm(block.subarray(0,count)))
+    take.length+=2*count
+    capture.textContent=(take.length/2/take.rate).toFixed(1)+' s'
+  }
+  if(done) finishTake()
+}
+rec.onclick=async()=>{
+  if(take){
+    rec.disabled=true
+    send('stop')
+    return
+  }
+  if($('start').disabled) return
+  rec.disabled=mpc.disabled=true
+  if(!node || ctx.state!=='running') await $('start').onclick()
+  rec.disabled=false
+  if(!node || ctx.state!=='running'){
+    mpc.disabled=false
+    capture.textContent='Start audio to record'
+    return
+  }
+  take={rate:ctx.sampleRate,chunks:[],length:0}
+  capture.textContent='0.0 s'
+  rec.textContent='Stop WAV'
+  rec.setAttribute('aria-pressed','true')
+  send('record')
+}
+mpc.onclick=()=>{
+  let worker
+  const finish=text=>{
+    worker?.terminate()
+    rec.disabled=mpc.disabled=false
+    capture.textContent=text
+  }
+  try{
+    const patch=performanceState()
+    rec.disabled=mpc.disabled=true
+    capture.textContent='Sampling…'
+    worker=new Worker(new URL('./mpc.mjs',import.meta.url),{type:'module'})
+    worker.onerror=()=>finish('MPC export failed')
+    worker.onmessage=({data})=>{
+      if(data.error) return finish(data.error)
+      if(data.progress) capture.textContent=data.progress
+      else {
+        downloadFile(data.name+'.zip',data.zip)
+        finish('Unzip · load the .xpm')
+      }
+    }
+    worker.postMessage(patch)
+  }catch{finish('Check settings and browser support')}
+}
+$('bank').onclick=()=>download(true)
+$('export').onclick=()=>download(false)
+
+function showLesson(){
+  panic()
+  const step=lessons[lesson]
+  model=editor()
+  model.replace('A',step.patch)
+  part='A'
+  index=step.index
+  envType='op'
+  $('mode').value='Single'
+  $('bypass').setAttribute('aria-pressed','true')
+  $('step').textContent=(lesson+1)+' / '+lessons.length+' · '+step.title
+  $('hint').textContent=step.text
+  $('next').disabled=lesson===lessons.length-1
+  $('back').disabled=lesson===0
+  draw()
+}
+$('back').onclick=()=>{lesson--;showLesson()}
+$('next').onclick=()=>{lesson++;showLesson()}
+$('lesson').onclick=()=>{
+  const controls=['A','B','mode','split','mix','copy','save','load','openDesktop','saveDesktop','learn','import','chorus','reverb','bypass']
+  if(!free){
+    free={model,part,index,envType,mode:$('mode').value,bypass:$('bypass').getAttribute('aria-pressed')}
+    lesson=0
+    showLesson()
+  }else{
+    panic()
+    model=free.model
+    part=free.part
+    index=free.index
+    envType=free.envType
+    $('mode').value=free.mode
+    $('bypass').setAttribute('aria-pressed',free.bypass)
+    free=null
+    draw()
+  }
+  $('lesson').textContent=free?'Return to free play':'Teacher'
+  $('steps').hidden=!free
+  for(const id of controls) $(id).disabled=!!free
+  for(const button of document.querySelectorAll('[data-dice]')) button.disabled=!!free
+}
+
+$('start').disabled=false
+status('Audio off')
