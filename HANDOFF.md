@@ -2,6 +2,8 @@
 
 ## WP6 · 0.5.0 delivery · work/wp01 · PR #2
 
+Seven packages plus the Mac source kit staged and digest-checked on the existing private draft. MPC package 17938868245 passed SDK and strict extraction with 128 XPLs. Web matched all 26 assets and passed nine extracted browser suites. Prepared release notes, README, test record and German guide. Next attach docs and checksums, verify downloads, retire backed-up obsolete assets and recheck draft. No merge or publication.
+
 Live HTTPS Chrome 159 passed factory, Academy and Studio. Both iPhone and iPad AU probes passed at 44.1/48 kHz. Verified six downloads including Web 17939811014 and all platform metadata so far. The ten previous release assets have a digest-checked backup. Added native/apple.sh local for Mac mini M4, bash syntax and non-Mac rejection checked. No macOS build here. Next confirm MPC package 52018560462, verify source kit, update docs and stage private draft 498417122.
 
 Five outer digests verified from Windows/Linux/Move and both mobile artifacts. Mobile 52016260091 completed successfully, desktop skipped. No retained MPC 0.5.0 or Web 0.5.0 ZIP found locally or in Actions. Package just these two via packages.yml with recorded inner digests. Next check assets, live Studio, local Mac path and draft. Keep other CI results.

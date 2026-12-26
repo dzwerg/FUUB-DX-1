@@ -21,6 +21,15 @@ Give each new session the same prompt after the previous session stops.
 
 ## 0.5.0 release candidate
 
+[Release notes](RELEASE-NOTES-0.5.0.md) · [Installation and checksums](INSTALL-DE.md) · [Software verification and device checklist](TESTING.md)
+
+Studio is live. The private draft contains the Web ZIP, Windows and Linux
+standalone/VST3, MPC ARM32/ARM64, Move for Schwung and two iOS/iPadOS
+packages with AUv3. The Simulator ZIP runs in Xcode. The unsigned IPA
+requires provisioning and signing for the app and extension. The separate
+[Mac mini M4 source kit](native/README.md) prepares a local desktop build.
+The owner still needs to approve binary publication.
+
 Choose from 128 original factory performances across ten categories.
 The selector displays numbers and names. Save your changes before browsing.
 Studio has 16 User slots. Native editors provide previous, next and category
@@ -54,7 +63,7 @@ Studio is the primary browser build. Hardware listening and DAW checks
 remain pending. Native builds are test packages. The existing FUUB file
 and plug-in names are retained for compatibility with the FYUB DX-1 panel.
 
-[Play Studio 003](https://dzwerg.github.io/FUUB-DX-1/studio/) · Six operators, 32 algorithms, Dual and Split. Start audio, then use A W S E D F T G Y H U J K. Esc stops all sound. Use the classic preview below for live FM depth.
+[Play Studio 0.5.0](https://dzwerg.github.io/FUUB-DX-1/studio/) · Six operators, 32 algorithms, Dual and Split. Start audio, then use A W S E D F T G Y H U J K. Esc stops all sound. Use the classic preview below for live FM depth.
 
 [Play FUUB DX-1 online](https://dzwerg.github.io/FUUB-DX-1/). Open the page, tap to start audio, play a chord and blend the two FM engines. No download or installation required.
 

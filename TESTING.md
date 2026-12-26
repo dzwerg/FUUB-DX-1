@@ -1,3 +1,47 @@
+# FYUB DX-1 0.5.0 · WP6 verification
+
+## Software and packages
+
+The release inputs are ee40630 for Studio and ab86ee7 for desktop,
+Move and mobile. The later Mac packaging path at 864d774 does not
+change any shipped binary. The Web and MPC packaging job at 5aaf69e
+recorded the inner ZIP hashes before upload. All seven outer artifact
+hashes and sizes match GitHub. All inner packages match their source
+bytes. Packaging evidence is separate from physical acceptance.
+
+| Package | Run and artifact | Software evidence |
+| --- | --- | --- |
+| Web | [52018560462](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52018560462) · 17939811014 | All 26 HTTPS files matched Pages a165f51 and source. Extracted ZIP passed nine Chrome 158 suites including Academy, bank, MIDI, gestures, Undo, WAV and 44-zone Keygroup CRC. |
+| Windows x64 | [52016260113](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52016260113) · 17938632158 | PE x64, standalone self-test, GDI, host, presets, SysEx, extracted VST3 47/47 and embedded editor. |
+| Linux x86-64 | [52016260080](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52016260080) · 17937983022 | ELF x64, X11 view, host, standalone self-test, presets, SysEx and extracted VST3 47/47. |
+| MPC | [52018560462](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52018560462) · 17938868245 | ARM32 and AArch64 ELF, 128 XPLs, 11 pages, 26 touch mappings, SDK 1.2 strict extraction, dice and host 19/19. Previous emulated runs each flagged a timing warning. |
+| Move | [52016260097](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52016260097) · 17937969383 | Schwung v2, AArch64 ELF, two instances, 128 factory selections, both dice, state, Undo, stereo and Panic under host and emulation. |
+| iOS/iPadOS | [52016260091](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52016260091) · 17938853868 simulator, 17939155730 device | Both arm64 targets contain the app and AUv3, 0.5.0 build 3, AU version 1280, iOS 16+. Extracted iPhone and iPad simulators passed AU state, events and audio at 44100/48000. IPA verified structurally, unsigned. Desktop job skipped. |
+| Mac mini M4 source | 864d774 | 165 files compared with Git, ZIP CRC, AU plist, Bash syntax and rejection on non-Mac checked. No macOS binaries or local build result. |
+
+[Pages deployment](https://github.com/dzwerg/FUUB-DX-1/actions/runs/52016611486)
+was already successful. Windows Chrome 159.0.8154.113 ran tests/factory.py,
+tests/academy.py and tests/studio.py directly on the HTTPS Studio. Audio,
+release, routing, edit isolation, bank navigation, saved progress, language
+selection, A/B and completion gating passed. WP3 previously verified
+the full streamed bank CRC. No new full-bank render was necessary.
+
+For Windows and Linux, the internal SHA256SUMS, 138 parameters and
+VST3 module versions were checked. MPC Block.hpp and shared DSP and
+randomizer sources match the approved 0.4.1 baseline (7e25745).
+Only the reported version changed in the MPC wrapper source.
+
+## Outstanding owner checks
+
+- Mac mini M4 local build, AUv2 registration and auval, DAW recall and distribution signing.
+- App and AUv3 signing/provisioning, real iPhone/iPad and AUv3 discovery in external hosts.
+- Physical audio, MIDI, browsers on iPad, desktop DAWs, touch, Q-Links, Move and load limits with the new factory bank. See [checklist](INSTALL-DE.md).
+- Cantabile Lite playback and the Live II result relate to previous builds. Live II 0.4.1 supported 6–8 Dual notes in the owner's test with brief peaks above 90% during release overlap. No 0.5.0 hardware pass is claimed.
+
+---
+
+## Historical results before 0.5.0
+
 # Windows standalone pointer fix · local candidate
 
 The original 0.4.0 EXE returned HTTRANSPARENT (-1) for WM_NCHITTEST
