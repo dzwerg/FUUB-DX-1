@@ -1,6 +1,8 @@
 # FYUB DX-1 | Release handoff
 
 ## First public release · work/wp01 · PR #2
+WP6 software checks passed for Linux 52016260080, Windows 52016260113, Move 52016260097, SDK strict archive and emulated MPC (one timing warning each). Nine local Chromium suites passed. Next publish Studio, verify live bytes, collect mobile, update draft. Desktop Mac remains local.
+
 WP6 release candidate 0.5.0. Trigger Windows, Linux, Move and iOS mobile checks. Desktop Mac job excluded on push per owner. Validate MPC locally with SDK, publish Studio after browser checks, verify draft assets before replacement.
 
 WP5 complete. tests/academy.py verified completion-only 399 and 400. WP4 remote d21b982 via GitHub connector after CLI HTTP 401. Next WP6 run release checks, update Pages and stage only validated packages. No Mac CI.

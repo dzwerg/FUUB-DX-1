@@ -1,4 +1,4 @@
-# FUUB DX-1
+# FYUB DX-1
 ## Back from the Future
 
 *An independent synthesizer project by datenZWERG.*
@@ -19,7 +19,27 @@ Give each new session the same prompt after the previous session stops.
 
 > Work on dzwerg/FUUB-DX-1 as the only agent. Read AGENTS.md first. Fetch origin and check open PRs and unmerged work/wp* branches for a newer HANDOFF.md than main, including checkpoints pushed before a PR was opened. Resume the latest active checkpoint, verify its tests, then follow PLAN.md in order. Never restart completed work. Push code, tests and HANDOFF.md together after each small step, aiming for at most 10–15 minutes between pushes. Continue autonomously while capacity permits. Do not start another agent.
 
-## 0.4.0 preview
+## 0.5.0 release candidate
+
+Choose from 128 original factory performances across ten categories.
+The selector displays numbers and names. Save your changes before browsing.
+Studio has 16 User slots. Native editors provide previous, next and category
+buttons beside the logo, with user storage handled by slots or host state.
+MPC uses Factory folders and the User bank. Schwung exposes a Preset
+selector. Existing .fuub files, MIDI setup and DX7 exchange stay compatible.
+
+[FM Academy](https://dzwerg.github.io/FUUB-DX-1/studio/) is part of the Web
+Studio. Choose Teacher for 123 guided before/after experiments in German,
+English or Tagalog. Each lesson starts with a playable patch. Mark it
+understood to save progress locally. The course covers all 32 algorithms.
+The live scope, spectrum, WAV recording and sampled Keygroup bank export
+are browser functions. Use Make MPC Pack in Patch memory. A complete
+bank takes about 3 GB and is best streamed to disk on a desktop browser.
+
+The desktop Mac update awaits the owner's local build. The earlier MPC
+0.4.1 renderer passed the owner's Live II playing test with brief CPU
+peaks above 90% during release overlap. Retest the new factory bank on
+hardware before relying on it live. See [measurements](native/mpc/PERFORMANCE.md).
 
 [Draft packages · repository write access required](https://github.com/dzwerg/FUUB-DX-1/releases) · [Installation](INSTALL-DE.md) · [Move / Schwung](move/INSTALL.md)
 

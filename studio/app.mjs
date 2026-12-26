@@ -525,7 +525,43 @@ let language=Number(local('lang','0'))||0, variant=1, analyser,frame,preview
 if(![0,1,2].includes(language))language=0
 $('language').selectedIndex=language
 const tr=(...labels)=>labels[language]
+const chapters=[
+  [1,'Schwingungen','Waves','Mga alon',
+   'Spiele beide Beispiele. Links siehst du die Welle, rechts die Frequenzen von tief nach hoch.',
+   'Play both examples. See the wave on the left and frequencies from low to high on the right.',
+   'Pakinggan ang dalawa. Nasa kaliwa ang alon at nasa kanan ang dalas mula mababa hanggang mataas.'],
+  [13,'Signalweg','Signal path','Ruta ng tunog',
+   'Lies von oben nach unten. Träger gehen zum Ausgang. Modulatoren verschieben die Phase und erzeugen zusätzliche Töne, die Seitenbänder.',
+   'Read down the diagram. Carriers reach the output. Modulators shift phase, producing extra tones called sidebands.',
+   'Basahin pababa. Carrier ang papunta sa labasan. Binabago ng modulator ang phase kaya may dagdag na tonong tinatawag na sideband.'],
+  [25,'Verhältnisse','Ratios','Mga proporsiyon',
+   'Ratio multipliziert die Tastenfrequenz. Erste Seitenbänder liegen bei Summe und absoluter Differenz von Träger und Modulator.',
+   'Ratio multiplies the key frequency. First sidebands occur at the sum and absolute difference of carrier and modulator frequencies.',
+   'Minumultiplika ng ratio ang dalas ng tecla. Ang unang sideband ay nasa suma at laki ng diperensya ng dalawang dalas.'],
+  [34,'Hüllkurven','Envelopes','Hugis ng lakas',
+   'ADSR beschreibt Anstieg, Abfall, Haltepegel und Ausklang. Am DX7 setzt du vier Zielpegel und vier Raten. Höhere Rate bedeutet schneller.',
+   'ADSR means rise, decay, held level and release. On a DX7 set four target levels and four rates. Higher rates move faster.',
+   'Ang ADSR ay pagtaas, pagbaba, antas habang hawak at paghina sa pagbitaw. Sa DX7 may apat na antas at apat na bilis. Mas mataas ang rate, mas mabilis.'],
+  [49,'Algorithmen','Algorithms','Mga algoritmo',
+   'Verfolge die Pfeile. OUT nennt die Träger. Schalte zum Nachbauen zuerst alle Modulatoren leise und öffne dann einen nach dem anderen.',
+   'Trace the arrows. OUT lists carriers. To recreate a patch, mute all modulators first and raise them one by one.',
+   'Sundan ang mga palaso. Carrier ang nasa OUT. Patahimikin ang mga modulator at isa-isang palakasin para buuin muli ang tunog.'],
+  [81,'Instrumente','Instruments','Mga instrumento',
+   'Baue den Klang selbst nach. Wähle den Algorithmus, stimme die Träger, forme zuerst den Anschlag und dann den gehaltenen Klang.',
+   'Rebuild the voice. Choose its algorithm, tune the carriers, then shape the attack and the held tone separately.',
+   'Buuin muli ang tunog. Piliin ang algoritmo, itono ang carrier, saka hubugin ang simula at ang mahabang tono nang hiwalay.'],
+  [100,'Anschlag und Effekte','Velocity and effects','Diin at epekto',
+   'Hier wirkt Anschlag auf die Lautstärke. Am DX7 kann er einzelne Operatoren steuern. Die Filter und Audioeffekte sind Erweiterungen dieses Instruments.',
+   'Velocity here controls volume. A DX7 can apply it per operator. These filters and audio effects are extensions specific to this instrument.',
+   'Dito, lakas ang epekto ng diin. Sa DX7 puwede ito sa bawat operator. Dagdag dito ang mga filter at epekto.'],
+  [113,'Zwei Engines','Two engines','Dalawang makina',
+   'Ein DX7 spielt einen Klang. Hier kannst du zwei kombinieren. Teste Split auch mit einer externen Tastatur unter MIDI 60.',
+   'A DX7 plays one patch. Here you can combine two. Try Split below MIDI 60 on an external keyboard too.',
+   'Iisang patch ang DX7. Dito puwedeng pagsamahin ang dalawa. Subukan din ang Split sa ibaba ng MIDI 60 gamit ang panlabas na teklado.']
+]
 function describe(){
+  const chapter=chapters.filter(c=>c[0]<=lesson+1).at(-1)
+  $('chapter').textContent=chapter[1+language]+' · '+chapter[4+language]
   $('bonus').hidden=completed.size!==lessons.length
   const item=lessons[lesson]
   $('step').textContent=item.title
@@ -541,7 +577,7 @@ function describe(){
   $('next').disabled=lesson===lessons.length-1
   $('back').disabled=lesson===0
   $('lessonList').selectedIndex=lesson
-  $('axes').textContent=tr('Zeit · Frequenz','Time · Frequency','Oras · Dalas')
+  $('axes').textContent=tr('Zeit · Frequenz','Time · Frequency','Oras · Dalas')+' · '+(ctx?(780000/ctx.sampleRate).toFixed(1)+' ms / 0–'+(390*ctx.sampleRate/4096000).toFixed(1)+' kHz':'')
 }
 lessons.forEach((s,i)=>$('lessonList').add(new Option(String(i+1).padStart(3,'0')+' · '+s.title,i)))
 function showLesson(which=1){
@@ -561,6 +597,7 @@ function showLesson(which=1){
 }
 function visualize(){
   if(!free||!node)return
+  describe()
   if(!analyser){
     analyser=ctx.createAnalyser()
     analyser.fftSize=4096
@@ -577,7 +614,9 @@ function visualize(){
     g.fillRect(0,0,800,126)
     g.strokeStyle='#70efda'
     g.beginPath()
-    for(let i=0;i<390;i++)g.lineTo(i,63-55*Math.tanh(time[i*2]*32))
+    let peak=.001
+    for(let i=0;i<780;i++)peak=Math.max(peak,Math.abs(time[i]))
+    for(let i=0;i<390;i++)g.lineTo(i,63-55*time[i*2]/peak)
     g.stroke()
     g.fillStyle='#ff9157'
     for(let i=0;i<390;i++){

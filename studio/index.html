@@ -20,6 +20,7 @@
 <section id="steps" hidden>
 <div class="bar"><strong>FM ACADEMY</strong><select id="language" aria-label="Language"><option>Deutsch</option><option>English</option><option>Tagalog</option></select>
 <button id="back"></button><select id="lessonList" aria-label="Lesson"></select><button id="next"></button><button id="done"></button></div>
+<p id="chapter"></p>
 <div id="bonus" hidden>
 <strong>SATIRE · LESSON 399 – Build your own BX-1</strong>
 <p>Congratulations! You have successfully built a working synthesizer.</p>
@@ -48,7 +49,7 @@
 <div class="scope"><div id="plot"></div><div id="op"></div><div id="env" hidden></div></div></section>
 </div>
 <section class="lower"><div class="tones"><div id="filter"></div><div class="diceRow"><button data-dice="filter" title="Random Filter" aria-label="Random Filter">Filter</button><button data-dice="lfo" title="Random LFO" aria-label="Random LFO">LFO</button></div></div><div class="fx"><label>Chorus<input id="chorus" type="range" value="0"></label><label>Reverb<input id="reverb" type="range" value="0"></label><button id="bypass" aria-pressed="false">FX bypass</button><button data-dice="fx" title="Random FX" aria-label="Random FX">FX</button></div></section>
-<section class="memory"><details><summary>Patch memory · MIDI · DX7 files · Standalone</summary>
+<section class="memory"><details><summary>Patch memory · MIDI · DX7 files · Standalone · Make MPC Pack</summary>
 <div class="bar"><label>Local slot<select id="slot"></select></label><button id="save">Save</button><button id="load">Load</button>
 <label>Learn target<select id="target"><option value="mix">Blend</option><option value="chorus">Chorus</option><option value="reverb">Reverb</option></select></label><button id="learn">Learn CC</button></div>
 <div class="bar"><label>DX7 file<input type="file" id="file" accept=".syx"></label><label>Voice<select id="voice"></select></label><button id="import">Use in active part</button><button id="export">Export part</button><button id="bank">Export bank</button></div>
