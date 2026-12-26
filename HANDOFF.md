@@ -2,6 +2,8 @@
 
 ## 0.4.0 rollout in progress · work/wp01
 
+The glibc check rejected Ubuntu 24.04 symbols through 2.38. Build Move with an Ubuntu 20.04 userland for 2.31 compatibility.
+
 Move native passed but Zig AArch64 failed QEMU with SIGSEGV. Rebuild with the GNU cross toolchain used by Schwung and check glibc compatibility. Apple runner 51950664001 active, superseded waiting run cancelled.
 
 Windows 51950046528, Linux 51949938830, extracted Web and both MPC ABIs passed. Next verify the new Schwung adapter in AArch64 emulation. macos-15 still queued after eight minutes. Also target macos-26 with explicit mobile bundle versions and validation.
