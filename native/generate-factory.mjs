@@ -13,3 +13,9 @@ ${rows.join('\n')}
 };
 }
 `)
+// Short labels fit the Schwung host parameter buffer.
+const groups=['Key','Bas','Led','Pad','Str','Brs','Org','Bel','Drm','Exp']
+const categories=[...new Set(factory.map(x=>x.category))]
+const labels=factory.map(({number,name,category})=>
+  String(number).padStart(3,'0')+' '+groups[categories.indexOf(category)]+' '+name)
+writeFileSync(new URL('../move/factory.json',import.meta.url),JSON.stringify(['User',...labels],null,2)+'\n')

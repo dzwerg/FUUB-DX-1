@@ -7,6 +7,13 @@
 <main>
 <header><div class="brand"><i></i><h1>FYUB DX-1</h1><strong>DATENZWERGS<br>EDELSCHROTT</strong></div><div class="vent"></div>
 <button id="lesson">Teacher</button><button id="start" disabled>Start audio</button><button id="panic">Panic</button><output id="status">Loading engine…</output></header>
+<section class="bar" id="sounds">
+<select id="category" aria-label="Preset category"></select>
+<button id="prevSound" aria-label="Previous preset">◀</button>
+<select id="sound" aria-label="Preset number and name"></select>
+<button id="nextSound" aria-label="Next preset">▶</button>
+<output id="soundInfo"></output>
+</section>
 <section id="steps" hidden><div class="bar"><button id="back">Previous</button><strong id="step"></strong><button id="next">Next</button></div><p id="hint"></p></section>
 <section class="bar transport">
 <span class="pair"><button id="A">Engine A</button><button data-dice="A" title="Random A" aria-label="Random A"></button></span><span class="pair"><button id="B">Engine B</button><button data-dice="B" title="Random B" aria-label="Random B"></button></span>

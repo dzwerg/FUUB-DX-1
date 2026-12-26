@@ -29,6 +29,13 @@ int main(int argc,char** argv){
         return std::string(buffer);
     };
     auto initial=read(a,"state");
+    for(int i=1;i<=128;++i){
+        auto n=std::to_string(i);
+        api->set_param(a,"factory",n.c_str());
+        assert(read(a,"factory")==n&&read(a,"state")!=initial);
+    }
+    api->set_param(a,"factory","0");
+    assert(read(a,"state")==initial);
     for(auto key:{"chain_params","ui_hierarchy"})assert(read(a,key).find("chaos")!=std::string::npos);
     for(auto key:{"everything","chaos"}){
         api->set_param(a,key,"1");

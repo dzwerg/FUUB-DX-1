@@ -1,3 +1,4 @@
+import {factory} from './factory.mjs'
 import {gallery,graph,contour,dial} from './panel.mjs'
 import {roll} from '../engine/random.mjs'
 import {importDesktop,exportDesktop,desktopValues} from './desktop.mjs'
@@ -266,13 +267,46 @@ function performanceState(){
 }
 function applyState(state){
   panic()
-  model.load(state.parts)
+  const {parts,links:oldLinks,version,...before}=performanceState()
+  model.load(state.parts,before)
   links=state.links
   learning=null
   for(const id of ['mode','split','mix','chorus','reverb']) $(id).value=state[id]
   $('bypass').setAttribute('aria-pressed',state.bypass)
   draw()
 }
+const category=$('category'), sound=$('sound')
+for(const group of ['Factory',...new Set(factory.map(x=>x.category)),'User'])
+  category.add(new Option(group,group))
+function listSounds(){
+  sound.replaceChildren(new Option('Choose preset',''))
+  if(category.value==='User'){
+    for(let i=1;i<=16;i++) sound.add(new Option('User '+String(i).padStart(2,'0'),i))
+  }else for(const item of factory){
+    if(category.value==='Factory'||item.category===category.value)
+      sound.add(new Option(String(item.number).padStart(3,'0')+' · '+item.name,item.number))
+  }
+}
+function selectSound(){
+  if(!sound.value||free)return
+  if(category.value==='User'){
+    $('slot').value=sound.value
+    $('load').click()
+    $('soundInfo').textContent=$('message').textContent
+  }else{
+    const voice=factory[+sound.value-1]
+    applyState({...voice.state,links})
+    $('soundInfo').textContent=voice.category+' · '+voice.state.mode
+  }
+}
+category.onchange=listSounds
+sound.onchange=selectSound
+for(const [id,d] of [['prevSound',-1],['nextSound',1]]) $(id).onclick=()=>{
+  const n=sound.length-1
+  sound.selectedIndex=sound.selectedIndex?1+(sound.selectedIndex-1+d+n)%n:d>0?1:n
+  selectSound()
+}
+listSounds()
 $('save').onclick=()=>{
   try{
     localStorage.setItem(slot(),JSON.stringify(performanceState()))
@@ -476,6 +510,7 @@ $('lesson').onclick=()=>{
     draw()
   }
   $('lesson').textContent=free?'Return to free play':'Teacher'
+  $('sounds').hidden=!!free
   $('steps').hidden=!free
   for(const id of controls) $(id).disabled=!!free
   for(const button of document.querySelectorAll('[data-dice]')) button.disabled=!!free

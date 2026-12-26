@@ -1,6 +1,8 @@
 # FYUB DX-1 | Release handoff
 
 ## First public release · work/wp01 · PR #2
+WP2 implemented. Studio factory.py and native panel, portrait and Schwung host checks passed. SDK 1.2 validated 128 XPL files. User recall remains on existing slots or host state. No device claim. Next WP3 Studio header and bank export.
+
 
 WP1 complete. 128 original performances, 99 Single, 19 Dual and 10 Split. node tests/factory.mjs passed. Next WP2 integrate generated native/factory.hpp and Studio library in selectors, MPC preset files and Schwung. Original DSP and draft retained.
 

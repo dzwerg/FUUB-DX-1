@@ -1,3 +1,4 @@
+#include "../factory.hpp"
 #include "panel.hpp"
 namespace fuub::ui {
 void Panel::die(int x,int y,int w,int h,Dice scope,const char* label){
@@ -134,6 +135,17 @@ void Panel::envelope(){
     knob(1041,300,o+3,"LEVEL");
     fader(885,359,203,b+1,"FEEDBACK");
 }
+void Panel::factorySelect(int id){
+    sound=(id+128)%128;
+    remember();
+    for(int i=0;i<Controls::count;i++){
+        io.gesture(i,true);
+        set(i,factory[sound].values[i]);
+        io.gesture(i,false);
+    }
+    message="";
+    confirm=false;
+}
 void Panel::presets(){
     button(536,22,32,42,"<",0,[this]{slot=slot==1?16:slot-1;});
     text(604,36,"S"+std::to_string(slot),12,paper,true);
@@ -145,7 +157,7 @@ void Panel::presets(){
         for(int i=0;i<Controls::count;i++) if(next[i]!=prev[i]){
             io.gesture(i,true);io.change(i,next[i]);io.gesture(i,false);
         }
-        message="LOADED";
+        sound=-1;message="LOADED";
     });
     button(747,22,82,42,confirm?"CONFIRM":"SAVE",confirm?amber:0,[this]{
         if(!confirm){confirm=true;return;}
@@ -161,10 +173,17 @@ void Panel::paint(){
     accent=part?amber:ice;
     gradient(0,0,W,H,0x353c44,0x161b22);
     box(0,0,W,5,black);
-    for(int i=0;i<5;i++) box(28+10*i,24,6,36,i<3?ice:amber);
-    text(90,22,"FYUB DX-1",32,paper);
-    text(359,28,"DATENZWERGS",11,gray);
-    text(359,45,"EDELSCHROTT",11,paper, false,2);
+    text(25,21,"FYUB DX-1",20,paper);
+    text(26,48,"DATENZWERGS EDELSCHROTT",8,gray);
+    button(212,16,42,49,"<",0,[this]{factorySelect(sound<0?127:sound-1);});
+    button(464,16,42,49,">",0,[this]{factorySelect(sound+1);});
+    const std::string group=sound<0?"FACTORY":factory[sound].category;
+    button(258,12,202,29,group+" >",accent,[this]{
+        int next=sound+1;
+        while(next<128&&sound>=0&&std::strcmp(factory[next].category,factory[sound].category)==0)++next;
+        factorySelect(next);
+    });
+    text(359,49,sound<0?"USER / INIT":std::to_string(sound+1)+" "+factory[sound].name,11,paper,true);
     if(io.memory&&!midiPage)presets();
     else if(io.arm){
         int cc=io.learnStatus(target+1);

@@ -37,6 +37,8 @@ struct Panel:Canvas {
     int slot=1,target=0;
     bool confirm=false,midiPage=false;
     std::string message;
+    int sound=-1;
+    void factorySelect(int id);
     void presets();
     std::function<void(int,int)> move;
     explicit Panel(Bindings bindings):io(std::move(bindings)){ hits.reserve(92); }

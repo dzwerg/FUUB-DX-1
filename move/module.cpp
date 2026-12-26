@@ -5,6 +5,8 @@
 #include "../native/ios/Render.hpp"
 #include "../native/random.hpp"
 #include "metadata.hpp"
+#include "../native/factory.hpp"
+#include <charconv>
 #include <chrono>
 #include <cstring>
 
@@ -14,6 +16,8 @@ using State=std::array<float,Controls::count>;
 struct Slot {
     Render audio;
     bool used=false;
+    int selected=0;
+    State user{};
     uint32_t seed=uint32_t(std::chrono::steady_clock::now().time_since_epoch().count());
     State history[64];
     unsigned cursor=0,depth=0;
@@ -45,6 +49,7 @@ Slot slots[4];
 void* create(const char*,const char*){
     for(auto& slot:slots)if(!slot.used){
         slot.used=true;
+        slot.selected=0;
         slot.cursor=slot.depth=0;
         slot.audio.synth.panic();
         for(int i=0;i<Controls::count;i++)
@@ -84,6 +89,12 @@ int get(void* ptr,const char* key,char* buf,int size){
         std::memcpy(buf+n,"\"}",3);
         return length;
     }
+    if(!std::strcmp(key,"factory")){
+        auto r=std::to_chars(buf,buf+size-1,static_cast<Slot*>(ptr)->selected);
+        if(r.ec!=std::errc{})return -1;
+        *r.ptr=0;
+        return int(r.ptr-buf);
+    }
     const char* text=nullptr;
     if(!std::strcmp(key,"chain_params"))text=params;
     if(!std::strcmp(key,"ui_hierarchy"))text=hierarchy;
@@ -113,7 +124,19 @@ void set(void* ptr,const char* key,const char* value){
             if(!std::isfinite(v[i])||v[i]<float(p.min)||v[i]>float(p.max)||
                (p.steps&&v[i]!=std::round(v[i])))return;
         }
+        s.selected=0;
         s.apply(v);
+        s.depth=s.cursor=0;
+    }else if(!std::strcmp(key,"factory")){
+        int n=0;
+        const char* end=value+std::strlen(value);
+        auto r=std::from_chars(value,end,n);
+        if(r.ec!=std::errc{}||r.ptr!=end||n<0||n>128)return;
+        if(!s.selected)s.user=s.snapshot();
+        State next=s.user;
+        if(n)std::copy_n(factory[n-1].values,next.size(),next.begin());
+        s.apply(next);
+        s.selected=n;
         s.depth=s.cursor=0;
     }else if(!std::strcmp(key,"everything"))s.randomize(dice_everything);
     else if(!std::strcmp(key,"chaos"))s.randomize(dice_chaos);

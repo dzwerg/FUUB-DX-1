@@ -1,4 +1,5 @@
 #include "panel.hpp"
+#include "../factory.hpp"
 #include "memory.hpp"
 #include <iostream>
 int main(int argc,char** argv){
@@ -129,5 +130,13 @@ int main(int argc,char** argv){
         click(1020,530);
         if(armed||p.midiPage)return 31;
     }
+    for(int n=0;n<128;n++){
+        click(485,35);
+        if(p.sound!=n||gestures)return 32;
+        for(int i=0;i<Controls::count;i++)
+            if(std::abs(p.get(i)-factory[n].values[i])>1e-8)return 33;
+    }
+    click(350,25);
+    if(p.sound!=0)return 34;
     std::cout<<"PASS all dice, chained Undo, 32 panels, knob, A/B isolation, key and gesture release\n";
 }

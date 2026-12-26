@@ -10,7 +10,7 @@ url=https://raw.githubusercontent.com/charlesvestal/schwung/$sdk
 curl -fsSL "$url/src/host/plugin_api_v1.h" -o "$work/plugin_api_v1.h"
 echo "10762d1951aaa55b4c3f6db46988a45cb308ca857fb7c8760b5d87cbfc549812  $work/plugin_api_v1.h" | sha256sum -c -
 curl -fsSL "$url/LICENSE" -o "$module/Schwung-LICENSE.txt"
-python3 move/metadata.py >"$work/metadata.hpp"
+python3 move/metadata.py "$module/module.json" >"$work/metadata.hpp"
 flags=(-std=c++17 -O2 -I"$work")
 g++ "${flags[@]}" -fPIC -shared move/module.cpp -o "$work/local.so"
 g++ "${flags[@]}" move/check.cpp -ldl -o "$work/check"
@@ -20,7 +20,7 @@ readelf -h "$module/dsp.so" | grep AArch64
 readelf -V "$module/dsp.so" | grep "Name: GLIBC_"
 if readelf -V "$module/dsp.so" | grep -E "Name: GLIBC_2\.(3[5-9]|[4-9][0-9])"; then exit 1; fi
 readelf --dyn-syms -W "$module/dsp.so" | grep ' move_plugin_init_v2$'
-cp move/{module.json,INSTALL.md} "$module/"
+cp move/INSTALL.md "$module/"
 file=fuub-dx-1-module.tar.gz
 tar -C "$work" -czf "$work/$file" fuub-dx-1
 tar -C "$work/test" -xzf "$work/$file"

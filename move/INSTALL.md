@@ -19,3 +19,7 @@ Build from the repository root with g++, Python 3, curl,
 binutils and an AArch64 Linux cross-toolchain with QEMU user emulation.
 Run `bash move/build.sh /tmp/packages`. The SDK header and license come
 from the pinned public charlesvestal/schwung revision in the script.
+
+Preset selects User or one of 128 numbered factory sounds. Three-letter
+labels group sounds by category. User restores the sound present before
+factory browsing. Host state saves the current sound, not the browser index.
