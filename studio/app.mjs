@@ -347,21 +347,37 @@ const midi=midiInput(send,(cc,value)=>{
     $(id).dispatchEvent(new Event('input'))
   }
 })
+const midiIn=$('midiIn')
+let access
+function closePorts(){
+  $('ports').hidden=true
+  $('midi').setAttribute('aria-expanded','false')
+}
+function bindPorts(){
+  for(const port of access.inputs.values())
+    port.onmidimessage=midiIn.value==='*'||midiIn.value===port.id?
+      e=>midi.receive(port.id,e.data):null
+  $('midiInfo').textContent=access.inputs.size+' MIDI inputs'
+}
+function refreshPorts(){
+  const choice=midiIn.value||'*'
+  midiIn.replaceChildren(new Option('All inputs','*'),new Option('Off','-'))
+  for(const port of access.inputs.values()) midiIn.add(new Option(port.name||port.id,port.id))
+  midiIn.value=choice
+  if(!midiIn.value)midiIn.value='-'
+  bindPorts()
+}
+midiIn.onchange=()=>{panic();bindPorts();closePorts()}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ports'))closePorts()})
 $('midi').onclick=async()=>{
+  if(!$('ports').hidden)return closePorts()
+  $('ports').hidden=false
+  $('midi').setAttribute('aria-expanded','true')
   try{
-    const access=await navigator.requestMIDIAccess()
-    const bind=()=>{
-      for(const port of access.inputs.values())
-        port.onmidimessage=e=>midi.receive(port.id,e.data)
-      message(access.inputs.size+' MIDI inputs')
-    }
-    access.onstatechange=e=>{
-      if(e.port.state==='disconnected') panic()
-      bind()
-    }
-    bind()
-    $('midi').disabled=true
-  }catch{message('MIDI unavailable or permission denied')}
+    access??=await navigator.requestMIDIAccess()
+    access.onstatechange=()=>{panic();refreshPorts()}
+    refreshPorts()
+  }catch{ $('midiInfo').textContent='MIDI unavailable or permission denied' }
 }
 $('learn').onclick=()=>{
   learning=$('target').value
@@ -447,16 +463,36 @@ rec.onclick=async()=>{
   rec.setAttribute('aria-pressed','true')
   send('record')
 }
-mpc.onclick=()=>{
+function packItems(){
+  const source=$('packSource').value
+  if(source==='current')return [{state:performanceState()}]
+  if(source==='user'){
+    const items=[]
+    for(let i=1;i<=16;i++){
+      const json=localStorage.getItem('fuub.studio.v1.'+i)
+      if(json)items.push({name:'User-'+i,state:restore(json)})
+    }
+    return items
+  }
+  return factory.filter(x=>source==='all'||category.value===x.category)
+    .map(x=>({name:String(x.number).padStart(3,'0')+'-'+x.name.replaceAll(' ','-'),state:x.state}))
+}
+mpc.onclick=async()=>{
   let worker
   const finish=text=>{
     worker?.terminate()
+    $('cancelPack').hidden=true
     rec.disabled=mpc.disabled=false
     capture.textContent=text
   }
   try{
-    const patch=performanceState()
+    const items=packItems()
+    if(!items.length)return finish('Choose a category or save a user sound first')
     rec.disabled=mpc.disabled=true
+    const handle=items.length>1&&window.showSaveFilePicker?
+      await showSaveFilePicker({suggestedName:'FYUB-MPC.zip'}):null
+    $('cancelPack').hidden=false
+    $('cancelPack').onclick=()=>finish('Export cancelled')
     capture.textContent='Sampling…'
     worker=new Worker(new URL('./mpc.mjs',import.meta.url),{type:'module'})
     worker.onerror=()=>finish('MPC export failed')
@@ -464,11 +500,11 @@ mpc.onclick=()=>{
       if(data.error) return finish(data.error)
       if(data.progress) capture.textContent=data.progress
       else {
-        downloadFile(data.name+'.zip',data.zip)
+        if(data.zip)downloadFile(data.name+'.zip',data.zip)
         finish('Unzip · load the .xpm')
       }
     }
-    worker.postMessage(patch)
+    worker.postMessage({items,handle})
   }catch{finish('Check settings and browser support')}
 }
 $('bank').onclick=()=>download(true)

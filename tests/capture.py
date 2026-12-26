@@ -41,6 +41,7 @@ with sync_playwright() as pw:
     p.locator('#split').blur()
     p.click('[data-dice=everything]')
     with p.expect_download(timeout=90000) as event:
+        p.click('summary')
         p.click('#mpc')
         assert p.is_disabled('#rec')
         p.select_option('#mode','Single')
