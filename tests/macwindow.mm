@@ -24,7 +24,10 @@ int main(int argc,char **argv){
         NSView *view=host.contentView;
         auto click=[&](CGFloat x,CGFloat y){
             panel->pump();
-            NSPoint point=[view convertPoint:NSMakePoint(x,y) toView:nil];
+            // AppKit can constrain the initial window to the hosted display.
+            const auto bounds=view.bounds;
+            NSPoint point=[view convertPoint:NSMakePoint(x*bounds.size.width/fuub::ui::W,
+                y*bounds.size.height/fuub::ui::H) toView:nil];
             for(NSEventType type:{NSEventTypeLeftMouseDown,NSEventTypeLeftMouseUp}){
                 NSEvent *event=[NSEvent mouseEventWithType:type location:point modifierFlags:0
                     timestamp:0 windowNumber:host.windowNumber context:nil eventNumber:1 clickCount:1 pressure:1];
@@ -33,7 +36,18 @@ int main(int argc,char **argv){
             }
         };
         click(225,110);click(400,179);
-        if(panel->panel.get(72)!=23||panel->panel.get(6)!=5)return 3;
+        if(panel->panel.get(72)!=23||panel->panel.get(6)!=5){
+            NSLog(@"Bounds %@, B %.0f A %.0f",NSStringFromRect(view.bounds),
+                  panel->panel.get(72),panel->panel.get(6));
+            return 3;
+        }
+        for(int x:{462,523}){
+            const auto seed=panel->panel.seed;
+            click(x,110);
+            if(panel->panel.seed==seed)return 8;
+            click(968,40);
+            if(panel->panel.get(72)!=23||panel->panel.get(6)!=5)return 9;
+        }
         for(NSString *key in @[@"a",@"a",@"d",@"g"]){
             [view keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint
                 modifierFlags:0 timestamp:0 windowNumber:host.windowNumber context:nil

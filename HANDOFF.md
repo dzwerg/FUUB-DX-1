@@ -2,6 +2,8 @@
 
 ## 0.4.0 rollout in progress · work/wp01
 
+Apple 51950664001 passed auval, AU editor and iPhone. The Cocoa click test failed and the outdated combined run was stopped during the iPad step. Use scaled test coordinates, explicit macOS 15.5 deployment and separate Mac and mobile jobs. Web and MPC CI 51951356656 passed.
+
 Move 51950844148 passed AArch64 extraction and emulation. Reproduce Web and MPC on GitHub runners for artifact delivery. Local direct release uploads returned HTTP 401. Release remains a draft pending verified artifacts.
 
 The glibc check rejected Ubuntu 24.04 symbols through 2.38. Build Move with an Ubuntu 20.04 userland for 2.31 compatibility.

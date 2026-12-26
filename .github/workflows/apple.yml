@@ -14,6 +14,8 @@ permissions:
   contents: read
 jobs:
   apple:
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "15.5"
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -35,9 +37,39 @@ jobs:
         id: audio_unit
         if: steps.desktop.outcome == 'success'
         run: bash native/apple.sh au
+      - name: Retain verified test bundles
+        if: always() && steps.audio_unit.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macOS-validation
+          path: ${{ runner.temp }}/fuub-mac-preview.zip
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain AU and desktop panel renders
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Apple-panels
+          path: ${{ runner.temp }}/*-panel.png
+          retention-days: 7
+          if-no-files-found: warn
+  mobile:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and verify unsigned iPhone and iPad payload
+        run: bash native/apple.sh device
+      - name: Retain unsigned iPhone and iPad build for local signing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iOS-device-unsigned
+          path: ${{ runner.temp }}/*.ipa
+          if-no-files-found: error
       - name: Build iOS application and embedded extension for Simulator
         id: simulator
-        if: always() && !cancelled()
         run: bash native/apple.sh mobile
       - name: Retain verified iOS Simulator archive
         if: always() && steps.simulator.outcome == 'success'
@@ -47,26 +79,11 @@ jobs:
           path: ${{ runner.temp }}/fuub-ios-simulator.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Retain verified test bundles
-        if: always() && steps.audio_unit.outcome == 'success'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: macOS-validation
-          path: ${{ runner.temp }}/fuub-mac-preview.zip
-          retention-days: 7
-          if-no-files-found: error
-      - name: Retain AU and simulator panel renders
+      - name: Retain Simulator panel renders
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Apple-panels
+          name: Simulator-panels
           path: ${{ runner.temp }}/*-panel.png
           retention-days: 7
           if-no-files-found: warn
-      - name: Retain unsigned iPhone and iPad build for local signing
-        if: always() && steps.simulator.outcome == 'success'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: iOS-device-unsigned
-          path: ${{ runner.temp }}/*.ipa
-          if-no-files-found: error

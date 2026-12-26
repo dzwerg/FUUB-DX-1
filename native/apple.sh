@@ -41,6 +41,7 @@ case "$1" in
 desktop)
   uname -m
   xcodebuild -version
+  test "$MACOSX_DEPLOYMENT_TARGET" = 15.5
   checkout steinbergmedia/vst3sdk "$vst" 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
   git -C "$vst" submodule update --init --depth=1 base cmake pluginterfaces public.sdk
   mkdir -p "$root/ma"
@@ -73,6 +74,7 @@ desktop)
   ditto -x -k "$root/fuub-mac-desktop.zip" "$root/verify"
   staging="$root/verify/FUUB"
   verify_vst "$staging/Fuub.vst3"
+  test "$(plutil -extract LSMinimumSystemVersion raw "$staging/Fuub.vst3/Contents/Info.plist")" = 15.5
   "$staging/FuubStandalone" --self-test
   node tests/desktop.mjs "$staging/FuubStandalone"
   node tests/native-sysex.mjs "$staging/FuubStandalone"
@@ -124,8 +126,8 @@ au)
   xcrun clang++ -std=c++17 -fobjc-arc -Inative/ui tests/macwindow.mm native/ui/mac.mm native/ui/panel.cpp -framework Cocoa -o "$root/macwindow"
   "$root/macwindow" "$root/Standalone-panel.png"
   ;;
-mobile)
-  command -v xcodegen || brew install xcodegen
+device)
+  command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
   cp -R native "$root/mobile"
   cd "$root/mobile/ios"
   xcodegen generate
@@ -141,6 +143,9 @@ mobile)
   ditto "$deviceApp" "$root/Payload/FuubMobile.app"
   ditto -c -k --keepParent "$root/Payload" "$root/FUUB-0.4.0-unsigned.ipa"
   unzip -tq "$root/FUUB-0.4.0-unsigned.ipa"
+  ;;
+mobile)
+  cd "$root/mobile/ios"
   xcodebuild -quiet -project FuubMobile.xcodeproj -target FuubMobile -sdk iphonesimulator \
     -configuration Release ARCHS=arm64 SYMROOT="$root/ios" CODE_SIGNING_ALLOWED=NO build
   app="$root/ios/Release-iphonesimulator/FuubMobile.app"
