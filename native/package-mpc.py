@@ -58,6 +58,8 @@ with tempfile.TemporaryDirectory() as work:
     with zipfile.ZipFile(archive,'a',zipfile.ZIP_DEFLATED) as z:
         z.write(args.sdk/'LICENSE',folder+'/inMusic-LICENSE.txt')
     with zipfile.ZipFile(archive) as z:
+        if len([n for n in z.namelist() if n.startswith(folder+"/Presets/") and n.endswith(".xpl")])!=128:
+            raise RuntimeError("Missing MPC factory presets")
         for path in ('INSTALL.txt','README.md',folder+'/inMusic-LICENSE.txt',
                      folder+'/VST/fuub-arm32.so',folder+'/VST/fuub-arm64.so',
                      folder+'/Plugin Skins/TUI.json',folder+'/Plugin Skins/Q-Links.json'):

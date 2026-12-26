@@ -1,4 +1,4 @@
-# FYUB DX-1 · 0.4.0 iOS Simulator preview
+# FYUB DX-1 · 0.5.0 iOS Simulator preview
 
 This package is for the arm64 iPhone and iPad simulators in Xcode on
 Apple Silicon. It contains FuubMobile.app and an embedded FuubInstrument

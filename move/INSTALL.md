@@ -1,4 +1,4 @@
-# FUUB DX-1 0.4.0 · Ableton Move
+# FUUB DX-1 0.5.0 · Ableton Move
 
 Experimental Schwung / Move Anything sound generator, Linux AArch64 at
 44.1 kHz. Requires an existing compatible Schwung installation with the

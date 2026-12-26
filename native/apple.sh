@@ -24,7 +24,7 @@ info=Path(sys.argv[1])
 data=plistlib.loads(info.read_bytes())
 data.update(CFBundlePackageType='BNDL', CFBundleName='Fuub',
             CFBundleIdentifier='io.github.dzwerg.fuubdx1.vst3',
-            CFBundleVersion='0.4.0', CFBundleShortVersionString='0.4.0')
+            CFBundleVersion='0.5.0', CFBundleShortVersionString='0.5.0')
 info.write_bytes(plistlib.dumps(data))
 PY
   printf 'BNDL????' > "$plugin/Contents/PkgInfo"
@@ -34,7 +34,7 @@ verify_vst() {
   local plist="$1/Contents/Info.plist"
   test "$(plutil -extract CFBundlePackageType raw "$plist")" = BNDL
   test "$(plutil -extract CFBundleIdentifier raw "$plist")" = io.github.dzwerg.fuubdx1.vst3
-  test "$(plutil -extract CFBundleVersion raw "$plist")" = 0.4.0
+  test "$(plutil -extract CFBundleVersion raw "$plist")" = 0.5.0
   codesign --verify --deep --strict "$1"
 }
 case "$1" in
@@ -136,13 +136,13 @@ device)
   test -x "$deviceApp/PlugIns/FuubInstrument.appex/FuubInstrument"
   test -x "$deviceApp/FuubMobile"
   for bundle in "$deviceApp" "$deviceApp/PlugIns/FuubInstrument.appex"; do
-    test "$(plutil -extract CFBundleShortVersionString raw "$bundle/Info.plist")" = 0.4.0
-    test "$(plutil -extract CFBundleVersion raw "$bundle/Info.plist")" = 2
+    test "$(plutil -extract CFBundleShortVersionString raw "$bundle/Info.plist")" = 0.5.0
+    test "$(plutil -extract CFBundleVersion raw "$bundle/Info.plist")" = 3
   done
   mkdir -p "$root/Payload"
   ditto "$deviceApp" "$root/Payload/FuubMobile.app"
-  ditto -c -k --keepParent "$root/Payload" "$root/FUUB-0.4.0-unsigned.ipa"
-  unzip -tq "$root/FUUB-0.4.0-unsigned.ipa"
+  ditto -c -k --keepParent "$root/Payload" "$root/FUUB-0.5.0-unsigned.ipa"
+  unzip -tq "$root/FUUB-0.5.0-unsigned.ipa"
   ;;
 mobile)
   cd "$root/mobile/ios"

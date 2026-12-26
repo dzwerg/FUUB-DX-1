@@ -1,4 +1,4 @@
-# FUUB DX-1 · MPC instrument preview 0.4.1
+# FUUB DX-1 · MPC instrument preview 0.5.0
 
 This experimental build contains both ARM32 and ARM64. Keep them together.
 Use MPC OS 3.10.1 or later and enable Enhancements and External Plugin Support
@@ -28,3 +28,7 @@ Use the supplied skins together with these two binaries.
 Owner-approved Live II test with 0.4.1: 6–8 Dual notes were playable.
 Allow for brief CPU peaks above 90% when releases overlap. See PERFORMANCE.md
 in the repository for the test conditions and software comparisons.
+
+0.5.0 adds 128 named Factory XPLs to the MPC preset browser. Browse by
+folder or step through the list. Save changes in User. The hardware result
+above applies to the earlier 0.4.1 renderer, retained here unchanged.

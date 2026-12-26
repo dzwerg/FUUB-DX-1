@@ -222,7 +222,7 @@ parameter list, file hashes and upstream licenses. The packager extracts
 into a new temporary directory, verifies hashes and runs the extracted
 standalone null-device test and the Steinberg validator before copying the
 archive to its destination. Both passed again with the graphical editor and the updated runtime notes in b29b432. Keep these
-unsigned preview archives outside Git. See the 0.4.0 preview release for downloads.
+unsigned preview archives outside Git. See the 0.5.0 preview draft for downloads.
 
 ## MPC install preview
 

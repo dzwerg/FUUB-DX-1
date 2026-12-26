@@ -1,4 +1,4 @@
-# FUUB DX-1 · Desktop preview 0.4.0
+# FUUB DX-1 · Desktop preview 0.5.0
 
 Extract the archive into a new folder. Keep the notices. The standalone opens the instrument panel. Use --console for the existing
 terminal controls and preset exchange. The VST3 includes the same editor.
@@ -130,3 +130,7 @@ the slot display to MIDI Learn. Adjust a control, click MIDI Learn and move
 an assignable CC. The first matching channel and controller are linked.
 Show Slots cancels pending learning. Unlink removes the target's assignments.
 Standalone links last for the session and do not alter the FUUB1 file format.
+
+Use the arrows beside the logo to load adjacent factory sounds. The
+category button jumps to the first sound in the next family. Existing
+slots and host project states remain available. Save edits before browsing.

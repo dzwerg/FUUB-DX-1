@@ -38,7 +38,7 @@ if set(files) != expected:
     raise ValueError(f'Unexpected Pages file set {set(files) ^ expected}')
 
 with tempfile.TemporaryDirectory() as work:
-    package = Path(work) / 'FYUB-DX-1-Web-0.4.0.zip'
+    package = Path(work) / 'FYUB-DX-1-Web-0.5.0.zip'
     with ZipFile(package, 'w') as archive:
         for name in files:
             blob = git('show', rev + ':' + name)
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as work:
         env.pop('IGNORE_TLS', None)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            for test in ('branding', 'studio', 'panel', 'touch', 'retry', 'randomizer', 'capture'):
+            for test in ('branding', 'academy', 'factory', 'studio', 'panel', 'touch', 'retry', 'randomizer', 'capture'):
                 run([sys.executable, f'tests/{test}.py'], env=env, check=True)
         finally:
             server.shutdown()

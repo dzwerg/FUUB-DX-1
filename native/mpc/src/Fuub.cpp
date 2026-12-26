@@ -59,7 +59,7 @@ public:
         info.name="FUUB DX-1";
         info.vendor="FUUB";
         info.uniqueId=MPC_FOURCC('F','b','D','1');
-        info.version=41;
+        info.version=50;
         info.isInstrument=true;
         info.numInputs=0;
         info.numOutputs=2;
