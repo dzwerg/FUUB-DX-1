@@ -31,6 +31,9 @@ function drag(node,start,track,finish){
 export function dial(label,input){
   const ring=document.createElement('span')
   ring.className='dial'
+  // Cancel the enclosing label's click activation after pointer release.
+  ring.onclick=e=>e.preventDefault()
+  ring.addEventListener('pointerdown',()=>document.activeElement?.blur())
   ring.setAttribute('aria-hidden','true')
   label.insertBefore(ring,input)
   const min=+input.min, max=+input.max, step=+input.step
