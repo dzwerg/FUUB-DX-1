@@ -12,7 +12,7 @@ with sync_playwright() as pw:
             prefs = Path(profile)/'Default'/'Preferences'
             prefs.parent.mkdir()
             prefs.write_text(json.dumps({'partition':{'default_zoom_level':{'x':math.log(zoom,1.2)}}}))
-            browser = pw.chromium.launch_persistent_context(profile,
+            browser = pw.chromium.launch_persistent_context(profile,ignore_https_errors=os.getenv('IGNORE_TLS')=='1',
                 executable_path=os.getenv('CHROME_BIN','/usr/bin/chromium'))
             p = browser.pages[0]
             p.goto(os.getenv('STUDIO','http://127.0.0.1:8111/studio/'))

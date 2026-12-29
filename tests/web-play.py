@@ -6,9 +6,9 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN','/usr/bin/chromium'),
                                  args=['--autoplay-policy=user-gesture-required'])
     for touch in (False, True):
-        p = browser.new_page(has_touch=touch, is_mobile=touch,
+        p = browser.new_page(ignore_https_errors=os.getenv('IGNORE_TLS')=='1', has_touch=touch, is_mobile=touch,
                              viewport=dict(width=768 if touch else 1366, height=768))
-        p.set_default_timeout(5000)
+        p.set_default_timeout(15000)
         p.add_init_script("""const connect=AudioWorkletNode.prototype.connect
           AudioWorkletNode.prototype.connect=function(dest){
             window.meter=dest.context.createAnalyser()
@@ -63,8 +63,8 @@ with sync_playwright() as pw:
         p.close()
 
     # Keep startup pending while repeated taps and a chord arrive.
-    p = browser.new_page()
-    p.set_default_timeout(5000)
+    p = browser.new_page(ignore_https_errors=os.getenv('IGNORE_TLS')=='1')
+    p.set_default_timeout(15000)
     p.add_init_script("""const load=Worklet.prototype.addModule
       Worklet.prototype.addModule=async function(...args){
         await new Promise(resolve=>window.proceed=resolve)

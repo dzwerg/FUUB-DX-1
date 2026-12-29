@@ -12,7 +12,11 @@ Local Chromium 156 on Linux passed web-play, web-fit, studio, touch, retry, pane
 academy and randomizer. Run python -m http.server 8111 from the repo and
 python tests/web-play.py, python tests/web-fit.py etc. Node tests/midi.mjs passed.
 Touch emulated, MIDI simulated, audio measured with Web Audio. No hardware checks.
-Next: publish the five Studio files to gh-pages and verify HTTPS.
+Completed. Source 929a06d, gh-pages 296f290. Pages build reported built.
+All five published files matched via curl with TLS verification. Chromium required
+IGNORE_TLS=1 in this cloud environment (untrusted proxy certificate). Live
+STUDIO=https://dzwerg.github.io/FUUB-DX-1/studio/ passed web-play.py,
+web-fit.py and studio.py, including simulated MIDI Learn. Stop here.
 
 ## WP6 complete · 0.5.0 · work/wp01 · PR #2
 
