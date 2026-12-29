@@ -27,6 +27,14 @@ with sync_playwright() as pw:
                     assert p.evaluate('!!document.fullscreenElement')==fullscreen
                     assert p.evaluate("""()=>{
                       const d=document.documentElement
+                      const height = selector => document.querySelector(selector).getBoundingClientRect().height
+                      for(const [selector,original] of Object.entries({
+                        '.routing':310,'.operator':310,'.lower':186,'#graph':212,'#plot':161
+                      })){
+                        if(Math.abs(height(selector)-original*.85)>.02) return false
+                      }
+                      if(document.querySelector('main').offsetWidth!==innerWidth) return false
+                      if([...document.querySelectorAll('.dial')].some(el=>el.offsetWidth!==60 || el.offsetHeight!==60)) return false
                       return d.scrollWidth<=innerWidth && d.scrollHeight<=innerHeight &&
                         [...document.querySelectorAll('main,button,input,select,.dial,#keys')].every(el=>{
                           const r=el.getBoundingClientRect()

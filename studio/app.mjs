@@ -712,24 +712,3 @@ $('lesson').onclick=()=>{
 
 $('start').disabled=false
 status('Audio off')
-
-// Scale the complete desktop panel. Expanded views retain natural scrolling.
-const panel=document.querySelector('main')
-const desktop=matchMedia('(hover: hover), (pointer: fine)')
-function fitPanel(){
-  const fit=desktop.matches && $('steps').hidden && !panel.querySelector('details[open]')
-  document.body.classList.toggle('fit',fit)
-  if(fit){
-    const viewport=document.body.getBoundingClientRect()
-    const stage=panel.parentElement
-    const size=getComputedStyle(stage)
-    // Allow for subpixel rounding when centering at fractional browser zoom.
-    const scale=Math.min((viewport.width-1)/parseFloat(size.width),(viewport.height-1)/parseFloat(size.height))
-    stage.style.setProperty('--fit',scale)
-  }
-}
-new ResizeObserver(fitPanel).observe(panel)
-window.addEventListener('resize',fitPanel)
-document.addEventListener('fullscreenchange',fitPanel)
-desktop.addEventListener('change',fitPanel)
-fitPanel()
