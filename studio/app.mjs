@@ -139,20 +139,45 @@ $('mix').oninput=()=>send('blend',$('mix').value/100)
 draw()
 const held=new Map(), buttons=[]
 function refresh(){
-  buttons.forEach((b,i)=>b.classList.toggle('down',[...held.values()].includes(i)))
+  buttons.forEach((b,i)=>b.classList.toggle('down',[...held.values()].some(key=>key.i===i)))
+}
+// Preserve short taps during worklet loading, even if a pointer ID is reused.
+const pending=new Map()
+let startup, serial=0
+function play(command,id,...args){
+  if(command==='panic') return panic()
+  if(command==='off' && pending.has(id)){
+    pending.get(id).released=true
+    return
+  }
+  if(command==='on' && ctx?.state==='closed') resetAudio()
+  if(command!=='on'||(node && ctx.state==='running' && !startup))
+    return send(command,id,...args)
+  pending.set(id,{args})
+  startAudio()
+}
+function flushNotes(){
+  for(const [id,note] of pending){
+    send('on',id,...note.args)
+    if(note.released) setTimeout(()=>send('off',id),60)
+  }
+  pending.clear()
 }
 function on(id,i){
-  if(!node||ctx.state!=='running') return status('Start audio first')
+  if(ctx?.state==='closed') resetAudio()
   if(held.has(id)) return
-  held.set(id,i)
-  send('on',id,60+i)
+  const voice='key'+serial++
+  held.set(id,{i,voice})
+  play('on',voice,60+i)
   refresh()
 }
 function off(id){
-  if(held.delete(id)) send('off',id)
+  const key=held.get(id)
+  if(held.delete(id)) play('off',key.voice)
   refresh()
 }
 function panic(){
+  pending.clear()
   midi.clear()
   send('panic')
   held.clear()
@@ -189,7 +214,11 @@ async function withTimeout(promise){
     })])
   }finally{clearTimeout(timer)}
 }
-$('start').onclick=async()=>{
+$('start').onclick=startAudio
+function startAudio(){
+  return startup??=initializeAudio().finally(()=>{startup=null})
+}
+async function initializeAudio(){
   $('start').disabled=true
   status('Starting audio…')
   try {
@@ -209,7 +238,9 @@ $('start').onclick=async()=>{
       if(ctx.state!=='running'){panic();status('Resume audio')}
       else status('Ready')
     }
-    status(ctx.state==='running'?'Ready':'Retry audio')
+    if(ctx.state!=='running') throw Error('Audio interrupted')
+    flushNotes()
+    status('Ready')
     $('start').textContent='Resume audio'
   }catch(error){
     console.error(error)
@@ -247,8 +278,12 @@ for(const event of ['pointerup','pointercancel']){
 }
 const keyID=e=>e.code||e.key.toLowerCase()
 window.onkeydown=e=>{
+  if(e.key==='Enter' && e.target.matches?.('input[type=number]')){
+    e.target.blur()
+    return
+  }
   if(e.key==='Escape') return panic()
-  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches?.('input,select')) return
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches?.('input:not([type=range]),select')) return
   const i=letters.indexOf(e.key.toLowerCase())
   if(i>=0) on(keyID(e),i)
 }
@@ -342,7 +377,7 @@ $('saveDesktop').onclick=()=>{
     downloadFile('FUUB-DX-1.fuub',exportDesktop(performanceState()))
   }catch{message('Check the current performance settings')}
 }
-const midi=midiInput(send,(cc,value)=>{
+const midi=midiInput(play,(cc,value)=>{
   if(free) return
   if(learning){
     links[cc]=learning
@@ -677,3 +712,19 @@ $('lesson').onclick=()=>{
 
 $('start').disabled=false
 status('Audio off')
+
+// Scale the complete desktop panel. Expanded views retain natural scrolling.
+const panel=document.querySelector('main')
+const desktop=matchMedia('(min-width: 1051px) and (hover: hover), (min-width: 1051px) and (pointer: fine)')
+function fitPanel(){
+  const fit=desktop.matches && $('steps').hidden && !panel.querySelector('details[open]')
+  document.body.classList.toggle('fit',fit)
+  if(fit){
+    const scale=Math.min(1,(innerWidth-12)/panel.offsetWidth,(innerHeight-12)/panel.offsetHeight)
+    panel.style.setProperty('--fit',scale)
+  }
+}
+new ResizeObserver(fitPanel).observe(panel)
+window.addEventListener('resize',fitPanel)
+desktop.addEventListener('change',fitPanel)
+fitPanel()

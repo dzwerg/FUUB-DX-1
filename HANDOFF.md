@@ -1,8 +1,18 @@
 # FYUB DX-1 | Release handoff
 
-## WEB 0.5.1 WIP · work/wp01
+## WEB Studio 0.5.1 · work/wp01 · PR #2
 
-Next: check first-note delivery in Studio, then knob focus and viewport fit. WEB only.
+WP1–3 implemented in Studio only. Keyboard, pointer and MIDI notes share audio startup.
+Short taps released while loading receive 60 ms after startup. Panic clears the queue.
+Dial clicks no longer activate label inputs. Enter commits numbers. Desktop fit uses
+uniform scaling from 1051 CSS px with a fine pointer or hover. Teacher, expanded
+memory and smaller touch layouts keep responsive scrolling.
+
+Local Chromium 156 on Linux passed web-play, web-fit, studio, touch, retry, panel,
+academy and randomizer. Run python -m http.server 8111 from the repo and
+python tests/web-play.py, python tests/web-fit.py etc. Node tests/midi.mjs passed.
+Touch emulated, MIDI simulated, audio measured with Web Audio. No hardware checks.
+Next: publish the five Studio files to gh-pages and verify HTTPS.
 
 ## WP6 complete · 0.5.0 · work/wp01 · PR #2
 

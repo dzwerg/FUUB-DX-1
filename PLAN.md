@@ -2,6 +2,13 @@
 
 The browser target is **31 December 2026**. [Issue #1](https://github.com/dzwerg/FUUB-DX-1/issues/1) defines the first playable preview. The later instrument can evolve independently of that date. Each checkbox needs test evidence. Follow AGENTS.md.
 
+## WEB Studio 0.5.1
+
+- [x] WP1 First-note audio, resume, rapid taps and Panic (tests/web-play.py).
+- [x] WP2 Dial focus, chord editing and explicit number entry (web-play, panel, studio).
+- [x] WP3 Fit normal desktop view including keys at 1920×1200, 1920×1080, 1440×900 and 1366×768 at 100% and 125%, including fullscreen (tests/web-fit.py).
+- [ ] Verify deployed Studio 0.5.1.
+
 ## Windows standalone follow-up
 
 - [x] Reproduce the ignored mouse clicks, correct hit testing and release the private console. Test an extracted Windows candidate locally.
