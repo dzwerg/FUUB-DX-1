@@ -90,7 +90,7 @@ details[open] summary{margin-bottom:14px}
 small,p{color:var(--dim)}
 article{max-width:760px;margin:auto;font-size:16px;line-height:1.55}
 article h2{color:var(--a);margin-top:24px}
-@media(max-width:1050px){
+@container stage (max-width:1050px){
   main{padding:10px;margin:0 auto}
   .lower{display:block}
   .fx{max-width:none;display:flex;justify-content:space-around;flex-wrap:wrap;margin-top:14px}
@@ -101,7 +101,7 @@ article h2{color:var(--a);margin-top:24px}
   .tabs{gap:4px}
   .tabs button{padding:0 7px}
 }
-@media(max-width:850px){
+@container stage (max-width:850px){
   .rack{display:block}
   .operator{margin-top:12px}
   #graph{height:202px}
@@ -110,7 +110,7 @@ article h2{color:var(--a);margin-top:24px}
   #filter label{grid-row:auto}
   #filter [data-key=slope],#filter [data-key=converter]{grid-area:auto;align-self:center}
 }
-@media(max-width:570px){
+@container stage (max-width:570px){
   main{padding:7px}
   header,.bar{gap:7px}
   .brand{gap:8px}
@@ -161,9 +161,9 @@ article h2{color:var(--a);margin-top:24px}
 .tones{min-width:0;flex:1}
 .diceRow{display:grid;grid-template-columns:5fr 2fr;gap:10px;margin-top:8px}
 .fx [data-dice]{grid-area:3/2}
-@media(max-width:1050px){.fx [data-dice]{grid-area:auto}}
-@media(max-width:850px){.diceRow{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){
+@container stage (max-width:1050px){.fx [data-dice]{grid-area:auto}}
+@container stage (max-width:850px){.diceRow{grid-template-columns:1fr 1fr}}
+@container stage (max-width:560px){
   .fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .fx label{grid-column:1/3;grid-template-columns:62px minmax(0,1fr)}
   .fx input{width:100%}
@@ -177,7 +177,7 @@ article h2{color:var(--a);margin-top:24px}
 #sounds{gap:7px;margin-bottom:8px}
 #sound{color:var(--a);min-width:min(235px,100%)}
 .pack{margin-top:12px}
-@media(max-width:680px){
+@container stage (max-width:680px){
   header button,header #start,#sounds button{padding:0 8px;min-height:44px}
   #sounds{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
   #category,#soundInfo{grid-column:1/-1}
@@ -191,13 +191,16 @@ article h2{color:var(--a);margin-top:24px}
 #axes{color:var(--dim)}
 #lessonList{width:min(310px,100%)}
 .cue{outline:2px solid #ffc06d;outline-offset:2px}
-@media(max-width:720px){.experiment{grid-template-columns:minmax(0,1fr)}}
+@container stage (max-width:720px){.experiment{grid-template-columns:minmax(0,1fr)}}
 #bonus{margin-top:16px;border:1px dashed var(--b);padding:16px;line-height:1.55}
 #bonus strong{color:var(--b)}
 #bonus div{color:var(--a);font:bold 15px/1.6 monospace;text-align:center}
 
+/* Keep the original desktop layout independent of the scaled viewport. */
+.stage{container:stage / inline-size}
 body.fit{overflow:clip;height:100dvh;display:grid;place-items:center;grid-template:100% / 100%}
-.fit main{width:1232px;margin:0;transform:scale(var(--fit))}
+.fit .stage{width:1232px;transform:scale(var(--fit))}
+.fit main{margin:0}
 @media(pointer:coarse){
   input[type=number]{font-size:16px}
 }

@@ -715,16 +715,21 @@ status('Audio off')
 
 // Scale the complete desktop panel. Expanded views retain natural scrolling.
 const panel=document.querySelector('main')
-const desktop=matchMedia('(min-width: 1051px) and (hover: hover), (min-width: 1051px) and (pointer: fine)')
+const desktop=matchMedia('(hover: hover), (pointer: fine)')
 function fitPanel(){
   const fit=desktop.matches && $('steps').hidden && !panel.querySelector('details[open]')
   document.body.classList.toggle('fit',fit)
   if(fit){
-    const scale=Math.min(1,(innerWidth-12)/panel.offsetWidth,(innerHeight-12)/panel.offsetHeight)
-    panel.style.setProperty('--fit',scale)
+    const viewport=document.body.getBoundingClientRect()
+    const stage=panel.parentElement
+    const size=getComputedStyle(stage)
+    // Allow for subpixel rounding when centering at fractional browser zoom.
+    const scale=Math.min((viewport.width-1)/parseFloat(size.width),(viewport.height-1)/parseFloat(size.height))
+    stage.style.setProperty('--fit',scale)
   }
 }
 new ResizeObserver(fitPanel).observe(panel)
 window.addEventListener('resize',fitPanel)
+document.addEventListener('fullscreenchange',fitPanel)
 desktop.addEventListener('change',fitPanel)
 fitPanel()
