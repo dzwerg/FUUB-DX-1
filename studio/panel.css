@@ -196,11 +196,66 @@ article h2{color:var(--a);margin-top:24px}
 #bonus strong{color:var(--b)}
 #bonus div{color:var(--a);font:bold 15px/1.6 monospace;text-align:center}
 
-/* Keep the original desktop layout independent of the scaled viewport. */
 .stage{container:stage / inline-size}
-body.fit{overflow:clip;height:100dvh;display:grid;place-items:center;grid-template:100% / 100%}
-.fit .stage{width:1232px;transform:scale(var(--fit))}
-.fit main{margin:0}
 @media(pointer:coarse){
   input[type=number]{font-size:16px}
+}
+
+/* Desktop performance view. Expanded views and touch layouts scroll naturally. */
+@media (min-width:1051px) and (hover:hover) and (pointer:fine){
+  .stage main{width:100%;margin:0}
+  main:has(#steps[hidden]):not(:has(details[open])){
+    --space:clamp(3px,calc(4dvh - 27px),12px);
+    display:flex;flex-direction:column;height:100dvh;height:round(down,100dvh,1px);
+    gap:var(--space);padding-block:var(--space);
+    > *{margin-block:0;flex-shrink:0}
+    > section,footer{padding-block:var(--space)}
+    .transport{flex-wrap:nowrap}
+    .transport label{min-width:0}
+    .transport #mix{width:clamp(72px,9vw,180px)}
+    .rack{height:calc(310px * .85);grid-template-rows:100%}
+    .rack section{display:flex;flex-direction:column;padding-block:6px;gap:5px}
+    .rack h2{margin:0;flex-wrap:nowrap}
+    .rack h2 :is(button,select){min-height:34px}
+    #graph{height:calc(212px * .85);margin-block:auto}
+    #feedback{margin:0}
+    .scope{flex:1;grid-template-rows:32px 1fr auto;row-gap:4px}
+    .scope select{min-height:32px}
+    .scope label,#filter label{row-gap:3px}
+    #plot{height:calc(161px * .85);min-height:0}
+    .lower{height:calc(186px * .85);padding-block:5px}
+    #filter{row-gap:3px}
+    #filter select{min-height:30px}
+    .diceRow{margin-top:5px}
+    .diceRow button{min-height:34px}
+    .fx{width:28%}
+    footer{flex:1;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto 1fr;gap:var(--space) 12px}
+    #keys{grid-column:1/-1;min-height:50px;align-self:stretch}
+    #keys button{height:100%;min-height:0}
+    #keys .black{height:60.8333%}
+  }
+}
+@media (min-width:1051px) and (hover:hover) and (pointer:fine) and (max-height:760px){
+  main:has(#steps[hidden]):not(:has(details[open])){
+    --space:clamp(1px,calc(2dvh - 12.2px),3px);
+    padding-inline:6px;
+    header{gap:6px}
+    header button,.bar button,.bar select,#split,#A,#B,#toggle{min-height:30px;height:30px}
+    .bar,footer,.memory{padding:var(--space) 6px}
+    .transport button{padding-inline:6px}
+    .transport label{white-space:nowrap}
+    .memory{position:relative;z-index:1;align-self:flex-start;border:0;background:none;box-shadow:none;padding-block:0;height:26px;display:grid;align-items:center}
+    footer{margin-top:calc(-26px - var(--space));grid-template-columns:1fr auto auto}
+    #toggle{grid-column:2;min-height:24px;height:24px}
+    footer:has(#capture:not(:empty)){
+      grid-template-columns:482px auto auto 1fr;column-gap:5px;
+      #capture{grid-column:2}
+      #toggle{grid-column:3}
+      small{line-height:12px}
+    }
+    #mix{height:24px}
+    #keys{min-height:34px}
+    #keys button{padding-bottom:1px;border-bottom-width:3px}
+    #keys .black{padding-bottom:2px}
+  }
 }
