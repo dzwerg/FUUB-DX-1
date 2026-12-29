@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FYUB DX-1 · Studio 0.5.1</title>
 <link rel="stylesheet" href="panel.css">
-<main>
+<div class="stage"><main>
 <header><div class="brand"><i></i><h1>FYUB DX-1</h1><strong>DATENZWERGS<br>EDELSCHROTT</strong></div>
 <button id="lesson">Teacher</button><div class="ports"><button id="midi" aria-expanded="false" aria-controls="ports">MIDI</button>
 <div id="ports" hidden><label>Input<select id="midiIn"></select></label><output id="midiInfo"></output></div></div>
@@ -66,5 +66,5 @@
 <output id="capture"></output><button id="toggle">Hide keys</button> <small>Play · A W S E D F T G Y H U J K · Esc silences all</small>
 <div id="keys"></div></footer>
 <p><a href="guide.html">Player guide &amp; release notes</a> · Start at low volume. Dual blend acts immediately. Patch edits apply on the next note. Single plays A. Split plays B from the split key upward.</p>
-</main><script type="module" src="app.mjs"></script>
+</main></div><script type="module" src="app.mjs"></script>
 </html>
