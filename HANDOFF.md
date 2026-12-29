@@ -1,5 +1,9 @@
 # FYUB DX-1 | Release handoff
 
+## WEB 0.5.1 WIP · work/wp01
+
+Next: check first-note delivery in Studio, then knob focus and viewport fit. WEB only.
+
 ## WP6 complete · 0.5.0 · work/wp01 · PR #2
 
 [Public Studio](https://dzwerg.github.io/FUUB-DX-1/studio/) is deployed
