@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161819">
+  <title>FYUB DX-1 · Dual FM synthesizer</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="instrument.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>FYUB DX-1</h1><strong>DATENZWERGS EDELSCHROTT</strong></div>
+    <span><a href="https://dzwerg.github.io/FUUB-DX-1/studio/">Open Studio ↗</a></span>
+  </header>
+  <div class="panel">
+    <section class="transport" aria-label="Audio">
+      <button id="start">Start audio</button>
+      <span id="status" role="status">Audio off</span>
+      <button id="panic">All notes off</button>
+    </section>
+    <section class="controls" aria-label="Sound">
+      <label>A · Glass <output for="a">1.5</output>
+        <input id="a" aria-label="Glass FM depth" type="range" min="0" max="6" step=".1" value="1.5">
+      </label>
+      <label>Blend <output for="mix">50%</output>
+        <input id="mix" aria-label="Blend from Glass to Brass" type="range" min="0" max="100" value="50">
+      </label>
+      <label>B · Brass <output for="b">2.2</output>
+        <input id="b" aria-label="Brass FM depth" type="range" min="0" max="6" step=".1" value="2.2">
+      </label>
+    </section>
+    <div class="strip"><span>C4 — C5</span><span id="count">0 / 8 notes</span></div>
+    <div id="keys" role="group" aria-label="Keyboard"></div>
+  </div>
+  <footer>
+    <p>Start at low volume. Tap <strong>Start audio</strong>, then hold the keys above or press <strong>A D G</strong> together.
+    Slide <strong>Blend</strong> from Glass to Brass. Raise either depth for more harmonics. Press <strong>Esc</strong> for silence.</p>
+    <span>Classic <br>Preview 002</span>
+  </footer>
+</main>
+</body>
+</html>

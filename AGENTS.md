@@ -2,6 +2,15 @@
 
 One human starts one agent at a time. Never spawn workers, schedule another run or hand off automatically. Work through [PLAN.md](PLAN.md) in order until the user stops you, capacity runs low, a real blocker prevents progress or the queue is complete. A work package can span sessions. One session can finish several packages.
 
+## Owner instruction for all agents · macOS
+
+The owner plans to build macOS Standalone, VST3 and AUv2 locally on
+their **Mac mini M4 on 27 December 2026**. No CI for this Mac build.
+Do not start, retry or monitor a Mac CI build. Check the push triggers in
+`.github/workflows/apple.yml` before pushing native changes to avoid
+triggering it indirectly. Keep the Mac build pending until local results
+are recorded. Other packages proceed independently.
+
 ## Resume before editing
 
 1. Confirm the remote is dzwerg/FUUB-DX-1. Fetch origin, inspect status and recent commits on main and the active branch. Preserve any local edits. Do not reset, force push or discard someone else's work.
